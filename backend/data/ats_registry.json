@@ -376,9 +376,9 @@
   "brightstar-ai": {
    "name": "Brightstar.AI",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-09-25",
-   "last_fail": "2026-11-28"
+   "last_fail": "2026-11-29"
   },
   "build-ai": {
    "name": "Build AI",
@@ -725,9 +725,9 @@
   "egra": {
    "name": "Egra",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-11-28",
-   "last_fail": "2026-11-28"
+   "last_fail": "2026-11-29"
   },
   "eigen-labs": {
    "name": "Eigen Labs",
@@ -3273,6 +3273,12 @@
    "fails": 0,
    "added": "2026-11-21"
   },
+  "waterforgood": {
+   "name": "Water for Good",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-11-29"
+  },
   "xradar": {
    "name": "Xradar",
    "quant": false,
@@ -4103,6 +4109,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-10-20"
+  },
+  "breezeairways": {
+   "name": "Breeze Airways",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-11-29"
   },
   "brevium": {
    "name": "Brevium",
@@ -12821,9 +12833,10 @@
   "jobs.arkema.com": {
    "name": "Arkema",
    "quant": false,
-   "fails": 0,
+   "fails": 1,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing"
+   "sector": "engineering_manufacturing",
+   "last_fail": "2026-11-29"
   },
   "jobs.cmc.com": {
    "name": "Commercial Metals Company",
@@ -19372,6 +19385,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "paypal|wd1|jobs": {
+   "name": "PayPal",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-11-29"
+  },
   "peak6group|wd1|apexfintechsolutions": {
    "name": "Apex Fintech Solutions",
    "quant": false,
@@ -19983,6 +20002,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "rocket|wd5|rocket_careers": {
+   "name": "Rocket",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-11-29"
   },
   "rockwellautomation|wd1|External-Rockwell-Automation-Early-Careers": {
    "name": "Rockwell Automation",
