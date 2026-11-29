@@ -12833,10 +12833,9 @@
   "jobs.arkema.com": {
    "name": "Arkema",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing",
-   "last_fail": "2026-11-29"
+   "sector": "engineering_manufacturing"
   },
   "jobs.cmc.com": {
    "name": "Commercial Metals Company",
@@ -21210,6 +21209,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "ttmtech|wd5|jobs": {
+   "name": "TTM Technologies",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-11-29"
   },
   "tuftsmedicine|wd1|Jobs": {
    "name": "Tufts Medicine",
