@@ -21280,9 +21280,8 @@
   "uhyus|wd12|uhy": {
    "name": "UHY",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "uline|wd1|Uline_Careers": {
    "name": "Uline",
