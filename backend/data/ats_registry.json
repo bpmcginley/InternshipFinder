@@ -8910,6 +8910,12 @@
    "added": "2026-09-18",
    "sector": "education_research"
   },
+  "careers.kearneyco.com": {
+   "name": "Kearney and Co.",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-11-30"
+  },
   "careers.kentro.us": {
    "name": "Kentro",
    "quant": false,
@@ -15759,6 +15765,12 @@
    "fails": 1,
    "added": "2026-09-13",
    "last_fail": "2026-11-16"
+  },
+  "conning|wd503|conningcareers": {
+   "name": "Conning",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-11-30"
   },
   "cooperstandard|wd1|CooperStandard": {
    "name": "Cooper Standard",
