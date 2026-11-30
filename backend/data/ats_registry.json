@@ -373,13 +373,6 @@
    "fails": 0,
    "added": "2026-10-28"
   },
-  "brightstar-ai": {
-   "name": "Brightstar.AI",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-09-25",
-   "last_fail": "2026-11-29"
-  },
   "build-ai": {
    "name": "Build AI",
    "quant": false,
@@ -725,9 +718,9 @@
   "egra": {
    "name": "Egra",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-11-28",
-   "last_fail": "2026-11-29"
+   "last_fail": "2026-11-30"
   },
   "eigen-labs": {
    "name": "Eigen Labs",
