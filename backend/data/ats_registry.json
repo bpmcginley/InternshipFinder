@@ -2831,6 +2831,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "wayve": {
+   "name": "Wayve",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-01"
+  },
   "wealth-com": {
    "name": "Wealth.com",
    "quant": false,
@@ -3048,6 +3054,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-11-18"
+  },
+  "daycos": {
+   "name": "Daycos",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-01"
   },
   "ecmtek": {
    "name": "ECM Tek",
@@ -4791,6 +4803,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "earlycareers-px": {
+   "name": "PhysicsX",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-01"
   },
   "earnin": {
    "name": "EarnIn",
@@ -21125,6 +21143,12 @@
    "fails": 0,
    "added": "2026-09-13",
    "sector": "retail_consumer"
+  },
+  "tmnas|wd5|externalcareerstmnas": {
+   "name": "Tokio Marine North America Services",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-01"
   },
   "tmobile|wd1|contractorconversion": {
    "name": "T-Mobile",
