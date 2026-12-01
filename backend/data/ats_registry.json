@@ -3188,6 +3188,13 @@
    "fails": 0,
    "added": "2026-11-17"
   },
+  "psuf": {
+   "name": "Portland State University Foundation",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-01",
+   "sector": "education_research"
+  },
   "punchcut": {
    "name": "Punchcut",
    "quant": false,
