@@ -16,6 +16,10 @@
    "on": "2026-10-21",
    "why": "dead"
   },
+  "egra": {
+   "on": "2026-12-01",
+   "why": "dead"
+  },
   "f7d8749a-72d6-407c-bf98-292ea630c73a": {
    "on": "2026-11-26",
    "why": "dead"
@@ -38,10 +42,6 @@
   },
   "mach": {
    "on": "2026-11-18",
-   "why": "dead"
-  },
-  "maximor": {
-   "on": "2026-10-17",
    "why": "dead"
   },
   "mtesting.ai": {
@@ -88,10 +88,6 @@
   },
   "bcg": {
    "on": "2026-11-25",
-   "why": "dead"
-  },
-  "cybereason": {
-   "on": "2026-10-17",
    "why": "dead"
   },
   "dustyrobotics": {

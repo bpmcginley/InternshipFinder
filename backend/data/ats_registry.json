@@ -469,6 +469,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "cocodelivery": {
+   "name": "Coco Robotics",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-01"
+  },
   "coderabbit": {
    "name": "CodeRabbit",
    "quant": false,
@@ -592,8 +598,9 @@
   "cursor": {
    "name": "Cursor",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-13"
+   "fails": 1,
+   "added": "2026-09-13",
+   "last_fail": "2026-12-01"
   },
   "cuspai": {
    "name": "CuspAI",
@@ -720,13 +727,6 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
-  },
-  "egra": {
-   "name": "Egra",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-11-28",
-   "last_fail": "2026-11-30"
   },
   "eigen-labs": {
    "name": "Eigen Labs",
@@ -1538,6 +1538,13 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "maximor": {
+   "name": "Maximor AI",
+   "quant": false,
+   "fails": 1,
+   "added": "2026-12-01",
+   "last_fail": "2026-12-01"
   },
   "maxinsights": {
    "name": "Maxinsights",
@@ -2981,6 +2988,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-11-20"
+  },
+  "bcmone": {
+   "name": "BCM One",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-01"
   },
   "berkshiregrey": {
    "name": "Berkshire Grey",
@@ -4540,6 +4553,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "cybereason": {
+   "name": "Cybereason",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-01"
   },
   "d2l": {
    "name": "D2l",
@@ -8356,6 +8375,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "zyngaearlycareers": {
+   "name": "Zynga",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-01"
   }
  },
  "icims": {
@@ -8500,6 +8525,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-15"
+  },
+  "careers-marinerfinance": {
+   "name": "Mariner Finance",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-01"
   },
   "careers-mercuryinsurance": {
    "name": "Mercury Insurance",
@@ -12007,6 +12038,13 @@
    "fails": 0,
    "added": "2026-09-14"
   },
+  "fa-ewca-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
+   "name": "University of Maine - Presque Isle",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-01",
+   "sector": "education_research"
+  },
   "fa-ewgu-saasfaprod1.fa.ocs.oraclecloud.com|CX_2001": {
    "name": "Chubb",
    "quant": false,
@@ -14282,6 +14320,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "arkbluecross|wd1|abcbs_external_careers": {
+   "name": "Arkansas Blue Cross",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-01"
   },
   "arlo|wd12|external_careers": {
    "name": "Arlo",
@@ -18028,6 +18072,12 @@
    "fails": 0,
    "added": "2026-09-15"
   },
+  "latticesemi|wd5|latticesemiconductorscareers": {
+   "name": "Lattice Semiconductor",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-01"
+  },
   "lbg|wd3|LBG_Careers": {
    "name": "Lloyds Bank",
    "quant": false,
@@ -19748,6 +19798,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "racetrac|wd5|ssc": {
+   "name": "RaceTrac",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-01"
+  },
   "radiancetech|wd12|Radiance_External": {
    "name": "Radiance Technologies",
    "quant": false,
@@ -21225,6 +21281,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-11-29"
+  },
+  "tt|wd503|thorntontomasetti": {
+   "name": "Thornton Tomasetti",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-01"
   },
   "tuftsmedicine|wd1|Jobs": {
    "name": "Tufts Medicine",
