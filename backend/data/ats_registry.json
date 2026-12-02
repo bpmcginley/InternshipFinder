@@ -4213,6 +4213,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "calicolabs": {
+   "name": "Calico Labs",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-02"
+  },
   "calm": {
    "name": "Calm",
    "quant": false,
@@ -20068,6 +20074,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-18"
+  },
+  "renishaw|wd3|Renishaw": {
+   "name": "Renishaw",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-02"
   },
   "repsol|wd3|Repsol": {
    "name": "Repsol",
