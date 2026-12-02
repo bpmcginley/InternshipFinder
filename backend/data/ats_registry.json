@@ -11713,9 +11713,8 @@
   "efsp.fa.us6.oraclecloud.com|CX": {
    "name": "Hoffman Construction",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-02"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "egay.fa.us6.oraclecloud.com|CX_4001": {
    "name": "NOV",
@@ -12258,9 +12257,8 @@
   "hcgn.fa.us2.oraclecloud.com|CX_1": {
    "name": "Citizens Financial Group",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-02"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "hcjy.fa.us2.oraclecloud.com|CX_1": {
    "name": "Cooper Companies",
@@ -12337,10 +12335,9 @@
   "hdhl.fa.us6.oraclecloud.com|CX_1": {
    "name": "Stantec",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-14",
-   "sector": "energy_environment",
-   "last_fail": "2026-12-02"
+   "sector": "energy_environment"
   },
   "hdjq.fa.us2.oraclecloud.com|CX_1": {
    "name": "Emerson Electric",
@@ -13644,6 +13641,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-10-23"
+  },
+  "royal-electric": {
+   "name": "Royal Electric Company",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-02"
   },
   "rystad-energy": {
    "name": "Rystad Energy",
