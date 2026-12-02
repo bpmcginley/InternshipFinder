@@ -101,6 +101,12 @@
    "fails": 0,
    "added": "2026-10-17"
   },
+  "ai-bio": {
+   "name": "Substrate Bio",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-02"
+  },
   "airspace-intelligence.com": {
    "name": "Airspace Intelligence",
    "quant": false,
@@ -598,9 +604,9 @@
   "cursor": {
    "name": "Cursor",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-09-13",
-   "last_fail": "2026-12-01"
+   "last_fail": "2026-12-02"
   },
   "cuspai": {
    "name": "CuspAI",
@@ -1542,9 +1548,9 @@
   "maximor": {
    "name": "Maximor AI",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-12-01",
-   "last_fail": "2026-12-01"
+   "last_fail": "2026-12-02"
   },
   "maxinsights": {
    "name": "Maxinsights",
@@ -4901,6 +4907,12 @@
    "fails": 0,
    "added": "2026-11-24"
   },
+  "engelhart": {
+   "name": "Engelhart",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-02"
+  },
   "engineersgate": {
    "name": "Engineers Gate",
    "quant": false,
@@ -6396,6 +6408,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "moloco": {
+   "name": "Moloco",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-02"
+  },
   "momentenergy": {
    "name": "Moment Energy",
    "quant": false,
@@ -7776,6 +7794,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "tensordyne": {
+   "name": "Tensordyne",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-02"
+  },
   "tenstorrentuniversity": {
    "name": "Tenstorrent",
    "quant": false,
@@ -8014,6 +8038,12 @@
    "added": "2026-09-15",
    "sector": "retail_consumer"
   },
+  "unitededucators": {
+   "name": "United Educators",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-02"
+  },
   "unitedmasterstranslation": {
    "name": "UnitedMasters",
    "quant": false,
@@ -8154,6 +8184,12 @@
    "fails": 0,
    "added": "2026-09-13",
    "sector": "quant_finance"
+  },
+  "visiersolutionsinc": {
+   "name": "Visier Solutions",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-02"
   },
   "vixxo": {
    "name": "Vixxo",
@@ -8539,6 +8575,12 @@
    "fails": 0,
    "added": "2026-11-17"
   },
+  "careers-leye": {
+   "name": "Lettuce Entertain You",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-02"
+  },
   "careers-lynker": {
    "name": "Lynker",
    "quant": false,
@@ -8600,6 +8642,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-15"
+  },
+  "careers-peelregion": {
+   "name": "Regional Municipality of Peel",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-02"
   },
   "careers-rovisys": {
    "name": "RoviSys",
@@ -8740,6 +8788,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-11-24"
+  },
+  "jobs-vincir": {
+   "name": "By Light Professional IT Services",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-02"
   },
   "staff-emory": {
    "name": "Emory University",
@@ -9298,6 +9352,12 @@
    "fails": 0,
    "added": "2026-10-31"
   },
+  "leye.jibeapply.com": {
+   "name": "Lettuce Entertain You",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-02"
+  },
   "peraton.jibeapply.com": {
    "name": "Peraton",
    "quant": false,
@@ -9519,6 +9579,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-18"
+  },
+  "directagents": {
+   "name": "Direct Agents",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-02"
   },
   "echelon": {
    "name": "Echelon Insights",
@@ -11647,8 +11713,9 @@
   "efsp.fa.us6.oraclecloud.com|CX": {
    "name": "Hoffman Construction",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-02"
   },
   "egay.fa.us6.oraclecloud.com|CX_4001": {
    "name": "NOV",
@@ -11851,6 +11918,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-19"
+  },
+  "emcm.fa.us2.oraclecloud.com|WMCareers": {
+   "name": "Waste Management",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-02"
   },
   "emit.fa.ca3.oraclecloud.com|CX_2001": {
    "name": "WSP",
@@ -12185,8 +12258,9 @@
   "hcgn.fa.us2.oraclecloud.com|CX_1": {
    "name": "Citizens Financial Group",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-02"
   },
   "hcjy.fa.us2.oraclecloud.com|CX_1": {
    "name": "Cooper Companies",
@@ -12263,9 +12337,10 @@
   "hdhl.fa.us6.oraclecloud.com|CX_1": {
    "name": "Stantec",
    "quant": false,
-   "fails": 0,
+   "fails": 1,
    "added": "2026-09-14",
-   "sector": "energy_environment"
+   "sector": "energy_environment",
+   "last_fail": "2026-12-02"
   },
   "hdjq.fa.us2.oraclecloud.com|CX_1": {
    "name": "Emerson Electric",
@@ -15139,6 +15214,12 @@
    "sector": "health",
    "last_fail": "2026-11-16"
   },
+  "brucepower|wd3|BrucePower": {
+   "name": "Bruce Power",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-02"
+  },
   "brunswick|wd1|search": {
    "name": "Brunswick",
    "quant": false,
@@ -16721,6 +16802,12 @@
    "fails": 0,
    "added": "2026-09-18"
   },
+  "flybreeze|wd503|breeze_airways": {
+   "name": "Breeze Airways",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-02"
+  },
   "fmc|wd12|FMC": {
    "name": "FMC Corporation",
    "quant": false,
@@ -16883,6 +16970,12 @@
    "fails": 0,
    "added": "2026-09-18",
    "sector": "nonprofit"
+  },
+  "gcu|wd1|GCEC": {
+   "name": "Grand Canyon Education",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-02"
   },
   "gcu|wd1|GCU": {
    "name": "Grand Canyon University",
@@ -20788,6 +20881,12 @@
    "fails": 0,
    "added": "2026-09-18"
   },
+  "strongtie|wd1|External": {
+   "name": "Simpson Strong-Tie",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-02"
+  },
   "strsoh|wd1|STRS_Jobs": {
    "name": "STRS Ohio",
    "quant": false,
@@ -21658,6 +21757,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "veradigm|wd12|VR": {
+   "name": "Veradigm",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-02"
   },
   "veralto|wd1|hachjobs": {
    "name": "Veralto",

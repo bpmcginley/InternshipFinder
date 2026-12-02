@@ -153,10 +153,6 @@
   "viseai": {
    "on": "2026-11-10",
    "why": "dead"
-  },
-  "visiersolutionsinc": {
-   "on": "2026-10-18",
-   "why": "dead"
   }
  },
  "icims": {
@@ -1754,6 +1750,10 @@
   },
   "synchronyfinancial|wd5|careers": {
    "on": "2026-09-30",
+   "why": "robots"
+  },
+  "tempurpedic|wd108|tempur-sealy-careers": {
+   "on": "2026-12-02",
    "why": "robots"
   },
   "theaccessgroup|wd103|access_group_external_careers": {

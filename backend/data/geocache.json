@@ -85,6 +85,7 @@
 "160 fifth avenue|NY":null,
 "160 n research pl|NY":null,
 "160 w dekalb pike|PA":null,
+"162 fifth avenue|NY":null,
 "16513 - new jersey cvs pharmacy|NJ":null,
 "168 nagle ave.|NY":null,
 "169 port richmond ave.|NY":null,
@@ -641,6 +642,10 @@
 "chatham|NJ":[
 40.7409,
 -74.3837
+],
+"chatsworth|NJ":[
+39.8176,
+-74.5349
 ],
 "cheektowaga|NY":[
 42.9034,
