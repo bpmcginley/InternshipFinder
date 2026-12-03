@@ -13157,9 +13157,8 @@
   "lbl|5": {
    "name": "Lawrence Berkeley National Laboratory",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-15",
-   "last_fail": "2026-12-03"
+   "fails": 0,
+   "added": "2026-09-15"
   },
   "massanf|ex": {
    "name": "Commonwealth of Massachusetts",
@@ -13171,9 +13170,8 @@
   "mtstatejobs|200": {
    "name": "State of Montana",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-15",
-   "last_fail": "2026-12-03"
+   "fails": 0,
+   "added": "2026-09-15"
   },
   "textron|textron": {
    "name": "Textron",
@@ -13196,9 +13194,8 @@
   "zionsbancorp|joinexternalmobile": {
    "name": "Zions Bank",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-15",
-   "last_fail": "2026-12-03"
+   "fails": 0,
+   "added": "2026-09-15"
   }
  },
  "workable": {
