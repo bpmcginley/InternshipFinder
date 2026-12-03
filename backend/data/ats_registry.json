@@ -2069,6 +2069,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "podium-automation": {
+   "name": "Podium Automation",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-03"
+  },
   "polymath": {
    "name": "Polymath",
    "quant": false,
@@ -4303,6 +4309,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "cellsignalingtechnology79": {
+   "name": "Cell Signaling Technology",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-03"
   },
   "celonis": {
    "name": "Celonis",
@@ -8572,6 +8584,12 @@
    "added": "2026-09-18",
    "sector": "health"
   },
+  "careers-dewberry": {
+   "name": "Dewberry",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-03"
+  },
   "careers-e2": {
    "name": "E2 Consulting Engineers",
    "quant": false,
@@ -11844,9 +11862,10 @@
   "ehzq.fa.us2.oraclecloud.com|CX_1": {
    "name": "Grant Thornton",
    "quant": false,
-   "fails": 0,
+   "fails": 1,
    "added": "2026-09-14",
-   "sector": "insurance_finance"
+   "sector": "insurance_finance",
+   "last_fail": "2026-12-03"
   },
   "ejhp.fa.us6.oraclecloud.com|CX_2": {
    "name": "Sherwin-Williams",
@@ -13367,6 +13386,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-10-04"
+  },
+  "costello-medical": {
+   "name": "Costello Medical",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-03"
   },
   "crown-equipment": {
    "name": "Crown Equipment Corporation",
@@ -20702,10 +20727,9 @@
   "snhu|wd503|External_Career_Site": {
    "name": "Southern New Hampshire University",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-13",
-   "sector": "education_research",
-   "last_fail": "2026-11-16"
+   "sector": "education_research"
   },
   "solenis|wd1|Solenis": {
    "name": "Solenis",

@@ -1630,6 +1630,10 @@
 39.9168,
 -75.3877
 ],
+"metuchen|NJ":[
+40.5432,
+-74.3632
+],
 "middlesex|NJ":[
 40.5735,
 -74.494
@@ -1796,6 +1800,10 @@
 -79.0753
 ],
 "new freedom-pennsylvania-united states of america|PA":null,
+"new freedom|PA":[
+39.7379,
+-76.7014
+],
 "new hartford|NY":[
 43.0731,
 -75.2879
@@ -2106,6 +2114,7 @@
 "nj - woodbridge|NJ":null,
 "nj - woolwich|NJ":null,
 "nj - wyckoff|NJ":null,
+"nj metro|NJ":null,
 "nj-florham park|NJ":null,
 "nj-jersey city|NJ":null,
 "nj-parsippany|NJ":null,
@@ -2954,6 +2963,10 @@
 "tarentum|PA":[
 40.6021,
 -79.7545
+],
+"tinton falls|NJ":[
+40.2891,
+-74.0928
 ],
 "titusville|NJ":[
 40.3096,
