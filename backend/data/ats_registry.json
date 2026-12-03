@@ -604,9 +604,9 @@
   "cursor": {
    "name": "Cursor",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-09-13",
-   "last_fail": "2026-12-02"
+   "last_fail": "2026-12-03"
   },
   "cuspai": {
    "name": "CuspAI",
@@ -1548,9 +1548,9 @@
   "maximor": {
    "name": "Maximor AI",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-12-01",
-   "last_fail": "2026-12-02"
+   "last_fail": "2026-12-03"
   },
   "maxinsights": {
    "name": "Maxinsights",
@@ -1672,6 +1672,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "mubit": {
+   "name": "Mubit",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-03"
   },
   "Nash": {
    "name": "Nash",
@@ -2555,6 +2561,12 @@
    "fails": 0,
    "added": "2026-10-28"
   },
+  "sygaldry-technologies": {
+   "name": "Sygaldry Technologies",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-03"
+  },
   "taaraconnect": {
    "name": "Taara",
    "quant": false,
@@ -2698,6 +2710,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "twin-so": {
+   "name": "Twin Labs",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-03"
   },
   "uipath": {
    "name": "UiPath",
@@ -3689,9 +3707,9 @@
   "aperaaiinc": {
    "name": "Apera AI",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-09-13",
-   "last_fail": "2026-11-28"
+   "last_fail": "2026-12-03"
   },
   "apexcompanies": {
    "name": "Apex Companies",
@@ -4150,8 +4168,9 @@
   "breezeairways": {
    "name": "Breeze Airways",
    "quant": false,
-   "fails": 0,
-   "added": "2026-11-29"
+   "fails": 1,
+   "added": "2026-11-29",
+   "last_fail": "2026-12-03"
   },
   "brevium": {
    "name": "Brevium",
@@ -4588,8 +4607,9 @@
   "cybereason": {
    "name": "Cybereason",
    "quant": false,
-   "fails": 0,
-   "added": "2026-12-01"
+   "fails": 1,
+   "added": "2026-12-01",
+   "last_fail": "2026-12-03"
   },
   "d2l": {
    "name": "D2l",
@@ -6129,6 +6149,12 @@
    "fails": 0,
    "added": "2026-11-22"
   },
+  "langanengineeringandenvironmentalservicesllc": {
+   "name": "Langan Engineering & Environmental Services",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-03"
+  },
   "laskoproducts": {
    "name": "Lasko Products",
    "quant": false,
@@ -6997,6 +7023,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "prizepicks": {
+   "name": "PrizePicks",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-03"
   },
   "procogia": {
    "name": "ProCogia",
@@ -8194,8 +8226,9 @@
   "visiersolutionsinc": {
    "name": "Visier Solutions",
    "quant": false,
-   "fails": 0,
-   "added": "2026-12-02"
+   "fails": 1,
+   "added": "2026-12-02",
+   "last_fail": "2026-12-03"
   },
   "vixxo": {
    "name": "Vixxo",
@@ -8368,8 +8401,9 @@
   "xai": {
    "name": "xAI",
    "quant": false,
-   "fails": 0,
-   "added": "2026-10-03"
+   "fails": 1,
+   "added": "2026-10-03",
+   "last_fail": "2026-12-03"
   },
   "xairatherapeutics": {
    "name": "Xaira Therapeutics",
@@ -10539,6 +10573,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "diamondfoundry": {
+   "name": "Diamond Foundry",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-03"
   },
   "diversified-automation": {
    "name": "Diversified Automation",
@@ -13532,6 +13572,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-10-06"
+  },
+  "norfolk-county": {
+   "name": "Norfolk County",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-03"
   },
   "northwell-health": {
    "name": "Northwell Health",
@@ -22112,6 +22158,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "withum|wd108|CR_Career_Site": {
+   "name": "Withum",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-03"
   },
   "wk|wd3|External": {
    "name": "Wolters Kluwer",
