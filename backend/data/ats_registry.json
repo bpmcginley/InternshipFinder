@@ -9736,6 +9736,12 @@
    "fails": 0,
    "added": "2026-09-18"
   },
+  "infinitive": {
+   "name": "Infinitive",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-03"
+  },
   "innovationworks": {
    "name": "Innovation Works",
    "quant": false,
@@ -13151,8 +13157,9 @@
   "lbl|5": {
    "name": "Lawrence Berkeley National Laboratory",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-15"
+   "fails": 1,
+   "added": "2026-09-15",
+   "last_fail": "2026-12-03"
   },
   "massanf|ex": {
    "name": "Commonwealth of Massachusetts",
@@ -13164,8 +13171,9 @@
   "mtstatejobs|200": {
    "name": "State of Montana",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-15"
+   "fails": 1,
+   "added": "2026-09-15",
+   "last_fail": "2026-12-03"
   },
   "textron|textron": {
    "name": "Textron",
@@ -13188,8 +13196,9 @@
   "zionsbancorp|joinexternalmobile": {
    "name": "Zions Bank",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-15"
+   "fails": 1,
+   "added": "2026-09-15",
+   "last_fail": "2026-12-03"
   }
  },
  "workable": {
@@ -17262,9 +17271,8 @@
   "graco|wd501|Graco_Careers": {
    "name": "Graco",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "granite|wd1|careers": {
    "name": "Granite Construction",
