@@ -2646,8 +2646,9 @@
   "the-robotics-company": {
    "name": "The Robotics Company",
    "quant": false,
-   "fails": 0,
-   "added": "2026-10-28"
+   "fails": 1,
+   "added": "2026-10-28",
+   "last_fail": "2026-12-04"
   },
   "tldraw": {
    "name": "tldraw",
@@ -3708,13 +3709,6 @@
    "fails": 0,
    "added": "2026-11-20"
   },
-  "aperaaiinc": {
-   "name": "Apera AI",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-09-13",
-   "last_fail": "2026-12-03"
-  },
   "apexcompanies": {
    "name": "Apex Companies",
    "quant": false,
@@ -4172,9 +4166,9 @@
   "breezeairways": {
    "name": "Breeze Airways",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-11-29",
-   "last_fail": "2026-12-03"
+   "last_fail": "2026-12-04"
   },
   "brevium": {
    "name": "Brevium",
@@ -4617,9 +4611,9 @@
   "cybereason": {
    "name": "Cybereason",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-12-01",
-   "last_fail": "2026-12-03"
+   "last_fail": "2026-12-04"
   },
   "d2l": {
    "name": "D2l",
@@ -8242,9 +8236,9 @@
   "visiersolutionsinc": {
    "name": "Visier Solutions",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-12-02",
-   "last_fail": "2026-12-03"
+   "last_fail": "2026-12-04"
   },
   "vixxo": {
    "name": "Vixxo",
@@ -8417,9 +8411,9 @@
   "xai": {
    "name": "xAI",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-10-03",
-   "last_fail": "2026-12-03"
+   "last_fail": "2026-12-04"
   },
   "xairatherapeutics": {
    "name": "Xaira Therapeutics",
@@ -16937,9 +16931,8 @@
   "fmc|wd12|FMC": {
    "name": "FMC Corporation",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "fmr|wd1|fidelitycareers": {
    "name": "Fidelity Investments",
