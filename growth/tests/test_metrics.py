@@ -29,6 +29,35 @@ def test_referrers_sort_into_search_social_and_direct():
     assert metrics.source("notgoogle.co") == "other"
 
 
+def test_timed_out_metrics_write_is_retried_only_once(monkeypatch):
+    calls = []
+
+    def timeout(*args):
+        calls.append(args)
+        raise TimeoutError
+
+    monkeypatch.setattr(metrics, "d1", timeout)
+    monkeypatch.setattr(metrics.time, "sleep", lambda _: None)
+    with pytest.raises(TimeoutError):
+        metrics._write_query("test", "sql", ["day"])
+    assert calls == [("test", "sql", ["day"])] * 2
+
+
+def test_metrics_batches_days_within_d1_bind_limit():
+    import sqlite3
+
+    with sqlite3.connect(":memory:") as db:
+        db.execute("CREATE TABLE metrics_daily (day PRIMARY KEY, visits, landing, search, social, direct, updated)")
+        days = [dict(day=i, visits=i, landing=1, search=2, social=3, direct=4) for i in range(30)]
+        batches = list(metrics._daily_writes(days, "now"))
+        assert [len(params) for _, params in batches] == [98, 98, 14]
+        for sql, params in batches:
+            db.execute(sql, params)
+        assert db.execute("SELECT day, visits, updated FROM metrics_daily ORDER BY day").fetchall() == [
+            (i, i, "now") for i in range(30)
+        ]
+
+
 def test_listings_fall_back_to_the_exported_stats(tmp_path):
     # The Dashboard metrics workflow checks out stats.json alone, with no listings to count.
     (tmp_path / "data").mkdir()

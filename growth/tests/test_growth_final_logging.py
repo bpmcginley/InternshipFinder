@@ -1,6 +1,7 @@
 """Offline checks for fixed growth status diagnostics and adjacent payloads."""
 
 import json
+import urllib.error
 import urllib.request
 from datetime import datetime, timezone
 
@@ -141,7 +142,7 @@ def test_instagram_skip_keeps_status_artifact(monkeypatch, tmp_path, capsys, jso
     assert calls == (["checked"] if configured else [])
 
 
-@pytest.mark.parametrize("write_outcome", ["missing", "error", "written"])
+@pytest.mark.parametrize("write_outcome", ["missing", "error", "forbidden", "written"])
 def test_metrics_keeps_raw_snapshot_first(monkeypatch, capsys, json_mode, write_outcome):
     class Clock(datetime):
         @classmethod
@@ -171,6 +172,8 @@ def test_metrics_keeps_raw_snapshot_first(monkeypatch, capsys, json_mode, write_
         writes.append(sql)
         if write_outcome == "error":
             raise RuntimeError("fixture write failure")
+        if write_outcome == "forbidden":
+            raise urllib.error.HTTPError("https://example.invalid", 403, "Forbidden", {}, None)
 
     monkeypatch.setattr(metrics, "d1", d1)
     assert metrics.main(["metrics"]) == 0
@@ -186,8 +189,11 @@ def test_metrics_keeps_raw_snapshot_first(monkeypatch, capsys, json_mode, write_
         assert not writes and len(tail) == 1
         status(tail[0], json_mode, "[metrics] nothing written: no CLOUDFLARE_API_TOKEN")
     elif write_outcome == "error":
-        assert len(writes) == 1 and len(tail) == 2
+        assert len(writes) == 1 and len(tail) == 1
         status(tail[0], json_mode, "[metrics] write failed: RuntimeError", "RuntimeError")
+    elif write_outcome == "forbidden":
+        assert len(writes) == 1 and len(tail) == 2
+        status(tail[0], json_mode, "[metrics] write failed: HTTPError", "HTTPError")
         status(
             tail[1],
             json_mode,
