@@ -1725,6 +1725,27 @@ def test_houseai_parses_unpaid_remote_intern():
     assert item["source"] == "houseai"
 
 
+def test_houseai_multiple_application_terms_are_not_marked_as_fall_only():
+    from datetime import date
+    from internscout.normalize import normalize
+
+    raw = parse_houseai_jobposting(
+        _houseai_jp(
+            title="Software Engineer Intern",
+            description=(
+                "<p>Apply for Spring, Summer or Fall 2027.</p>"
+                "<p>Spring applications close February 15.</p>"
+            ),
+            validThrough="2027-08-15T23:59:59-04:00",
+        ),
+        date(2026, 12, 3),
+    )
+    result = normalize(raw)
+    assert (result["term"], result["season"], result["year"]) == ("Multiple 2027 terms", None, 2027)
+    assert "Latest application deadline August 15, 2027" in result["description"]
+    assert "Spring applications close February 15" in result["description"]
+
+
 def test_houseai_skips_expired_and_non_intern():
     from datetime import date
 

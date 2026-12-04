@@ -24,6 +24,11 @@ COMPANY = {"name": "House AI"}
 _SLUG_RE = re.compile(r'href="/careers/([a-z0-9][a-z0-9-]*)"')
 _SKIP_SLUGS = {"cities", "course-credit", "search"}
 _LD_RE = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)
+_TERM_SEQUENCE = re.compile(
+    r"\b((?:spring|summer|fall|winter)(?:(?:\s*,\s*(?:(?:and|or)\s+)?|\s+(?:and|or)\s+)"
+    r"(?:spring|summer|fall|winter))+)[ ]+(20[0-9]{2})\b",
+    re.I,
+)
 _COUNTRY_ALIASES = {
     "us": "United States",
     "usa": "United States",
@@ -121,13 +126,23 @@ def parse_houseai_jobposting(jp: dict, today: date | None = None) -> dict | None
     path = urlsplit(url).path.rstrip("/").removesuffix("/apply")
     url = f"{SITE}{path}"
     hours = _text(jp.get("workHours"))
+    employer_description = html_to_text(_text(jp.get("description")))
+    multi_term_year = next(
+        (
+            int(year)
+            for seasons, year in _TERM_SEQUENCE.findall(employer_description)
+            if len(set(re.findall(r"spring|summer|fall|winter", seasons.lower()))) > 1
+        ),
+        None,
+    )
     facts = f"Remote eligibility: {', '.join(countries)}."
     if hours:
         facts += f" {hours.rstrip('.')}."
     if closes:
-        facts += f" Applications close {closes.strftime('%B %d, %Y')}."
-    description = " ".join(x for x in (facts, html_to_text(_text(jp.get("description")))) if x)
-    return board_item(
+        label = "Latest application deadline" if multi_term_year else "Applications close"
+        facts += f" {label} {closes.strftime('%B %d, %Y')}."
+    description = " ".join(x for x in (facts, employer_description) if x)
+    item = board_item(
         COMPANY,
         source="houseai",
         title=title,
@@ -138,6 +153,9 @@ def parse_houseai_jobposting(jp: dict, today: date | None = None) -> dict | None
         description=description,
         employment_type="Intern Part-time" if "PART_TIME" in emp_types else "Intern",
     )
+    if multi_term_year:
+        item["multi_term_year"] = multi_term_year
+    return item
 
 
 def parse_houseai_page(page_html: str, today: date | None = None) -> dict | None:
