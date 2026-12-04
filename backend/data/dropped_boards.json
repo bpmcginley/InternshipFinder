@@ -16,6 +16,10 @@
    "on": "2026-10-21",
    "why": "dead"
   },
+  "cursor": {
+   "on": "2026-12-04",
+   "why": "dead"
+  },
   "egra": {
    "on": "2026-12-01",
    "why": "dead"
@@ -42,6 +46,10 @@
   },
   "mach": {
    "on": "2026-11-18",
+   "why": "dead"
+  },
+  "maximor": {
+   "on": "2026-12-04",
    "why": "dead"
   },
   "mtesting.ai": {

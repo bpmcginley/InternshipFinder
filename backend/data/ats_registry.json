@@ -601,13 +601,6 @@
    "fails": 0,
    "added": "2026-09-13"
   },
-  "cursor": {
-   "name": "Cursor",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-09-13",
-   "last_fail": "2026-12-03"
-  },
   "cuspai": {
    "name": "CuspAI",
    "quant": false,
@@ -1544,13 +1537,6 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
-  },
-  "maximor": {
-   "name": "Maximor AI",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-12-01",
-   "last_fail": "2026-12-03"
   },
   "maxinsights": {
    "name": "Maxinsights",
@@ -2501,6 +2487,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "starfish-space-inc": {
+   "name": "Starfish Space",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-04"
+  },
   "steel": {
    "name": "Steel",
    "quant": false,
@@ -2536,6 +2528,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-11-18"
+  },
+  "sunday": {
+   "name": "Sunday Robotics",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-04"
   },
   "super.com": {
    "name": "Super",
@@ -7000,6 +6998,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "polaris": {
+   "name": "Polaris Inc",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-04"
+  },
   "polyai": {
    "name": "PolyAI",
    "quant": false,
@@ -9188,9 +9192,10 @@
   "careers.principal.com": {
    "name": "Principal Financial Group",
    "quant": false,
-   "fails": 0,
+   "fails": 1,
    "added": "2026-09-18",
-   "sector": "insurance_finance"
+   "sector": "insurance_finance",
+   "last_fail": "2026-12-04"
   },
   "careers.publicisgroupe.com": {
    "name": "Publicis Groupe",
@@ -9292,6 +9297,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-18"
+  },
+  "jobportal.reyescocacola.com": {
+   "name": "Reyes Coca-Cola",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-04"
   },
   "jobs.ajg.com": {
    "name": "Arthur J. Gallagher & Co.",
@@ -9797,6 +9808,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-18"
+  },
+  "jpl": {
+   "name": "JPL",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-04"
   },
   "k1im": {
    "name": "K1",
@@ -10537,6 +10554,12 @@
    "fails": 0,
    "added": "2026-09-18",
    "sector": "nonprofit"
+  },
+  "chirprobotics": {
+   "name": "CHIRP Robotics",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-04"
   },
   "cimgroup": {
    "name": "CIM Group",
@@ -11377,6 +11400,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "sonatype": {
+   "name": "Sonatype",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-04"
+  },
   "spawglass": {
    "name": "SpawGlass",
    "quant": false,
@@ -11862,10 +11891,9 @@
   "ehzq.fa.us2.oraclecloud.com|CX_1": {
    "name": "Grant Thornton",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-14",
-   "sector": "insurance_finance",
-   "last_fail": "2026-12-03"
+   "sector": "insurance_finance"
   },
   "ejhp.fa.us6.oraclecloud.com|CX_2": {
    "name": "Sherwin-Williams",
@@ -13635,6 +13663,12 @@
    "fails": 0,
    "added": "2026-09-14"
   },
+  "pacific-defense": {
+   "name": "Pacific Defense",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-04"
+  },
   "palona": {
    "name": "Palona AI",
    "quant": false,
@@ -14979,6 +15013,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "bcbsma|wd5|bcbsma": {
+   "name": "Blue Cross Blue Shield of Massachusetts",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-04"
   },
   "bcbsmn|wd5|bluecrossmn": {
    "name": "Blue Cross and Blue Shield of Minnesota",
@@ -22327,6 +22367,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-10-21"
+  },
+  "youthvillages|wd1|youthvillagescareers": {
+   "name": "Youth Villages, Inc",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-04"
   },
   "zayo|wd1|zayo_careers": {
    "name": "Zayo",
