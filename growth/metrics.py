@@ -34,6 +34,7 @@ import logging
 import os
 import re
 import sys
+import time
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -1334,6 +1335,36 @@ def d1(token: str, sql: str, params: list | None = None) -> dict:
     return r
 
 
+def _write_query(token: str, sql: str, params: list) -> None:
+    """Replay only the collector's idempotent writes after a transient transport error."""
+    try:
+        d1(token, sql, params)
+        return
+    except urllib.error.HTTPError as error:
+        if error.code not in (502, 503, 504):
+            raise
+        error.close()
+    except urllib.error.URLError as error:
+        if not isinstance(error.reason, TimeoutError):
+            raise
+    except TimeoutError:
+        pass
+    time.sleep(1)
+    d1(token, sql, params)
+
+
+def _daily_writes(days: list[dict], taken: str):
+    columns = ("day", "visits", "landing", "search", "social", "direct")
+    for start in range(0, len(days), 14):
+        rows = days[start : start + 14]
+        values = ", ".join(["(?, ?, ?, ?, ?, ?, ?)"] * len(rows))
+        yield (
+            "INSERT OR REPLACE INTO metrics_daily (day, visits, landing, search, social, direct, updated) "
+            f"VALUES {values}",
+            [value for row in rows for value in (*(row[col] for col in columns), taken)],
+        )
+
+
 # Every snapshot from the last KEEP_ALL_DAYS, then the day's last one for KEEP_DAYS, then nothing.
 KEEP_ALL_DAYS = 2
 KEEP_DAYS = 120
@@ -1433,22 +1464,9 @@ def main(argv: list[str]) -> int:
         console("[metrics] nothing written: no CLOUDFLARE_API_TOKEN")
         return 1
     try:
-        for row in days:
-            d1(
-                token,
-                "INSERT OR REPLACE INTO metrics_daily (day, visits, landing, search, social, direct, updated) "
-                "VALUES (?, ?, ?, ?, ?, ?, ?)",
-                [
-                    row["day"],
-                    row["visits"],
-                    row["landing"],
-                    row["search"],
-                    row["social"],
-                    row["direct"],
-                    snap["taken"],
-                ],
-            )
-        d1(
+        for sql, params in _daily_writes(days, snap["taken"]):
+            _write_query(token, sql, params)
+        _write_query(
             token,
             "INSERT OR REPLACE INTO metrics_snapshot (taken, data) VALUES (?, ?)",
             [snap["taken"], json.dumps(snap)],
@@ -1457,14 +1475,15 @@ def main(argv: list[str]) -> int:
         # one an hour. The dashboard reads the newest snapshot only; the older ones are the history
         # (store users, Bluesky followers, listings over time), so thin them rather than drop them.
         for sql, params in prune_sql(now):
-            d1(token, sql, params)
-    except (urllib.error.HTTPError, urllib.error.URLError, RuntimeError) as e:
+            _write_query(token, sql, params)
+    except (urllib.error.HTTPError, urllib.error.URLError, RuntimeError, TimeoutError) as e:
         console(
             f"[metrics] write failed: {type(e).__name__}",
             level=logging.WARNING,
             exception_type=type(e).__name__,
         )
-        console("[metrics] The Cloudflare token needs D1: Edit as well as Account Analytics: Read.")
+        if isinstance(e, urllib.error.HTTPError) and e.code in (401, 403):
+            console("[metrics] The Cloudflare token needs D1: Edit as well as Account Analytics: Read.")
         return 1
     console(f"[metrics] wrote {len(days)} days and a snapshot")
     return 0
