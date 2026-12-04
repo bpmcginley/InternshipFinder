@@ -16106,6 +16106,12 @@
    "added": "2026-09-18",
    "sector": "energy_environment"
   },
+  "costar|wd1|confidential": {
+   "name": "CoStar Group",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-04"
+  },
   "costar|wd1|Costar_Campus": {
    "name": "CoStar Group",
    "quant": false,
@@ -21241,12 +21247,6 @@
    "added": "2026-09-13"
   },
   "tencent|wd1|Lightspeed": {
-   "name": "Tencent",
-   "quant": false,
-   "fails": 0,
-   "added": "2026-09-13"
-  },
-  "tencent|wd1|OA_Huoshui_Platform": {
    "name": "Tencent",
    "quant": false,
    "fails": 0,
