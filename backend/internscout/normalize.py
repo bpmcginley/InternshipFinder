@@ -479,6 +479,9 @@ def normalize(raw: dict, *, on_reject=None) -> dict | None:
     if season and str(season).strip().lower() in ("", "none", "null"):
         season = None
     term = (f"{season} {year}" if year else str(season)).strip() if season else None
+    if raw.get("source") == "houseai" and (multi_term_year := raw.get("multi_term_year")):
+        season, year = None, multi_term_year
+        term = f"Multiple {year} terms"
 
     posted = _to_dt(raw.get("posted_at") or raw.get("date_posted"))
     # was: if _zombie(posted, season, year):   (the board's newest date is the second opinion, above)
