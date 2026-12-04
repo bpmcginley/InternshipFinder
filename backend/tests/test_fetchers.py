@@ -1385,6 +1385,31 @@ def test_other_boards_search_only_interns_by_default():
     assert board.texts == ["intern"]
 
 
+def test_workday_throttled_details_keep_list_results_without_claiming_completion(monkeypatch):
+    from types import SimpleNamespace
+    from internscout.sources import workday
+
+    monkeypatch.setattr(workday, "robots_allows", lambda *_: True)
+    monkeypatch.setattr(workday, "search_terms", lambda _: ("intern",))
+    postings = [
+        {"externalPath": "/job/one", "title": "Software Intern", "locationsText": "Boston, MA"},
+        {"externalPath": "/job/two", "title": "Design Intern", "locationsText": "3 Locations"},
+    ]
+    monkeypatch.setattr(workday, "_search", lambda *_: (postings, True))
+    calls = []
+
+    def get(url, **_):
+        calls.append(url)
+        return SimpleNamespace(status_code=429)
+
+    board = {"name": "Example", "ats_token": "example|wd1|jobs"}
+    result = workday.fetch_workday_board(SimpleNamespace(get=get), board)
+    assert len(calls) == 1
+    assert [item["title"] for item in result] == ["Software Intern", "Design Intern"]
+    assert result[0]["locations"] == ["Boston, MA"]
+    assert board.get("_scan_complete") is not True
+
+
 def test_workday_keeps_coops_missing_from_intern_search_when_co_op_is_switched_on(monkeypatch):
     monkeypatch.setenv("WORKDAY_EXTRA_KEYWORDS", "co-op")
     board = _SearchBoard(

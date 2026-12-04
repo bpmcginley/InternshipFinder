@@ -245,19 +245,28 @@ def fetch_workday_board(c, co: dict) -> list[dict]:
     # location and was dropped as unreadable. Now the calls themselves are counted, and a
     # multi-location posting, which is lost without its detail page, has a reserve of its own.
     calls = multi_calls = 0
-    for i, p in enumerate(postings):
+    details_throttled = False
+    for p in postings:
         path = p.get("externalPath") or ""
         url = f"{base}{path}"
         text = p.get("locationsText") or ""
         locs, desc = board_locations(tenant, [text]), ""
         multi = "location" in text.lower()  # "3 Locations"
         wanted = multi or any(maybe_in_region(loc) for loc in locs)
-        if wanted and (calls < MAX_DETAIL or (multi and multi_calls < MAX_DETAIL)):
+        if (
+            not details_throttled
+            and wanted
+            and (calls < MAX_DETAIL or (multi and multi_calls < MAX_DETAIL))
+        ):
             calls += 1
             multi_calls += multi
             try:
                 d = c.get(f"{api}{path}", headers=HEADERS)
-                if d.status_code == 200:
+                if d.status_code == 429:
+                    details_throttled = True
+                    complete = False
+                    counts.stop("detail_throttle")
+                elif d.status_code == 200:
                     dl, desc = parse_workday_detail(d.json())
                     locs = board_locations(tenant, dl) or locs
             except Exception as e:
@@ -274,8 +283,7 @@ def fetch_workday_board(c, co: dict) -> list[dict]:
                 employment_type=" ".join(p.get("bulletFields") or []),
             )
         )
-    # Every search this run made read to its reported total. The detail budget above trims descriptions, never
-    # postings, so it does not affect this. The evidence covers what these searches return, not
-    # the whole board: scan_evidence.SEARCH_SCOPED keeps that limit in view.
+    # A throttled detail pass can prevent location verification. Do not use it to close prior rows.
+    # Complete searches still cover only their search scope, not the whole board.
     mark_complete(co, complete)
     return out
