@@ -2098,6 +2098,12 @@
    "fails": 0,
    "added": "2026-10-28"
   },
+  "Preference-Model": {
+   "name": "Preference Model",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-05"
+  },
   "pressw": {
    "name": "PressW",
    "quant": false,
@@ -11774,8 +11780,9 @@
   "ecnf.fa.us2.oraclecloud.com|CX": {
    "name": "Tradeweb",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-05"
   },
   "ecyq.fa.em2.oraclecloud.com|CX_1": {
    "name": "DNV",
@@ -11792,8 +11799,9 @@
   "edel.fa.us2.oraclecloud.com|CX_2001": {
    "name": "Fortinet",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-05"
   },
   "edqv.fa.us2.oraclecloud.com|CX": {
    "name": "GCI",
@@ -11952,9 +11960,10 @@
   "ehzq.fa.us2.oraclecloud.com|CX_1": {
    "name": "Grant Thornton",
    "quant": false,
-   "fails": 0,
+   "fails": 1,
    "added": "2026-09-14",
-   "sector": "insurance_finance"
+   "sector": "insurance_finance",
+   "last_fail": "2026-12-05"
   },
   "ejhp.fa.us6.oraclecloud.com|CX_2": {
    "name": "Sherwin-Williams",
@@ -12117,8 +12126,9 @@
   "eoje.fa.us2.oraclecloud.com|CX_1001": {
    "name": "Black Box",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-05"
   },
   "eppr.fa.us2.oraclecloud.com|CX_2": {
    "name": "Northwell Health",
@@ -12178,8 +12188,9 @@
   "fa-eqcd-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
    "name": "Hunt Oil Company",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-05"
   },
   "fa-eqpz-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
    "name": "Polk County",
@@ -12318,8 +12329,9 @@
   "fa-ewmy-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
    "name": "Verisk",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-05"
   },
   "fa-ewub-saasfaprod1.fa.ocs.oraclecloud.com|CX_26": {
    "name": "Duracell",
@@ -12330,8 +12342,9 @@
   "fa-exbd-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
    "name": "Tri-State Generation and Transmission Association",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-05"
   },
   "fa-exby-saasfaprod1.fa.ocs.oraclecloud.com|CX_1013": {
    "name": "BC Pensions",
@@ -12368,8 +12381,9 @@
   "fa-exmi-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
    "name": "Weatherford",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-05"
   },
   "fa-extu-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
    "name": "Akamai Technologies",
@@ -12447,8 +12461,9 @@
   "hcor.fa.us2.oraclecloud.com|CX_1": {
    "name": "Midmark ",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-05"
   },
   "hctz.fa.us2.oraclecloud.com|CX_1001": {
    "name": "onsemi",
@@ -12514,8 +12529,9 @@
   "hdnn.fa.us6.oraclecloud.com|CX": {
    "name": "Arconic",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-05"
   },
   "hdow.fa.us6.oraclecloud.com|CX_1001": {
    "name": "Newmark Group",
@@ -12532,8 +12548,9 @@
   "hdsn.fa.us6.oraclecloud.com|CX_1": {
    "name": "American Tower",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-05"
   },
   "iadugs.fa.ocs.oraclecloud.com|CX_1001": {
    "name": "Legrand",
@@ -13182,9 +13199,10 @@
   "jobs.paccar.com": {
    "name": "Paccar",
    "quant": false,
-   "fails": 0,
+   "fails": 1,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing"
+   "sector": "engineering_manufacturing",
+   "last_fail": "2026-12-05"
   },
   "jobs.royalcaribbeangroup.com": {
    "name": "Royal Caribbean Group",
@@ -13210,16 +13228,18 @@
   "mhicareers.com": {
    "name": "Mitsubishi Heavy Industries America",
    "quant": false,
-   "fails": 0,
+   "fails": 1,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing"
+   "sector": "engineering_manufacturing",
+   "last_fail": "2026-12-05"
   },
   "www.careerprofile.epiroc.com": {
    "name": "Epiroc",
    "quant": false,
-   "fails": 0,
+   "fails": 1,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing"
+   "sector": "engineering_manufacturing",
+   "last_fail": "2026-12-05"
   },
   "www.careers.zurich.com": {
    "name": "Zurich Insurance",
@@ -14158,10 +14178,9 @@
   "adventhealth|wd12|AH_External_Career_Site": {
    "name": "AdventHealth",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-18",
-   "sector": "health",
-   "last_fail": "2026-11-16"
+   "sector": "health"
   },
   "aep|wd1|AEPCareerSite": {
    "name": "American Electric Power",
@@ -14985,9 +15004,8 @@
   "bannerhealth|wd108|Careers": {
    "name": "Banner Health",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "barclays|wd3|External_Career_Site_Barclays": {
    "name": "Barclays",
@@ -15028,10 +15046,9 @@
   "baystatehealth|wd12|External_Careers": {
    "name": "Baystate Health",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-15",
-   "sector": "health",
-   "last_fail": "2026-11-16"
+   "sector": "health"
   },
   "bbinsurance|wd1|careers": {
    "name": "Brown & Brown Insurance",
@@ -15402,10 +15419,9 @@
   "brownhealth|wd12|External_Careers": {
    "name": "Brown University Health",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-15",
-   "sector": "health",
-   "last_fail": "2026-11-16"
+   "sector": "health"
   },
   "brucepower|wd3|BrucePower": {
    "name": "Bruce Power",
@@ -15593,9 +15609,8 @@
   "capitalone|wd12|Capital_One": {
    "name": "Capital One",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "capitalpower|wd10|External": {
    "name": "Capital Power",
@@ -16111,9 +16126,8 @@
   "conehealth|wd12|cone_health-careers": {
    "name": "Cone Health",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "conning|wd503|conningcareers": {
    "name": "Conning",
@@ -16136,9 +16150,8 @@
   "copart|wd12|copart": {
    "name": "Copart",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "copeland|wd5|copeland_external_careers_page": {
    "name": "Copeland",
@@ -16260,9 +16273,8 @@
   "crowe|wd12|external_careers": {
    "name": "Crowe",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "csagroup|wd3|csagroup": {
    "name": "CSA Group",
@@ -16643,9 +16655,8 @@
   "empower|wd12|empower": {
    "name": "Empower",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "empower|wd12|PanAgora": {
    "name": "PanAgora",
@@ -16785,9 +16796,8 @@
   "expedia|wd108|search": {
    "name": "Expedia Group",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-18",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-18"
   },
   "fairstone|wd3|FairstoneCareers": {
    "name": "Fairstone Financial",
@@ -17078,9 +17088,8 @@
   "freight|wd108|FXF_External_Career_Site": {
    "name": "FedEx Freight",
    "quant": false,
-   "fails": 1,
-   "added": "2026-10-22",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-10-22"
   },
   "freseniusglobal|wd3|FK_Careers": {
    "name": "Fresenius Kabi",
@@ -17122,9 +17131,8 @@
   "fticonsulting|wd108|FTIConsultingCareers": {
    "name": "FTI Consulting",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "fullsteam|wd1|external": {
    "name": "Fullsteam",
@@ -17719,10 +17727,9 @@
   "houstonmethodist|wd12|GTI": {
    "name": "Houston Methodist",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-18",
-   "sector": "health",
-   "last_fail": "2026-11-16"
+   "sector": "health"
   },
   "howard|wd1|HU": {
    "name": "Howard University",
@@ -17788,9 +17795,8 @@
   "huntington|wd12|HNBcareers": {
    "name": "Huntington Bancshares",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "huron|wd1|huroncareers": {
    "name": "Huron",
@@ -17929,9 +17935,8 @@
   "imh|wd108|IntermountainCareers": {
    "name": "Intermountain Healthcare",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "ingrammicro|wd5|IngramMicro": {
    "name": "Ingram Micro",
@@ -18707,9 +18712,8 @@
   "maryfreebed|wd12|mfb": {
    "name": "Mary Free Bed Rehabilitation Hospital",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "masco|wd1|deltafaucet": {
    "name": "Delta Faucet",
@@ -19007,9 +19011,8 @@
   "monolithicpower|wd12|MPS_Careers": {
    "name": "Monolithic Power Systems, Inc.",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "montage|wd1|Montage_International": {
    "name": "Montage International",
@@ -19021,10 +19024,9 @@
   "montefiore|wd12|MMC": {
    "name": "Montefiore",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-18",
-   "sector": "health",
-   "last_fail": "2026-11-16"
+   "sector": "health"
   },
   "moog|wd5|moog_external_career_site": {
    "name": "Moog",
@@ -19220,9 +19222,8 @@
   "nbtbancorp|wd12|NBT-B": {
    "name": "NBT Bank",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "nb|wd1|NBCareers": {
    "name": "Neuberger Berman",
@@ -19269,9 +19270,8 @@
   "nc|wd108|NC_Careers": {
    "name": "State of North Carolina",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "nebraskablue|wd1|BCBSNE": {
    "name": "BlueCross BlueShield of Nebraska",
@@ -19424,9 +19424,8 @@
   "novoco|wd108|Novogradac": {
    "name": "Novogradac",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "nphosting|wd5|FDFCareers": {
    "name": "FirstDay Foundation",
@@ -19857,9 +19856,8 @@
   "phigroup|wd12|phihealthcareers": {
    "name": "PHI Air Medical",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "philips|wd3|jobs-and-careers": {
    "name": "Philips",
@@ -20203,9 +20201,8 @@
   "recar|wd108|SLATEcareers": {
    "name": "Slate Auto",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "redbulltechnology|wd3|RB_Racing": {
    "name": "Red Bull Advanced Technologies",
@@ -20241,9 +20238,8 @@
   "rehlko|wd12|Reh": {
    "name": "Rehlko",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "relx|wd3|ElsevierJobs": {
    "name": "Elsevier",
@@ -20315,9 +20311,8 @@
   "rfcuny|wd108|RFCUNY": {
    "name": "RFCUNY",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "rhsc|wd5|delta_dental_of_michigan": {
    "name": "Delta Dental",
@@ -20334,18 +20329,16 @@
   "ritehite|wd12|RHH": {
    "name": "Rite Hite",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "rit|wd12|careers": {
    "name": "Rochester Institute of Technology",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-18",
    "sector": "education_research",
-   "location": "Rochester, NY",
-   "last_fail": "2026-11-16"
+   "location": "Rochester, NY"
   },
   "rjet|wd108|External_Career_Site": {
    "name": "Republic Airways",
@@ -20510,9 +20503,8 @@
   "salesforce|wd12|External_Career_Site": {
    "name": "Salesforce",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "salesforce|wd12|Futureforce_Internships": {
    "name": "Salesforce",
@@ -20523,9 +20515,8 @@
   "salesforce|wd12|futureforce_newgradroles": {
    "name": "Salesforce",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "salesforce|wd12|Salesforce_Research": {
    "name": "Salesforce",
@@ -20722,9 +20713,8 @@
   "shi|wd12|shicareers": {
    "name": "SHI International ",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "sierraspace|wd1|Sierra_Space_External_Career_Site": {
    "name": "Sierra Space",
@@ -20882,9 +20872,8 @@
   "son|wd108|NebraskaStateCareers": {
    "name": "State of Nebraska",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "soti|wd3|Careers": {
    "name": "SOTI",
@@ -21171,9 +21160,8 @@
   "syneoshealth|wd12|Syneos_Health_External_Site": {
    "name": "Syneos Health",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "synnex|wd5|tdsynnexcareers": {
    "name": "TD Synnex",
@@ -21244,17 +21232,15 @@
   "tandemdiabetes|wd12|tandemdiabetes": {
    "name": "Tandem Diabetes Care",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "tapestry|wd108|Tapestry_Careers": {
    "name": "Tapestry",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-15",
-   "sector": "retail_consumer",
-   "last_fail": "2026-11-16"
+   "sector": "retail_consumer"
   },
   "target|wd5|targetcareers": {
    "name": "Target",
@@ -21346,9 +21332,8 @@
   "texascapitalbank|wd12|Careers": {
    "name": "Texas Capital Bank",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "texaspsf|wd501|TexasPSFCareers": {
    "name": "Texas Permanent School Fund Corporation",
@@ -21630,9 +21615,8 @@
   "tutorperini|wd12|external": {
    "name": "Tutor Perini Corporation",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "tysonfoods|wd5|TSN": {
    "name": "Tyson Foods",
