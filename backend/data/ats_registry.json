@@ -3936,8 +3936,9 @@
   "auctane": {
    "name": "Auctane",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-13"
+   "fails": 1,
+   "added": "2026-09-13",
+   "last_fail": "2026-12-05"
   },
   "audaxgroup": {
    "name": "Audax Group",
@@ -4209,9 +4210,9 @@
   "breezeairways": {
    "name": "Breeze Airways",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-11-29",
-   "last_fail": "2026-12-04"
+   "last_fail": "2026-12-05"
   },
   "brevium": {
    "name": "Brevium",
@@ -4654,9 +4655,9 @@
   "cybereason": {
    "name": "Cybereason",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-12-01",
-   "last_fail": "2026-12-04"
+   "last_fail": "2026-12-05"
   },
   "d2l": {
    "name": "D2l",
@@ -8297,9 +8298,9 @@
   "visiersolutionsinc": {
    "name": "Visier Solutions",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-12-02",
-   "last_fail": "2026-12-04"
+   "last_fail": "2026-12-05"
   },
   "vixxo": {
    "name": "Vixxo",
@@ -8472,9 +8473,9 @@
   "xai": {
    "name": "xAI",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-10-03",
-   "last_fail": "2026-12-04"
+   "last_fail": "2026-12-05"
   },
   "xairatherapeutics": {
    "name": "Xaira Therapeutics",
@@ -11780,9 +11781,8 @@
   "ecnf.fa.us2.oraclecloud.com|CX": {
    "name": "Tradeweb",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-05"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "ecyq.fa.em2.oraclecloud.com|CX_1": {
    "name": "DNV",
@@ -11799,9 +11799,8 @@
   "edel.fa.us2.oraclecloud.com|CX_2001": {
    "name": "Fortinet",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-05"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "edqv.fa.us2.oraclecloud.com|CX": {
    "name": "GCI",
@@ -11960,10 +11959,9 @@
   "ehzq.fa.us2.oraclecloud.com|CX_1": {
    "name": "Grant Thornton",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-14",
-   "sector": "insurance_finance",
-   "last_fail": "2026-12-05"
+   "sector": "insurance_finance"
   },
   "ejhp.fa.us6.oraclecloud.com|CX_2": {
    "name": "Sherwin-Williams",
@@ -12126,9 +12124,8 @@
   "eoje.fa.us2.oraclecloud.com|CX_1001": {
    "name": "Black Box",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-05"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "eppr.fa.us2.oraclecloud.com|CX_2": {
    "name": "Northwell Health",
@@ -12188,9 +12185,8 @@
   "fa-eqcd-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
    "name": "Hunt Oil Company",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-05"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "fa-eqpz-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
    "name": "Polk County",
@@ -12329,9 +12325,8 @@
   "fa-ewmy-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
    "name": "Verisk",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-05"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "fa-ewub-saasfaprod1.fa.ocs.oraclecloud.com|CX_26": {
    "name": "Duracell",
@@ -12342,9 +12337,8 @@
   "fa-exbd-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
    "name": "Tri-State Generation and Transmission Association",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-05"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "fa-exby-saasfaprod1.fa.ocs.oraclecloud.com|CX_1013": {
    "name": "BC Pensions",
@@ -12381,9 +12375,8 @@
   "fa-exmi-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
    "name": "Weatherford",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-05"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "fa-extu-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
    "name": "Akamai Technologies",
@@ -12461,9 +12454,8 @@
   "hcor.fa.us2.oraclecloud.com|CX_1": {
    "name": "Midmark ",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-05"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "hctz.fa.us2.oraclecloud.com|CX_1001": {
    "name": "onsemi",
@@ -12529,9 +12521,8 @@
   "hdnn.fa.us6.oraclecloud.com|CX": {
    "name": "Arconic",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-05"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "hdow.fa.us6.oraclecloud.com|CX_1001": {
    "name": "Newmark Group",
@@ -12548,9 +12539,8 @@
   "hdsn.fa.us6.oraclecloud.com|CX_1": {
    "name": "American Tower",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-05"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "iadugs.fa.ocs.oraclecloud.com|CX_1001": {
    "name": "Legrand",
@@ -13199,10 +13189,9 @@
   "jobs.paccar.com": {
    "name": "Paccar",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing",
-   "last_fail": "2026-12-05"
+   "sector": "engineering_manufacturing"
   },
   "jobs.royalcaribbeangroup.com": {
    "name": "Royal Caribbean Group",
@@ -13228,18 +13217,16 @@
   "mhicareers.com": {
    "name": "Mitsubishi Heavy Industries America",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing",
-   "last_fail": "2026-12-05"
+   "sector": "engineering_manufacturing"
   },
   "www.careerprofile.epiroc.com": {
    "name": "Epiroc",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing",
-   "last_fail": "2026-12-05"
+   "sector": "engineering_manufacturing"
   },
   "www.careers.zurich.com": {
    "name": "Zurich Insurance",
