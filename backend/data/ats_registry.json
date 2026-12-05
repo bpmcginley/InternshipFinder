@@ -421,6 +421,13 @@
    "fails": 0,
    "added": "2026-10-28"
   },
+  "chainlink-labs": {
+   "name": "Chainlink Labs",
+   "quant": false,
+   "fails": 1,
+   "added": "2026-12-05",
+   "last_fail": "2026-12-05"
+  },
   "charge-robotics": {
    "name": "Charge Robotics",
    "quant": false,
@@ -480,6 +487,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-12-01"
+  },
+  "code-metal": {
+   "name": "Code Metal",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-05"
   },
   "coderabbit": {
    "name": "CodeRabbit",
@@ -2247,6 +2260,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "rescale": {
+   "name": "Rescale",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-05"
+  },
   "resurgent-industries": {
    "name": "Resurgent Industries",
    "quant": false,
@@ -2631,6 +2650,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "teza-technologies": {
+   "name": "Teza Technologies",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-05"
+  },
   "the%20browser%20company": {
    "name": "The Browser Company",
    "quant": false,
@@ -2646,9 +2671,9 @@
   "the-robotics-company": {
    "name": "The Robotics Company",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-10-28",
-   "last_fail": "2026-12-04"
+   "last_fail": "2026-12-05"
   },
   "tldraw": {
    "name": "tldraw",
@@ -3163,6 +3188,12 @@
    "fails": 0,
    "added": "2026-11-17"
   },
+  "kawartha": {
+   "name": "Kawartha Dairy",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-05"
+  },
   "lunaroutpost": {
    "name": "Lunar Outpost",
    "quant": false,
@@ -3641,6 +3672,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "ambiqmicroinc": {
+   "name": "Ambiq",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-05"
   },
   "amca": {
    "name": "AMCA",
@@ -4735,6 +4772,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-10-31"
+  },
+  "dlhcorporation": {
+   "name": "DLH",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-05"
   },
   "docugami": {
    "name": "Docugami",
@@ -7787,6 +7830,12 @@
    "fails": 0,
    "added": "2026-10-23"
   },
+  "tactilemedical": {
+   "name": "Tactile Medical",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-05"
+  },
   "tanium": {
    "name": "Tanium",
    "quant": false,
@@ -7859,6 +7908,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "terrapowerllc": {
+   "name": "TerraPower",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-05"
   },
   "testnisc": {
    "name": "National Information Solutions Cooperative (NISC)",
@@ -8432,6 +8487,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "xometry": {
+   "name": "Xometry",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-05"
   },
   "xpengmotors": {
    "name": "XPENG Motors",
@@ -9186,10 +9247,10 @@
   "careers.principal.com": {
    "name": "Principal Financial Group",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-09-18",
    "sector": "insurance_finance",
-   "last_fail": "2026-12-04"
+   "last_fail": "2026-12-05"
   },
   "careers.publicisgroupe.com": {
    "name": "Publicis Groupe",
@@ -10230,6 +10291,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-15"
+  },
+  "mckinstry": {
+   "name": "McKinstry",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-05"
   },
   "metropolitantransportationauthority": {
    "name": "Metropolitan Transportation Authority",
@@ -14903,6 +14970,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "bankatfirst|wd1|ffb": {
+   "name": "First Financial Bank",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-05"
+  },
   "bankeasy|wd5|bank-easy-job-openings": {
    "name": "First Bank & Trust",
    "quant": false,
@@ -19405,6 +19478,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-18"
+  },
+  "nutrabolt|wd108|BloomNu_Careers": {
+   "name": "Bloom Nutrition",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-05"
   },
   "nvent|wd5|nVent": {
    "name": "nVent",
