@@ -3936,9 +3936,9 @@
   "auctane": {
    "name": "Auctane",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-09-13",
-   "last_fail": "2026-12-05"
+   "last_fail": "2026-12-06"
   },
   "audaxgroup": {
    "name": "Audax Group",
@@ -4206,13 +4206,6 @@
    "quant": false,
    "fails": 0,
    "added": "2026-10-20"
-  },
-  "breezeairways": {
-   "name": "Breeze Airways",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-11-29",
-   "last_fail": "2026-12-05"
   },
   "brevium": {
    "name": "Brevium",
@@ -4651,13 +4644,6 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
-  },
-  "cybereason": {
-   "name": "Cybereason",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-12-01",
-   "last_fail": "2026-12-05"
   },
   "d2l": {
    "name": "D2l",
@@ -6309,8 +6295,9 @@
   "lucidbots": {
    "name": "Lucid Bots",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-13"
+   "fails": 1,
+   "added": "2026-09-13",
+   "last_fail": "2026-12-06"
   },
   "lucidmotors": {
    "name": "Lucid Motors",
@@ -8295,13 +8282,6 @@
    "added": "2026-09-13",
    "sector": "quant_finance"
   },
-  "visiersolutionsinc": {
-   "name": "Visier Solutions",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-12-02",
-   "last_fail": "2026-12-05"
-  },
   "vixxo": {
    "name": "Vixxo",
    "quant": false,
@@ -8469,13 +8449,6 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-24"
-  },
-  "xai": {
-   "name": "xAI",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-10-03",
-   "last_fail": "2026-12-05"
   },
   "xairatherapeutics": {
    "name": "Xaira Therapeutics",
@@ -18489,9 +18462,8 @@
   "livenation|wd503|TMExternalSite": {
    "name": "Ticketmaster",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "liveoakbancshares|wd1|Live_Oak": {
    "name": "Live Oak Bank",
@@ -21302,18 +21274,6 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
-  },
-  "tencent|wd1|Lightspeed": {
-   "name": "Tencent",
-   "quant": false,
-   "fails": 0,
-   "added": "2026-09-13"
-  },
-  "tencent|wd1|Tencent_Careers": {
-   "name": "Tencent",
-   "quant": false,
-   "fails": 0,
-   "added": "2026-09-15"
   },
   "terex|wd1|terexcareers": {
    "name": "Terex",

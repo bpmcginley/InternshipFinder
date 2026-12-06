@@ -98,6 +98,14 @@
    "on": "2026-11-25",
    "why": "dead"
   },
+  "breezeairways": {
+   "on": "2026-12-06",
+   "why": "dead"
+  },
+  "cybereason": {
+   "on": "2026-12-06",
+   "why": "dead"
+  },
   "dustyrobotics": {
    "on": "2026-11-18",
    "why": "dead"
@@ -160,6 +168,14 @@
   },
   "viseai": {
    "on": "2026-11-10",
+   "why": "dead"
+  },
+  "visiersolutionsinc": {
+   "on": "2026-12-06",
+   "why": "dead"
+  },
+  "xai": {
+   "on": "2026-12-06",
    "why": "dead"
   }
  },
@@ -1772,8 +1788,16 @@
    "on": "2026-12-02",
    "why": "robots"
   },
+  "tencent|wd1|lightspeed": {
+   "on": "2026-12-06",
+   "why": "robots"
+  },
   "tencent|wd1|oa_huoshui_platform": {
    "on": "2026-12-04",
+   "why": "robots"
+  },
+  "tencent|wd1|tencent_careers": {
+   "on": "2026-12-06",
    "why": "robots"
   },
   "theaccessgroup|wd103|access_group_external_careers": {
