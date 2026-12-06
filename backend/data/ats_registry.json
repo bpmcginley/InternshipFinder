@@ -424,9 +424,9 @@
   "chainlink-labs": {
    "name": "Chainlink Labs",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-12-05",
-   "last_fail": "2026-12-05"
+   "last_fail": "2026-12-06"
   },
   "charge-robotics": {
    "name": "Charge Robotics",
@@ -2677,9 +2677,9 @@
   "the-robotics-company": {
    "name": "The Robotics Company",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-10-28",
-   "last_fail": "2026-12-05"
+   "last_fail": "2026-12-06"
   },
   "tldraw": {
    "name": "tldraw",
@@ -9254,10 +9254,9 @@
   "careers.principal.com": {
    "name": "Principal Financial Group",
    "quant": false,
-   "fails": 2,
+   "fails": 0,
    "added": "2026-09-18",
-   "sector": "insurance_finance",
-   "last_fail": "2026-12-05"
+   "sector": "insurance_finance"
   },
   "careers.publicisgroupe.com": {
    "name": "Publicis Groupe",
@@ -13281,6 +13280,12 @@
    "fails": 0,
    "added": "2026-09-15",
    "sector": "government_policy"
+  },
+  "mlgw|ext": {
+   "name": "MEMPHIS LIGHT GAS & WATER",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-06"
   },
   "mtstatejobs|200": {
    "name": "State of Montana",
