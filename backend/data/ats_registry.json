@@ -4851,6 +4851,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "dsa-coop": {
+   "name": "Data Systems Analysts",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-07"
+  },
   "duolingo": {
    "name": "Duolingo",
    "quant": false,
@@ -20086,6 +20092,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "rabobank|wd3.myworkdaysite.com|jobs": {
+   "name": "Rabobank",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-07"
   },
   "racetrac|wd5|ssc": {
    "name": "RaceTrac",
