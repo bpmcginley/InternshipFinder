@@ -56,6 +56,10 @@
    "on": "2026-11-18",
    "why": "dead"
   },
+  "the-robotics-company": {
+   "on": "2026-12-07",
+   "why": "dead"
+  },
   "tilderesearch": {
    "on": "2026-11-02",
    "why": "dead"
@@ -1482,10 +1486,6 @@
  "workday": {
   "aah|wd5|external": {
    "on": "2026-11-10",
-   "why": "dead"
-  },
-  "accenture|wd103|accenturecareers": {
-   "on": "2026-10-23",
    "why": "dead"
   },
   "ace|wd5|careers": {
