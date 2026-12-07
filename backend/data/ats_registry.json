@@ -13933,9 +13933,9 @@
   "twgai": {
    "name": "TWG Global",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-09-14",
-   "last_fail": "2026-12-06"
+   "last_fail": "2026-12-07"
   },
   "uworld": {
    "name": "UWorld, LLC",
@@ -17590,6 +17590,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-30"
+  },
+  "healthcare|wd1|search": {
+   "name": "Solventum",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-07"
   },
   "healthfirst|wd1|healthfirst": {
    "name": "Healthfirst",
