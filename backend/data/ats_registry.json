@@ -13969,9 +13969,9 @@
   "twgai": {
    "name": "TWG Global",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-09-14",
-   "last_fail": "2026-12-07"
+   "last_fail": "2026-12-08"
   },
   "uworld": {
    "name": "UWorld, LLC",
