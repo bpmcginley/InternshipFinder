@@ -12,6 +12,10 @@
    "on": "2026-11-30",
    "why": "dead"
   },
+  "chainlink-labs": {
+   "on": "2026-12-08",
+   "why": "dead"
+  },
   "cursor": {
    "on": "2026-12-04",
    "why": "dead"
@@ -144,10 +148,6 @@
   },
   "msgsports": {
    "on": "2026-10-30",
-   "why": "dead"
-  },
-  "oldmissioncapital": {
-   "on": "2026-10-24",
    "why": "dead"
   },
   "postman": {

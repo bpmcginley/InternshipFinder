@@ -427,13 +427,6 @@
    "fails": 0,
    "added": "2026-10-28"
   },
-  "chainlink-labs": {
-   "name": "Chainlink Labs",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-12-05",
-   "last_fail": "2026-12-07"
-  },
   "charge-robotics": {
    "name": "Charge Robotics",
    "quant": false,
@@ -3078,6 +3071,12 @@
    "fails": 0,
    "added": "2026-11-17"
   },
+  "blandandassociates": {
+   "name": "Bland & Associates",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-08"
+  },
   "calpionplutus": {
    "name": "Calpion/Plutus Health",
    "quant": false,
@@ -4619,6 +4618,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "crypticvector": {
+   "name": "Cryptic Vector",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-08"
   },
   "crystaldynamics": {
    "name": "Crystal Dynamics",
@@ -6763,6 +6768,13 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "oldmissioncapital": {
+   "name": "Old Mission Capital",
+   "quant": true,
+   "fails": 0,
+   "added": "2026-12-08",
+   "sector": "quant_finance"
+  },
   "olsson": {
    "name": "Olsson",
    "quant": false,
@@ -7558,6 +7570,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-12-07"
+  },
+  "smartsheetur": {
+   "name": "Smartsheet",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-08"
   },
   "snorkelai": {
    "name": "Snorkel AI",
@@ -14354,6 +14372,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "ally|wd1|Ally": {
+   "name": "Ally Financial",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-08"
+  },
   "alsacstjude|wd1|careersalsacstjude": {
    "name": "ALSAC St. Jude",
    "quant": false,
@@ -18636,6 +18660,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "maersk|wd3|Maersk_Manual": {
+   "name": "Maersk",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-08"
   },
   "magna|wd3.myworkdaysite.com|Magna": {
    "name": "Magna",
