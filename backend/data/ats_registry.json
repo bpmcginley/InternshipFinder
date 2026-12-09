@@ -12613,8 +12613,9 @@
   "jpmc.fa.oraclecloud.com|CX_1001": {
    "name": "JPMorgan Chase",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-09"
   }
  },
  "recruitee": {
@@ -14001,13 +14002,6 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-14"
-  },
-  "twgai": {
-   "name": "TWG Global",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-08"
   },
   "uworld": {
    "name": "UWorld, LLC",

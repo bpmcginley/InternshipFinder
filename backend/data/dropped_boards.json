@@ -1487,6 +1487,12 @@
    "why": "dead"
   }
  },
+ "workable": {
+  "twgai": {
+   "on": "2026-12-09",
+   "why": "dead"
+  }
+ },
  "workday": {
   "aah|wd5|external": {
    "on": "2026-11-10",
