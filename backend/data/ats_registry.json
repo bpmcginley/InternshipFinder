@@ -306,6 +306,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "bayesianhealth": {
+   "name": "Bayesian Health",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-09"
+  },
   "bedrock-robotics": {
    "name": "Bedrock Robotics",
    "quant": false,
@@ -2967,6 +2973,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "worldmechanics": {
+   "name": "World Mechanics",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-09"
   },
   "xona-space": {
    "name": "Xona Space Systems",
