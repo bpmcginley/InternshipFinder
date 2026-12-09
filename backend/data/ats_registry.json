@@ -1451,8 +1451,9 @@
   "lendable": {
    "name": "Lendable",
    "quant": false,
-   "fails": 0,
-   "added": "2026-10-09"
+   "fails": 1,
+   "added": "2026-10-09",
+   "last_fail": "2026-12-09"
   },
   "light-inc": {
    "name": "Light",
@@ -3017,6 +3018,12 @@
   }
  },
  "bamboohr": {
+  "acquiredata": {
+   "name": "Acquired Data Solutions",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-09"
+  },
   "alleghenycounty": {
    "name": "Allegheny County",
    "quant": false,
@@ -12613,9 +12620,8 @@
   "jpmc.fa.oraclecloud.com|CX_1001": {
    "name": "JPMorgan Chase",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-09"
+   "fails": 0,
+   "added": "2026-09-14"
   }
  },
  "recruitee": {
