@@ -59,6 +59,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "absci": {
+   "name": "Absci",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-09"
+  },
   "abundant": {
    "name": "Abundant",
    "quant": false,
@@ -136,6 +142,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "american-housing": {
+   "name": "The American Housing Corporation",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-09"
   },
   "ami": {
    "name": "AMI",
@@ -8707,6 +8719,12 @@
    "fails": 0,
    "added": "2026-11-17"
   },
+  "careers-kyfb": {
+   "name": "Kentucky Farm Bureau",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-09"
+  },
   "careers-leye": {
    "name": "Lettuce Entertain You",
    "quant": false,
@@ -10194,6 +10212,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-18"
+  },
+  "vikingforestproductsllc": {
+   "name": "Viking Forest Products",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-09"
   },
   "winterthurmuseum": {
    "name": "Winterthur Museum, Garden & Library",
@@ -13622,6 +13646,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-14"
+  },
+  "geoprobe": {
+   "name": "Geoprobe Systems",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-09"
   },
   "healthcorpsorg": {
    "name": "HealthCorps",
