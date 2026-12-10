@@ -3742,8 +3742,9 @@
   "amca": {
    "name": "AMCA",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-30"
+   "fails": 1,
+   "added": "2026-09-30",
+   "last_fail": "2026-12-10"
   },
   "amendconsulting": {
    "name": "AMEND Consulting",
@@ -3986,13 +3987,6 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
-  },
-  "auctane": {
-   "name": "Auctane",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-09-13",
-   "last_fail": "2026-12-07"
   },
   "audaxgroup": {
    "name": "Audax Group",
@@ -6361,9 +6355,9 @@
   "lucidbots": {
    "name": "Lucid Bots",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-09-13",
-   "last_fail": "2026-12-07"
+   "last_fail": "2026-12-10"
   },
   "lucidmotors": {
    "name": "Lucid Motors",
@@ -6827,9 +6821,10 @@
   "oldmissioncapital": {
    "name": "Old Mission Capital",
    "quant": true,
-   "fails": 0,
+   "fails": 1,
    "added": "2026-12-08",
-   "sector": "quant_finance"
+   "sector": "quant_finance",
+   "last_fail": "2026-12-10"
   },
   "olsson": {
    "name": "Olsson",
@@ -7202,8 +7197,9 @@
   "qgenda": {
    "name": "QGenda",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-13"
+   "fails": 1,
+   "added": "2026-09-13",
+   "last_fail": "2026-12-10"
   },
   "quantiq": {
    "name": "Quantiq",
@@ -10675,8 +10671,9 @@
   "brooksrunning": {
    "name": "Brooks Running",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-13"
+   "fails": 1,
+   "added": "2026-09-13",
+   "last_fail": "2026-12-10"
   },
   "camstex": {
    "name": "CAMS",
@@ -10706,9 +10703,10 @@
   "charitywater": {
    "name": "charity: water",
    "quant": false,
-   "fails": 0,
+   "fails": 1,
    "added": "2026-09-18",
-   "sector": "nonprofit"
+   "sector": "nonprofit",
+   "last_fail": "2026-12-10"
   },
   "chirprobotics": {
    "name": "CHIRP Robotics",
@@ -11313,8 +11311,9 @@
   "pingwind": {
    "name": "PingWind",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-13"
+   "fails": 1,
+   "added": "2026-09-13",
+   "last_fail": "2026-12-10"
   },
   "pivotal": {
    "name": "Pivotal Software",
@@ -11589,8 +11588,9 @@
   "stradaeducation": {
    "name": "Strada Education Foundation",
    "quant": false,
-   "fails": 0,
-   "added": "2026-10-31"
+   "fails": 1,
+   "added": "2026-10-31",
+   "last_fail": "2026-12-10"
   },
   "sunsrce": {
    "name": "SunSource",
@@ -11697,8 +11697,9 @@
   "veeva": {
    "name": "Veeva Systems",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-13"
+   "fails": 1,
+   "added": "2026-09-13",
+   "last_fail": "2026-12-10"
   },
   "verygoodsecurity": {
    "name": "Very Good Security",
