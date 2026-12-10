@@ -574,8 +574,9 @@
   "context": {
    "name": "Context",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-13"
+   "fails": 1,
+   "added": "2026-09-13",
+   "last_fail": "2026-12-10"
   },
   "contoro": {
    "name": "Contoro",
@@ -2962,6 +2963,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "winklevosscapital": {
+   "name": "Winklevoss Capital",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-10"
   },
   "withpace": {
    "name": "Pace",
@@ -10671,9 +10678,8 @@
   "brooksrunning": {
    "name": "Brooks Running",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-12-10"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "camstex": {
    "name": "CAMS",
@@ -10703,10 +10709,9 @@
   "charitywater": {
    "name": "charity: water",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-18",
-   "sector": "nonprofit",
-   "last_fail": "2026-12-10"
+   "sector": "nonprofit"
   },
   "chirprobotics": {
    "name": "CHIRP Robotics",
@@ -10731,6 +10736,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-18"
+  },
+  "clearedge": {
+   "name": "ClearEdge",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-10"
   },
   "clovirtualfashion": {
    "name": "CLO Virtual Fashion",
@@ -11311,9 +11322,8 @@
   "pingwind": {
    "name": "PingWind",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-12-10"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "pivotal": {
    "name": "Pivotal Software",
@@ -11588,9 +11598,8 @@
   "stradaeducation": {
    "name": "Strada Education Foundation",
    "quant": false,
-   "fails": 1,
-   "added": "2026-10-31",
-   "last_fail": "2026-12-10"
+   "fails": 0,
+   "added": "2026-10-31"
   },
   "sunsrce": {
    "name": "SunSource",
@@ -11697,9 +11706,8 @@
   "veeva": {
    "name": "Veeva Systems",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-12-10"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "verygoodsecurity": {
    "name": "Very Good Security",
@@ -12848,8 +12856,9 @@
   "duku-ai": {
    "name": "Duku AI",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-10"
   },
   "energycap-external-career-page": {
    "name": "EnergyCap",
