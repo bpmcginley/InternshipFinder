@@ -1069,6 +1069,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "goaly": {
+   "name": "Goaly",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-10"
+  },
   "golinks": {
    "name": "GoLinks",
    "quant": false,
@@ -1457,9 +1463,9 @@
   "lendable": {
    "name": "Lendable",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-10-09",
-   "last_fail": "2026-12-09"
+   "last_fail": "2026-12-10"
   },
   "light-inc": {
    "name": "Light",
@@ -1951,8 +1957,9 @@
   "parabola-io": {
    "name": "Parabola",
    "quant": false,
-   "fails": 0,
-   "added": "2026-11-12"
+   "fails": 1,
+   "added": "2026-11-12",
+   "last_fail": "2026-12-10"
   },
   "paragon": {
    "name": "Paragon",
@@ -3150,6 +3157,12 @@
    "fails": 0,
    "added": "2026-12-01"
   },
+  "dfx5hq": {
+   "name": "DFX5",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-10"
+  },
   "ecmtek": {
    "name": "ECM Tek",
    "quant": false,
@@ -3203,6 +3216,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-10-20"
+  },
+  "halyard": {
+   "name": "Halyard",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-10"
   },
   "idinsight": {
    "name": "IDinsight",
@@ -7234,6 +7253,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "redapt": {
+   "name": "Redapt",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-10"
+  },
   "reddit": {
    "name": "Reddit",
    "quant": false,
@@ -8749,6 +8774,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-12-02"
+  },
+  "careers-lowesfoods": {
+   "name": "Lowes Foods Grocery Stores",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-10"
   },
   "careers-lynker": {
    "name": "Lynker",
@@ -10361,6 +10392,12 @@
    "fails": 0,
    "added": "2026-09-15"
   },
+  "nlight": {
+   "name": "nLIGHT",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-10"
+  },
   "nutanix": {
    "name": "Nutanix",
    "quant": false,
@@ -10804,6 +10841,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "emersoncollective": {
+   "name": "Emerson Collective",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-10"
   },
   "endpointclinical": {
    "name": "Endpoint Clinical",
@@ -21338,6 +21381,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "tcbrands|wd1|callaway-careers": {
+   "name": "Callaway Golf",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-10"
   },
   "tcbrands|wd1|TravisMathew-Careers": {
    "name": "TravisMathew",
