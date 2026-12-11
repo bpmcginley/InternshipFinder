@@ -3716,6 +3716,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "alayacare": {
+   "name": "Alayacare",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-11"
+  },
   "albedo": {
    "name": "Albedo",
    "quant": false,
