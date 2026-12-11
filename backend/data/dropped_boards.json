@@ -1686,6 +1686,10 @@
    "on": "2026-09-30",
    "why": "robots"
   },
+  "maersk|wd3|maersk_manual": {
+   "on": "2026-12-11",
+   "why": "robots"
+  },
   "magellanhealth|wd5|magellan_health_careers": {
    "on": "2026-11-16",
    "why": "dead"

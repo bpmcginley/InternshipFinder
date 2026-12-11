@@ -18810,12 +18810,6 @@
    "fails": 0,
    "added": "2026-09-13"
   },
-  "maersk|wd3|Maersk_Manual": {
-   "name": "Maersk",
-   "quant": false,
-   "fails": 0,
-   "added": "2026-12-08"
-  },
   "magna|wd3.myworkdaysite.com|Magna": {
    "name": "Magna",
    "quant": false,
