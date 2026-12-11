@@ -294,6 +294,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "basecamp-research": {
+   "name": "Basecamp Research",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-11"
+  },
   "baseten": {
    "name": "Baseten",
    "quant": false,
@@ -574,9 +580,9 @@
   "context": {
    "name": "Context",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-09-13",
-   "last_fail": "2026-12-10"
+   "last_fail": "2026-12-11"
   },
   "contoro": {
    "name": "Contoro",
@@ -1464,9 +1470,9 @@
   "lendable": {
    "name": "Lendable",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-10-09",
-   "last_fail": "2026-12-10"
+   "last_fail": "2026-12-11"
   },
   "light-inc": {
    "name": "Light",
@@ -1958,9 +1964,9 @@
   "parabola-io": {
    "name": "Parabola",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-11-12",
-   "last_fail": "2026-12-10"
+   "last_fail": "2026-12-11"
   },
   "paragon": {
    "name": "Paragon",
@@ -7760,6 +7766,12 @@
    "fails": 0,
    "added": "2026-09-18"
   },
+  "sphereentertainment": {
+   "name": "Sphere Entertainment Co.",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-11"
+  },
   "spycloud": {
    "name": "SpyCloud",
    "quant": false,
@@ -10137,6 +10149,12 @@
    "fails": 0,
    "added": "2026-10-23"
   },
+  "richmondnationalservices": {
+   "name": "Richmond National",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-11"
+  },
   "rjleegroupinc": {
    "name": "RJ Lee Group",
    "quant": false,
@@ -10321,6 +10339,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-15"
+  },
+  "biomarin": {
+   "name": "BioMarin",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-11"
   },
   "blackboard": {
    "name": "Blackboard",
@@ -11655,6 +11679,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "tevora": {
+   "name": "Tevora",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-11"
+  },
   "thea.energy": {
    "name": "Thea Energy",
    "quant": false,
@@ -12856,9 +12886,9 @@
   "duku-ai": {
    "name": "Duku AI",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-09-14",
-   "last_fail": "2026-12-10"
+   "last_fail": "2026-12-11"
   },
   "energycap-external-career-page": {
    "name": "EnergyCap",
@@ -18719,6 +18749,12 @@
    "fails": 0,
    "added": "2026-09-13",
    "sector": "education_research"
+  },
+  "lthc|wd1|CDPHPCareers": {
+   "name": "CDPHP",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-11"
   },
   "lthc|wd1|ExcellusBCBSCareers": {
    "name": "Excellus BCBS",
