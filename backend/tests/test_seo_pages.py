@@ -524,6 +524,7 @@ def test_json_ld_cannot_be_broken_out_of(tmp_path):
 @pytest.mark.parametrize(
     "name,slug,tag,field_path",
     [
+        ("Computer Engineering", "computer-engineering", "swe", "/internships/software-engineering/"),
         ("Computer Science", "computer-science", "swe", "/internships/software-engineering/"),
         (
             "Statistics and Data Science",
