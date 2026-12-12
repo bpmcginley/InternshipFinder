@@ -12209,6 +12209,12 @@
    "fails": 0,
    "added": "2026-09-14"
   },
+  "eljs.fa.us2.oraclecloud.com|CX": {
+   "name": "Tiffany & Co.",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-12"
+  },
   "elvp.fa.us2.oraclecloud.com|CX_1001": {
    "name": "City of Greeley",
    "quant": false,
@@ -12725,9 +12731,8 @@
   "jpmc.fa.oraclecloud.com|CX_1001": {
    "name": "JPMorgan Chase",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-12"
+   "fails": 0,
+   "added": "2026-09-14"
   }
  },
  "recruitee": {
