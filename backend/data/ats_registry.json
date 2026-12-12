@@ -3754,9 +3754,9 @@
   "amca": {
    "name": "AMCA",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-09-30",
-   "last_fail": "2026-12-10"
+   "last_fail": "2026-12-12"
   },
   "amendconsulting": {
    "name": "AMEND Consulting",
@@ -4896,8 +4896,9 @@
   "drivewealth": {
    "name": "DriveWealth",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-13"
+   "fails": 1,
+   "added": "2026-09-13",
+   "last_fail": "2026-12-12"
   },
   "dropbox": {
    "name": "Dropbox",
@@ -6370,13 +6371,6 @@
    "fails": 0,
    "added": "2026-09-13"
   },
-  "lucidbots": {
-   "name": "Lucid Bots",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-09-13",
-   "last_fail": "2026-12-10"
-  },
   "lucidmotors": {
    "name": "Lucid Motors",
    "quant": false,
@@ -6839,10 +6833,10 @@
   "oldmissioncapital": {
    "name": "Old Mission Capital",
    "quant": true,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-12-08",
    "sector": "quant_finance",
-   "last_fail": "2026-12-10"
+   "last_fail": "2026-12-12"
   },
   "olsson": {
    "name": "Olsson",
@@ -7215,9 +7209,9 @@
   "qgenda": {
    "name": "QGenda",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-09-13",
-   "last_fail": "2026-12-10"
+   "last_fail": "2026-12-12"
   },
   "quantiq": {
    "name": "Quantiq",
