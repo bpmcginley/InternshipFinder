@@ -580,9 +580,9 @@
   "context": {
    "name": "Context",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-09-13",
-   "last_fail": "2026-12-11"
+   "last_fail": "2026-12-12"
   },
   "contoro": {
    "name": "Contoro",
@@ -1467,13 +1467,6 @@
    "fails": 0,
    "added": "2026-09-13"
   },
-  "lendable": {
-   "name": "Lendable",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-10-09",
-   "last_fail": "2026-12-11"
-  },
   "light-inc": {
    "name": "Light",
    "quant": false,
@@ -1964,9 +1957,9 @@
   "parabola-io": {
    "name": "Parabola",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-11-12",
-   "last_fail": "2026-12-11"
+   "last_fail": "2026-12-12"
   },
   "paragon": {
    "name": "Paragon",
@@ -4978,6 +4971,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "echodyneinternships": {
+   "name": "Echodyne",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-12"
   },
   "ecjobb": {
    "name": "CarGurus",
@@ -12726,8 +12725,9 @@
   "jpmc.fa.oraclecloud.com|CX_1001": {
    "name": "JPMorgan Chase",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-12"
   }
  },
  "recruitee": {
@@ -12892,9 +12892,9 @@
   "duku-ai": {
    "name": "Duku AI",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-09-14",
-   "last_fail": "2026-12-11"
+   "last_fail": "2026-12-12"
   },
   "energycap-external-career-page": {
    "name": "EnergyCap",
@@ -15785,6 +15785,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-18"
+  },
+  "carmax|wd1|External": {
+   "name": "CarMax",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-12"
   },
   "carrier|wd5|jobs": {
    "name": "Carrier Global",
@@ -21513,6 +21519,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "theclearinghouse|wd108|TheClearingHouse": {
+   "name": "The Clearing House",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-12"
   },
   "thehartford|wd5|Careers_External": {
    "name": "The Hartford ",
