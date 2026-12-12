@@ -85,6 +85,8 @@ def fetch_google_jobs(
     fixed: list[tuple[str, str]] | None = None,
     nationwide: bool = False,
     report=None,
+    *,
+    focus_locations: list[str] | None = None,
 ) -> list[dict]:
     """Query Google Jobs. Stays inside the SerpApi quota by capping searches per run and
     rotating which queries are used (day-based offset), so all disciplines get covered
@@ -139,7 +141,7 @@ def fetch_google_jobs(
     # Before searching, not after: a run that dies halfway has still spent those searches.
     mark_searched(today)
     # rotate the query window each day so coverage spreads over time
-    day = datetime.date.today().toordinal()
+    day = now.date().toordinal()
     # Searches held back every day for the thinnest field. The main list gives one query to every
     # location per run, so a field with five queries in the list came up about one day in six;
     # these run every day, each on a different metro, before the main plan spends the rest.
@@ -156,16 +158,19 @@ def fetch_google_jobs(
     daily = list(fixed or [])[:max_searches]
     max_searches -= len(daily)
     focus: list[tuple[str, str]] = []
-    if focus_queries and focus_searches > 0 and locations:
+    focus_metros = locations if focus_locations is None else focus_locations
+    if focus_queries and focus_searches > 0 and focus_metros:
         n = min(focus_searches, max_searches)
         focus = [
             (
                 focus_queries[(day * n + i) % len(focus_queries)],
-                locations[(day + i) % len(locations)],
+                focus_metros[(day + i) % len(focus_metros)],
             )
             for i in range(n)
         ]
         max_searches -= n
+        if focus:
+            console("[google_jobs] focus plan: " + "; ".join(f"{q} @ {loc}" for q, loc in focus))
     if len(locations) > max_searches:  # more wanted metros than searches: rotate them by day too
         s = day % len(locations)
         locations = (locations[s:] + locations[:s])[:max_searches]

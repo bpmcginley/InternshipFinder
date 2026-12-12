@@ -28,6 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(HERE, "..", "backend"))
 sys.path.insert(0, HERE)
 from internscout import focus  # noqa: E402
+from internscout.public_data import public_data_dir  # noqa: E402
 from internscout.site import entry as site_entry  # noqa: E402
 from internscout.site import source as site_source  # noqa: E402
 from internscout.site import text as site_text  # noqa: E402
@@ -56,6 +57,8 @@ query($account: string!, $site: string!, $start: Time!, $end: Time!, $prevStart:
       filter: {siteTag: $site, bot: 0, datetime_geq: $start, datetime_lt: $end}) { sum { visits } dimensions { refererHost } }
     countries: rumPageloadEventsAdaptiveGroups(limit: 6, orderBy: [sum_visits_DESC],
       filter: {siteTag: $site, bot: 0, datetime_geq: $start, datetime_lt: $end}) { sum { visits } dimensions { countryName } }
+    prevCountries: rumPageloadEventsAdaptiveGroups(limit: 6, orderBy: [sum_visits_DESC],
+      filter: {siteTag: $site, bot: 0, datetime_geq: $prevStart, datetime_lt: $start}) { sum { visits } dimensions { countryName } }
   } }
 }
 """
@@ -76,6 +79,7 @@ query($account: string!, $site: string!, $start: Time!, $end: Time!) {
 # every page, so anyone can send pageloads with a made-up referrer (or path); a handful of fake ones
 # should not be enough to put a name in the report.
 MIN_REF_VISITS = 3
+AI_REFERRERS = {"chatgpt.com", "www.chatgpt.com", "perplexity.ai", "www.perplexity.ai"}
 MAX_SHOWN = 120  # characters of one path or host
 
 
@@ -190,6 +194,11 @@ def visits_section(now: datetime) -> list[str]:
     ]
     if len(refs) < len(acct["refs"]):
         out += ["", f"Referrers with fewer than {MIN_REF_VISITS} visits are left out."]
+    ai = sum(
+        r["sum"]["visits"] for r in refs if r["dimensions"]["refererHost"] in AI_REFERRERS
+    )
+    if ai:
+        out += ["", f"ChatGPT and Perplexity combined: at least {ai:,} visits among the top referrers."]
     out += [
         "",
         "Countries: "
@@ -198,6 +207,17 @@ def visits_section(now: datetime) -> list[str]:
         ),
         "",
     ]
+    countries = {c["dimensions"]["countryName"]: c["sum"]["visits"] for c in acct["countries"]}
+    previous = {
+        c["dimensions"]["countryName"]: c["sum"]["visits"] for c in acct.get("prevCountries", [])
+    }
+    china = countries.get("CN", countries.get("China"))
+    prior_china = previous.get("CN", previous.get("China"))
+    if china is not None or prior_china is not None:
+        missing = "outside the reported top six"
+        current = f"{china:,} visits" if china is not None else missing
+        prior = f"{prior_china:,}" if prior_china is not None else missing
+        out += [f"China traffic: {current} this week. Previous week: {prior}.", ""]
     # Counted over every landing page, not just the ones in the top-15 table: most search traffic
     # arrives spread thin across hundreds of them.
     try:
@@ -282,11 +302,24 @@ def targeting_section(site_dir: str) -> list[str]:
         return ["## Search targeting", "No eligible focus field; using configured searches.", ""]
     return [
         "## Search targeting",
-        "The daily focus searches are going to: "
+        "Current candidates for the Northeast focus rotation: "
         + "; ".join(f"**{t}** ({n} open nearby, {m} majors depend on it)" for t, n, m in picks)
         + ".",
         "",
     ]
+
+
+def listings_section(site_dir: str) -> list[str]:
+    out = ["## Listing totals"]
+    try:
+        with open(os.path.join(public_data_dir(site_dir), "stats.json"), encoding="utf-8") as f:
+            stats = json.load(f)
+        total, active = stats["total"], stats["open"]
+        if type(total) is not int or type(active) is not int or not 0 <= active <= total:
+            raise ValueError("invalid listing counts")
+    except (OSError, KeyError, TypeError, ValueError):
+        return out + ["Listing totals are unavailable in the selected export.", ""]
+    return out + [f"**{active:,} open listings** out of {total:,} records in the selected export.", ""]
 
 
 def pages_section(site_dir: str) -> list[str]:
@@ -366,6 +399,7 @@ def main():
         demand_section,
         lambda: audience_section(site_dir),
         lambda: targeting_section(site_dir),
+        lambda: listings_section(site_dir),
         lambda: pages_section(site_dir),
         lambda: social_section(site_dir, now),
     ):

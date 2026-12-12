@@ -115,13 +115,15 @@ def test_focus_searches_run_first_and_come_out_of_the_same_budget(monkeypatch):
     ]
     gj.fetch_google_jobs(
         ["museum internship"],
-        locs,
+        ["Portland, Oregon", *locs[1:]],
         focus_queries=["psychology internship", "economics internship"],
         focus_searches=2,
+        focus_locations=locs[:2],
     )
     assert len(searches) == 8  # 250 / 31: the focus pair does not add to it
     assert {q for q, _ in searches[:2]} == {"psychology internship", "economics internship"}
-    assert searches[0][1] != searches[1][1]  # each focus search on a different metro
+    assert {location for _, location in searches[:2]} == set(locs[:2])
+    assert ("museum internship", "Portland, Oregon") in searches[2:]
     assert all(q == "museum internship" for q, _ in searches[2:])
 
 
