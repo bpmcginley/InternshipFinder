@@ -16,6 +16,10 @@
    "on": "2026-12-08",
    "why": "dead"
   },
+  "context": {
+   "on": "2026-12-13",
+   "why": "dead"
+  },
   "cursor": {
    "on": "2026-12-04",
    "why": "dead"
@@ -62,6 +66,10 @@
   },
   "odin-dynamics": {
    "on": "2026-11-18",
+   "why": "dead"
+  },
+  "parabola-io": {
+   "on": "2026-12-13",
    "why": "dead"
   },
   "the-robotics-company": {
@@ -778,16 +786,8 @@
   }
  },
  "lever": {
-  "aofl": {
-   "on": "2026-10-29",
-   "why": "dead"
-  },
   "beta": {
    "on": "2026-11-08",
-   "why": "dead"
-  },
-  "butcherbox": {
-   "on": "2026-10-29",
    "why": "dead"
   },
   "calstart": {
@@ -818,6 +818,10 @@
   },
   "citylogix": {
    "on": "2026-11-04",
+   "why": "dead"
+  },
+  "duku-ai": {
+   "on": "2026-12-13",
    "why": "dead"
   },
   "etg": {

@@ -577,13 +577,6 @@
    "fails": 0,
    "added": "2026-09-13"
   },
-  "context": {
-   "name": "Context",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-09-13",
-   "last_fail": "2026-12-12"
-  },
   "contoro": {
    "name": "Contoro",
    "quant": false,
@@ -1953,13 +1946,6 @@
    "quant": false,
    "fails": 0,
    "added": "2026-10-04"
-  },
-  "parabola-io": {
-   "name": "Parabola",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-11-12",
-   "last_fail": "2026-12-12"
   },
   "paragon": {
    "name": "Paragon",
@@ -9641,6 +9627,12 @@
    "added": "2026-09-18",
    "sector": "arts_museums"
   },
+  "acehardware": {
+   "name": "Ace Hardware Corporation",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-13"
+  },
   "aerotech": {
    "name": "Aerotech",
    "quant": false,
@@ -9977,6 +9969,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-10-07"
+  },
+  "lawyerscommitteeforcivilrightsunderlaw": {
+   "name": "Lawyers' Committee for Civil Rights Under Law",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-13"
   },
   "letsgetready": {
    "name": "Let's Get Ready",
@@ -12072,8 +12070,9 @@
   "ehpv.fa.em2.oraclecloud.com|CX_1": {
    "name": "DP World",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-13"
   },
   "ehtc.fa.ca2.oraclecloud.com|CX_1": {
    "name": "Metrolinx",
@@ -12412,8 +12411,9 @@
   "fa-etvl-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
    "name": "Zensar",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-13"
   },
   "fa-eups-saasfaprod1.fa.ocs.oraclecloud.com|ULSolutionsCareers": {
    "name": "UL Solutions",
@@ -12524,8 +12524,9 @@
   "fa-extu-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
    "name": "Akamai Technologies",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-13"
   },
   "fa-exty-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
    "name": "Howmet Aerospace",
@@ -12887,13 +12888,6 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-14"
-  },
-  "duku-ai": {
-   "name": "Duku AI",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-12"
   },
   "energycap-external-career-page": {
    "name": "EnergyCap",
@@ -18353,9 +18347,8 @@
   "jd|wd103|Campus_Career_Site": {
    "name": "JINGDONG",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "jeffersonhealth|wd5|ThomasJeffersonExternal": {
    "name": "Jefferson Health",

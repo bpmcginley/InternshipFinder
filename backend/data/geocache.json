@@ -296,6 +296,10 @@
 -80.2677
 ],
 "all burns locations|PA":null,
+"allentown|NJ":[
+40.1779,
+-74.5835
+],
 "allison park - pa|PA":null,
 "altamont|NY":[
 42.7006,
@@ -946,6 +950,10 @@
 42.1404,
 -74.2124
 ],
+"egg harbor city|NJ":[
+39.5287,
+-74.6479
+],
 "egg harbor township|NJ":[
 39.3821,
 -74.6171
@@ -1157,6 +1165,10 @@
 "gibsonia|PA":[
 40.6301,
 -79.9695
+],
+"glassboro|NJ":[
+39.7028,
+-75.1119
 ],
 "glen cove|NY":[
 40.8642,
@@ -1577,6 +1589,10 @@
 "lyons|PA":[
 40.482,
 -75.7577
+],
+"macungie|PA":[
+40.5159,
+-75.5552
 ],
 "madison - giralda - nj - us|NJ":null,
 "madison ave|NY":null,
@@ -2160,6 +2176,10 @@
 ],
 "no campus location|NY":null,
 "norristown pa|PA":null,
+"north brunswick township|NJ":[
+40.4539,
+-74.4765
+],
 "north brunswick|NJ":[
 40.4539,
 -74.4765
@@ -3097,6 +3117,10 @@
 "upper merion pa/onsite|PA":null,
 "upper providence pa/hybrid|PA":null,
 "upper providence pa/onsite|PA":null,
+"upper saucon township|PA":[
+40.5519,
+-75.3962
+],
 "upstate new york|NY":null,
 "upstate ny|NY":null,
 "upton|NY":[
