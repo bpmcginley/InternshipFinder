@@ -3740,9 +3740,9 @@
   "amca": {
    "name": "AMCA",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-09-30",
-   "last_fail": "2026-12-12"
+   "last_fail": "2026-12-13"
   },
   "amendconsulting": {
    "name": "AMEND Consulting",
@@ -4882,9 +4882,9 @@
   "drivewealth": {
    "name": "DriveWealth",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-09-13",
-   "last_fail": "2026-12-12"
+   "last_fail": "2026-12-13"
   },
   "dropbox": {
    "name": "Dropbox",
@@ -6819,10 +6819,10 @@
   "oldmissioncapital": {
    "name": "Old Mission Capital",
    "quant": true,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-12-08",
    "sector": "quant_finance",
-   "last_fail": "2026-12-12"
+   "last_fail": "2026-12-13"
   },
   "olsson": {
    "name": "Olsson",
@@ -7195,9 +7195,9 @@
   "qgenda": {
    "name": "QGenda",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-09-13",
-   "last_fail": "2026-12-12"
+   "last_fail": "2026-12-13"
   },
   "quantiq": {
    "name": "Quantiq",
@@ -9760,6 +9760,12 @@
    "fails": 0,
    "added": "2026-09-28"
   },
+  "context": {
+   "name": "Context",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-13"
+  },
   "CrisisTextLineInc": {
    "name": "Crisis Text Line",
    "quant": false,
@@ -12070,9 +12076,8 @@
   "ehpv.fa.em2.oraclecloud.com|CX_1": {
    "name": "DP World",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-13"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "ehtc.fa.ca2.oraclecloud.com|CX_1": {
    "name": "Metrolinx",
@@ -12411,9 +12416,8 @@
   "fa-etvl-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
    "name": "Zensar",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-13"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "fa-eups-saasfaprod1.fa.ocs.oraclecloud.com|ULSolutionsCareers": {
    "name": "UL Solutions",
@@ -12524,9 +12528,8 @@
   "fa-extu-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
    "name": "Akamai Technologies",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-13"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "fa-exty-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
    "name": "Howmet Aerospace",
