@@ -89,6 +89,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "aevius": {
+   "name": "Aevius Labs",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-14"
+  },
   "AfterQuery": {
    "name": "AfterQuery",
    "quant": false,
@@ -9741,6 +9747,12 @@
    "fails": 0,
    "added": "2026-10-17"
   },
+  "cityofwoodstock": {
+   "name": "City of Woodstock",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-14"
+  },
   "cloudfitsoftware": {
    "name": "CloudFit Software",
    "quant": false,
@@ -10243,6 +10255,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-18"
+  },
+  "tampainternationalforestproductsllc": {
+   "name": "Tampa International Forest Products",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-14"
   },
   "tapengineering": {
    "name": "TAP Engineering",
@@ -13744,6 +13762,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-10-06"
+  },
+  "frazer-nash-15": {
+   "name": "Frazer-Nash Consultancy",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-14"
   },
   "freshcutpaper": {
    "name": "FreshCut Paper",
