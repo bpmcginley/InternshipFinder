@@ -3743,13 +3743,6 @@
    "fails": 0,
    "added": "2026-12-05"
   },
-  "amca": {
-   "name": "AMCA",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-09-30",
-   "last_fail": "2026-12-13"
-  },
   "amendconsulting": {
    "name": "AMEND Consulting",
    "quant": false,
@@ -4888,9 +4881,9 @@
   "drivewealth": {
    "name": "DriveWealth",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-09-13",
-   "last_fail": "2026-12-13"
+   "last_fail": "2026-12-14"
   },
   "dropbox": {
    "name": "Dropbox",
@@ -6599,9 +6592,10 @@
   "msgsports": {
    "name": "MSG Sports",
    "quant": false,
-   "fails": 0,
+   "fails": 1,
    "added": "2026-12-14",
-   "sector": "hospitality_sports"
+   "sector": "hospitality_sports",
+   "last_fail": "2026-12-14"
   },
   "mthreerecruitingportal": {
    "name": "mthree",
@@ -6828,14 +6822,6 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
-  },
-  "oldmissioncapital": {
-   "name": "Old Mission Capital",
-   "quant": true,
-   "fails": 3,
-   "added": "2026-12-08",
-   "sector": "quant_finance",
-   "last_fail": "2026-12-13"
   },
   "olsson": {
    "name": "Olsson",
@@ -7204,13 +7190,6 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
-  },
-  "qgenda": {
-   "name": "QGenda",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-09-13",
-   "last_fail": "2026-12-13"
   },
   "quantiq": {
    "name": "Quantiq",
@@ -8525,8 +8504,9 @@
   "workstream": {
    "name": "Workstream",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-13"
+   "fails": 1,
+   "added": "2026-09-13",
+   "last_fail": "2026-12-14"
   },
   "worldsurfleague": {
    "name": "World Surf League",
@@ -8977,6 +8957,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-15"
+  },
+  "global-sas": {
+   "name": "SAS",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-14"
   },
   "gsk-us-earlytalent": {
    "name": "GSK",
@@ -18232,6 +18218,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-11-02"
+  },
+  "invenergyllc|wd1|invenergycareers": {
+   "name": "Invenergy",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-14"
   },
   "invesco|wd1|IVZ": {
    "name": "Invesco",
