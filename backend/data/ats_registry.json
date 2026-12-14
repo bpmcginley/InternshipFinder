@@ -3131,6 +3131,12 @@
    "fails": 0,
    "added": "2026-11-17"
   },
+  "connellypartners": {
+   "name": "Connelly Partners",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-14"
+  },
   "convverge": {
    "name": "Convverge",
    "quant": false,
@@ -6589,6 +6595,13 @@
    "fails": 0,
    "added": "2026-09-13",
    "sector": "nonprofit"
+  },
+  "msgsports": {
+   "name": "MSG Sports",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-14",
+   "sector": "hospitality_sports"
   },
   "mthreerecruitingportal": {
    "name": "mthree",
@@ -11859,8 +11872,9 @@
   "zushealth": {
    "name": "Zus Health",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-13"
+   "fails": 1,
+   "added": "2026-09-13",
+   "last_fail": "2026-12-14"
   }
  },
  "oracle": {
