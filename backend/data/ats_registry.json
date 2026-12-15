@@ -336,6 +336,13 @@
    "fails": 0,
    "added": "2026-12-09"
   },
+  "beaconsoftware": {
+   "name": "Beacon Software",
+   "quant": false,
+   "fails": 1,
+   "added": "2026-12-15",
+   "last_fail": "2026-12-15"
+  },
   "bedrock-robotics": {
    "name": "Bedrock Robotics",
    "quant": false,
@@ -4847,6 +4854,12 @@
    "fails": 0,
    "added": "2026-12-05"
   },
+  "dmcengineering_campus": {
+   "name": "DMC Engineering",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-15"
+  },
   "docugami": {
    "name": "Docugami",
    "quant": false,
@@ -5199,6 +5212,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "farmcreditbankoftexas": {
+   "name": "Farm Credit Bank of Texas",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-15"
   },
   "farmersmutualhailinsurancecompany": {
    "name": "Farmers Mutual Hail",
@@ -8792,6 +8811,12 @@
    "fails": 0,
    "added": "2026-12-09"
   },
+  "careers-kyowa-kirin": {
+   "name": "Kyowa Kirin",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-15"
+  },
   "careers-leye": {
    "name": "Lettuce Entertain You",
    "quant": false,
@@ -11906,9 +11931,9 @@
   "zushealth": {
    "name": "Zus Health",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-09-13",
-   "last_fail": "2026-12-14"
+   "last_fail": "2026-12-15"
   }
  },
  "oracle": {
@@ -12152,6 +12177,12 @@
    "added": "2026-09-14",
    "sector": "insurance_finance"
   },
+  "eicl.fa.em5.oraclecloud.com|CORP": {
+   "name": "Carnival Corporation",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-15"
+  },
   "ejhp.fa.us6.oraclecloud.com|CX_2": {
    "name": "Sherwin-Williams",
    "quant": false,
@@ -12328,6 +12359,12 @@
    "fails": 0,
    "added": "2026-09-14",
    "sector": "health"
+  },
+  "epyc.fa.us2.oraclecloud.com|CLH": {
+   "name": "Clean Harbors CA",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-15"
   },
   "epyc.fa.us2.oraclecloud.com|CX_1001": {
    "name": "Clean Harbors",
@@ -12782,6 +12819,12 @@
   }
  },
  "recruitee": {
+  "guardify": {
+   "name": "Guardify",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-15"
+  },
   "huaweicanada": {
    "name": "Huawei",
    "quant": false,
@@ -16393,9 +16436,8 @@
   "corpay|wd103|ext_001": {
    "name": "Corpay",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-11-16"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "corteva|wd5|corteva": {
    "name": "Corteva",
@@ -18684,6 +18726,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "lilly|wd115|cmp": {
+   "name": "Lilly USA",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-15"
+  },
   "littelfuse|wd1|Littelfuse-Careers": {
    "name": "Littelfuse",
    "quant": false,
@@ -18924,6 +18972,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "marmon|wd501|Marmon_Internships": {
+   "name": "Marmon Holdings",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-15"
   },
   "mars|wd3|external": {
    "name": "Mars",
@@ -19823,6 +19877,12 @@
    "fails": 0,
    "added": "2026-11-05"
   },
+  "onedigital|wd504|OneDigital": {
+   "name": "OneDigital",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-15"
+  },
   "onehealthineers|wd3|SHSJB": {
    "name": "Varian",
    "quant": false,
@@ -20016,6 +20076,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "peak6group|wd1|PEAK6": {
+   "name": "PEAK6",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-15"
   },
   "pennant|wd1|PennantServicesCareerSite": {
    "name": "Pennant Group",
@@ -21060,6 +21126,12 @@
    "fails": 0,
    "added": "2026-10-17"
   },
+  "snapchat|wd1|sourced": {
+   "name": "Snap",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-15"
+  },
   "snapfinance|wd1|snap_external_careers": {
    "name": "Snap Finance",
    "quant": false,
@@ -21711,6 +21783,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-10-21"
+  },
+  "tp|wd107|TP-ICAP": {
+   "name": "TP-ICAP",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-15"
   },
   "transamerica|wd5|AUK_JobSite": {
    "name": "Aegon Asset Management",
