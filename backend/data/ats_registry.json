@@ -1,5 +1,11 @@
 {
  "adp": {
+  "3aaf76d2-2fb9-45bb-924b-74704d022a82": {
+   "name": "Investment Company Institute",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-14"
+  },
   "6044bc19-19e6-443a-8a51-62fe8af33798": {
    "name": "Mass Audubon",
    "quant": false,
@@ -26,6 +32,12 @@
    "fails": 0,
    "added": "2026-09-15",
    "sector": "nonprofit"
+  },
+  "ee890b7a-c9a4-4880-b61b-79abf60f096e": {
+   "name": "Illinois Housing Development Authority",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-14"
   }
  },
  "ashby": {
@@ -2492,6 +2504,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "solace": {
+   "name": "Solace",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-14"
   },
   "solink": {
    "name": "Solink",
@@ -8570,6 +8588,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "xscapephotonicsinc": {
+   "name": "Xscape Photonics",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-14"
+  },
   "xtxmarketstechnologies": {
    "name": "XTX Markets",
    "quant": false,
@@ -9172,6 +9196,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-11-10"
+  },
+  "careers.footlocker.com": {
+   "name": "Foot Locker",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-14"
   },
   "careers.foundationfinance.com": {
    "name": "Foundation Finance",
@@ -18463,6 +18493,12 @@
    "fails": 0,
    "added": "2026-09-18",
    "sector": "social_research"
+  },
+  "kauffman|wd1|External": {
+   "name": "Ewing Marion Kauffman Foundation",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-14"
   },
   "kbr|wd5|Frazer_Nash_Careers": {
    "name": "Frazer-Nash Consultancy",
