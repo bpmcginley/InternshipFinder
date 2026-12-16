@@ -2647,6 +2647,10 @@
 43.091,
 -77.5153
 ],
+"pittsgrove|NJ":[
+39.5283,
+-75.1311
+],
 "pittston|PA":[
 41.3259,
 -75.7894
@@ -3023,6 +3027,10 @@
 -75.1905
 ],
 "summit west - nj - us|NJ":null,
+"sussex|NJ":[
+41.2098,
+-74.6077
+],
 "swiftwater|PA":[
 41.0954,
 -75.3249
@@ -3107,6 +3115,7 @@
 "united states - new jersey - parsippany|NJ":null,
 "united states - new york - albany|NY":null,
 "united states - new york - new york city|NY":null,
+"united states - new york - nyc|NY":null,
 "united states - new york - remote|NY":null,
 "united states - wayne|PA":null,
 "united states of america|NJ":null,
@@ -3210,6 +3219,7 @@
 "usa - ridley park|PA":null,
 "usa - smithfield|PA":null,
 "usa > pa > conshohocken > west first|PA":null,
+"usa manchester|PA":null,
 "usa nj - franklin lakes|NJ":null,
 "usa nj egg harbor township|NJ":null,
 "usa nj iselin|NJ":null,

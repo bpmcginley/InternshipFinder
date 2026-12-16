@@ -179,6 +179,12 @@
    "fails": 0,
    "added": "2026-10-20"
   },
+  "angi": {
+   "name": "Angi",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-16"
+  },
   "Antares": {
    "name": "Antares Nuclear",
    "quant": false,
@@ -339,9 +345,9 @@
   "beaconsoftware": {
    "name": "Beacon Software",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-12-15",
-   "last_fail": "2026-12-15"
+   "last_fail": "2026-12-16"
   },
   "bedrock-robotics": {
    "name": "Bedrock Robotics",
@@ -529,6 +535,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "cobot": {
+   "name": "CoBot",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-16"
   },
   "cocodelivery": {
    "name": "Coco Robotics",
@@ -2481,6 +2493,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "silnahealth.com": {
+   "name": "Silna Health",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-16"
   },
   "skyband%20systems": {
    "name": "Skyband Systems",
@@ -4655,6 +4673,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "corcepttherapeutics": {
+   "name": "Corcept Therapeutics",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-16"
+  },
   "correlationone": {
    "name": "Correlation One",
    "quant": false,
@@ -6701,6 +6725,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "neptunemedical": {
+   "name": "Neptune Medical",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-16"
+  },
   "nerostechnologies": {
    "name": "Neros Technologies",
    "quant": false,
@@ -7166,6 +7196,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "precisionmedicine": {
+   "name": "Precision Medicine Group",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-16"
   },
   "premierautomation": {
    "name": "Premier Automation",
@@ -8885,6 +8921,12 @@
    "added": "2026-09-18",
    "sector": "health"
   },
+  "careers-oraucareers": {
+   "name": "ORAU",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-16"
+  },
   "careers-otterproducts": {
    "name": "Otter Products",
    "quant": false,
@@ -10352,6 +10394,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-11-05"
+  },
+  "vantagemedtech": {
+   "name": "Vantage MedTech",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-16"
   },
   "versa": {
    "name": "VersaDesk",
@@ -11931,9 +11979,9 @@
   "zushealth": {
    "name": "Zus Health",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-09-13",
-   "last_fail": "2026-12-15"
+   "last_fail": "2026-12-16"
   }
  },
  "oracle": {
