@@ -53,6 +53,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "282fac21-5bf2-4821-b2e2-c3b80daa375d": {
+   "name": "Helsing",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-16"
+  },
   "42dot": {
    "name": "42dot",
    "quant": false,
@@ -1304,6 +1310,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "hud": {
+   "name": "HUD",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-16"
+  },
   "human-computer-lab": {
    "name": "Human Computer Lab",
    "quant": false,
@@ -2055,6 +2067,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "philolabs": {
+   "name": "Philo Labs",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-16"
   },
   "phlair": {
    "name": "Phlair",
@@ -6258,6 +6276,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "keyfactorinccampusrecruiting": {
+   "name": "Keyfactor",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-16"
   },
   "khanacademy": {
    "name": "Khan Academy",
@@ -13475,10 +13499,9 @@
   "jobs.paccar.com": {
    "name": "Paccar",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing",
-   "last_fail": "2026-12-16"
+   "sector": "engineering_manufacturing"
   },
   "jobs.royalcaribbeangroup.com": {
    "name": "Royal Caribbean Group",
@@ -13504,26 +13527,23 @@
   "mhicareers.com": {
    "name": "Mitsubishi Heavy Industries America",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing",
-   "last_fail": "2026-12-16"
+   "sector": "engineering_manufacturing"
   },
   "www.careerprofile.epiroc.com": {
    "name": "Epiroc",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing",
-   "last_fail": "2026-12-16"
+   "sector": "engineering_manufacturing"
   },
   "www.careers.zurich.com": {
    "name": "Zurich Insurance",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-18",
-   "sector": "insurance_finance",
-   "last_fail": "2026-12-16"
+   "sector": "insurance_finance"
   },
   "www.optimumcareers.com": {
    "name": "Altice USA",
