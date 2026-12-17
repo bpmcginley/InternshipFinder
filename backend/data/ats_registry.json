@@ -914,6 +914,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "exponential": {
+   "name": "Exponential Security Labs",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-17"
+  },
   "eyebot": {
    "name": "Eyebot",
    "quant": false,
@@ -13146,6 +13152,12 @@
    "fails": 0,
    "added": "2026-09-14"
   },
+  "greenlancer": {
+   "name": "GreenLancer",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-17"
+  },
   "inscipher-careers": {
    "name": "InsCipher",
    "quant": false,
@@ -13325,6 +13337,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-14"
+  },
+  "steelhead-technologies-inc": {
+   "name": "Steelhead Technologies",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-17"
   },
   "studyfetch": {
    "name": "StudyFetch",
