@@ -1904,8 +1904,9 @@
   "oligo": {
    "name": "Oligo Space",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-13"
+   "fails": 1,
+   "added": "2026-09-13",
+   "last_fail": "2026-12-17"
   },
   "olix": {
    "name": "OLIX",
@@ -6338,6 +6339,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "koch": {
+   "name": "Koch",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-17"
   },
   "koddi": {
    "name": "Koddi",
@@ -13032,6 +13039,12 @@
    "fails": 0,
    "added": "2026-09-14"
   },
+  "canada-rocket-company": {
+   "name": "Canada Rocket Company",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-17"
+  },
   "capacity": {
    "name": "Capacity",
    "quant": false,
@@ -18676,6 +18689,12 @@
    "fails": 0,
    "added": "2026-12-14"
   },
+  "kbi|wd5|Kontoor": {
+   "name": "Kontoor Brands",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-17"
+  },
   "kbr|wd5|Frazer_Nash_Careers": {
    "name": "Frazer-Nash Consultancy",
    "quant": false,
@@ -22383,6 +22402,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-18"
+  },
+  "velco|wd12|VELCO": {
+   "name": "VELCO",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-17"
   },
   "velera|wd5|VeleraCareers": {
    "name": "Velera",
