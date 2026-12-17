@@ -28,10 +28,6 @@
    "on": "2026-11-26",
    "why": "dead"
   },
-  "firetiger": {
-   "on": "2026-11-02",
-   "why": "dead"
-  },
   "inspiration-commerce-group": {
    "on": "2026-11-18",
    "why": "dead"
@@ -70,10 +66,6 @@
   },
   "the-robotics-company": {
    "on": "2026-12-07",
-   "why": "dead"
-  },
-  "tilderesearch": {
-   "on": "2026-11-02",
    "why": "dead"
   },
   "veeda-labs": {
@@ -816,6 +808,10 @@
   },
   "xpansiv": {
    "on": "2026-11-18",
+   "why": "dead"
+  },
+  "zushealth": {
+   "on": "2026-12-17",
    "why": "dead"
   }
  },
@@ -1661,10 +1657,6 @@
   "genmab|wd3|genmab_careers_site": {
    "on": "2026-09-30",
    "why": "robots"
-  },
-  "gensler|wd1|genslercareers": {
-   "on": "2026-11-02",
-   "why": "dead"
   },
   "gfs|wd5|usprivate-gfs": {
    "on": "2026-09-30",

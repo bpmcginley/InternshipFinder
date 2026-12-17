@@ -351,9 +351,9 @@
   "beaconsoftware": {
    "name": "Beacon Software",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-12-15",
-   "last_fail": "2026-12-16"
+   "last_fail": "2026-12-17"
   },
   "bedrock-robotics": {
    "name": "Bedrock Robotics",
@@ -961,6 +961,13 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "firetiger": {
+   "name": "Firetiger",
+   "quant": false,
+   "fails": 1,
+   "added": "2026-12-17",
+   "last_fail": "2026-12-17"
   },
   "first-resonance": {
    "name": "First Resonance",
@@ -3028,6 +3035,12 @@
    "fails": 0,
    "added": "2026-09-15"
   },
+  "wonderful": {
+   "name": "The Wonderful Company",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-17"
+  },
   "worldengine": {
    "name": "WorldEngine AI",
    "quant": false,
@@ -3415,6 +3428,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-14"
+  },
+  "saaz": {
+   "name": "SAAZ Micro",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-17"
   },
   "safransed": {
    "name": "Safran",
@@ -6766,6 +6785,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-10-29"
+  },
+  "netradyne": {
+   "name": "NetraDyne",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-17"
   },
   "neuralink": {
    "name": "Neuralink",
@@ -10481,6 +10506,12 @@
    "fails": 0,
    "added": "2026-09-15"
   },
+  "barracuda-networks-inc": {
+   "name": "Barracuda Networks",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-17"
+  },
   "biofiredx": {
    "name": "bioMérieux",
    "quant": false,
@@ -12005,13 +12036,6 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
-  },
-  "zushealth": {
-   "name": "Zus Health",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-09-13",
-   "last_fail": "2026-12-16"
   }
  },
  "oracle": {
@@ -12892,8 +12916,9 @@
   "jpmc.fa.oraclecloud.com|CX_1001": {
    "name": "JPMorgan Chase",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-17"
   }
  },
  "recruitee": {
@@ -20703,6 +20728,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "rideuta|wd12|uta": {
+   "name": "UTA",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-17"
   },
   "risepoint|wd503|Risepoint": {
    "name": "Risepoint",
