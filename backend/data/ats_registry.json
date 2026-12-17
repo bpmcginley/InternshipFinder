@@ -7993,6 +7993,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "summer2027": {
+   "name": "Beta Technologies",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-17"
+  },
   "sumologic": {
    "name": "Sumo Logic",
    "quant": false,
@@ -13597,6 +13603,12 @@
    "fails": 0,
    "added": "2026-09-15"
   },
+  "equitable|eqh_1": {
+   "name": "Equitable Holdings",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-17"
+  },
   "hyatt|10780": {
    "name": "Hyatt",
    "quant": false,
@@ -13797,8 +13809,9 @@
   "coldquanta": {
    "name": "Infleqtion",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-17"
   },
   "commonai": {
    "name": "CommonAI C.I.C.",
