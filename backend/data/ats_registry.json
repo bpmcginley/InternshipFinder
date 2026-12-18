@@ -1322,6 +1322,12 @@
    "fails": 0,
    "added": "2026-12-16"
   },
+  "hudson-pacific-properties": {
+   "name": "Hudson Pacific Properties",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-18"
+  },
   "human-computer-lab": {
    "name": "Human Computer Lab",
    "quant": false,
@@ -3319,6 +3325,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-11-28"
+  },
+  "investure": {
+   "name": "Investure",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-18"
   },
   "ipconfigure": {
    "name": "IPConfigure",
@@ -10614,6 +10626,12 @@
    "fails": 0,
    "added": "2026-09-15"
   },
+  "mahealthcare": {
+   "name": "Medical Associates Clinic & Health Plans",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-18"
+  },
   "mckinstry": {
    "name": "McKinstry",
    "quant": false,
@@ -14138,6 +14156,12 @@
    "fails": 0,
    "added": "2026-10-06"
   },
+  "monarch-quantum": {
+   "name": "Monarch Quantum",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-18"
+  },
   "norfolk-county": {
    "name": "Norfolk County",
    "quant": false,
@@ -14636,6 +14660,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "aggreko|wd3|aggreko_careers_1": {
+   "name": "Aggreko",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-18"
   },
   "agilent|wd5|Agilent_Student_Careers": {
    "name": "Agilent Technologies",
@@ -17112,6 +17142,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "endurance|wd103|SompoInternational": {
+   "name": "Sompo International Holdings",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-18"
+  },
   "energynorthwest|wd1|External": {
    "name": "Energy Northwest",
    "quant": false,
@@ -17605,6 +17641,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-15"
+  },
+  "galderma|wd3|External": {
+   "name": "Galderma",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-18"
   },
   "gartner|wd5|EXT": {
    "name": "Gartner",
