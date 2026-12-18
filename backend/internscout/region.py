@@ -208,6 +208,12 @@ def _without_mode(loc: str) -> str:
     return bare if bare.strip() else loc
 
 
+def explicitly_foreign(loc: str) -> bool:
+    """Recheck old location labels without geocoding or dropping ambiguous places."""
+    place = pretty_location(_without_mode(loc))
+    return bool(place and _NON_US.search(place) and canada_of(place) is None)
+
+
 def classify_location(loc: str) -> dict | None:
     """{kind: new_england|nyc_metro|us|remote|canada, state, lat, lng, distance, in_city} or None.
     A Canadian location's state is its province code (None when it names only the country), and it
