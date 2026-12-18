@@ -309,16 +309,17 @@ gh() {
     assert (result.returncode == 0) is success
 
 
-def test_each_pages_job_rechecks_dispatch_actor_even_when_prior_jobs_are_reused():
+def test_each_pages_job_requires_successful_ingest_and_rechecks_dispatch_actor():
     workflow = (ROOT / ".github/workflows/pages.yml").read_text(encoding="utf-8")
     expected = "\n".join(
         (
             "    if: >-",
-            "      github.event_name != 'repository_dispatch' ||",
-            "      (github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' &&",
-            "      github.triggering_actor == 'github-actions[bot]' &&",
-            "      github.event.sender.login == 'github-actions[bot]' &&",
-            "      github.event.repository.full_name == github.repository)",
+            "      (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') &&",
+            "      (github.event_name != 'repository_dispatch' ||",
+            "       (github.ref == 'refs/heads/main' && github.actor == 'github-actions[bot]' &&",
+            "        github.triggering_actor == 'github-actions[bot]' &&",
+            "        github.event.sender.login == 'github-actions[bot]' &&",
+            "        github.event.repository.full_name == github.repository))",
         )
     )
     for job in ("build", "deploy", "notify"):
