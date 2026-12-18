@@ -332,3 +332,20 @@ def test_search_finds_drop_only_on_full_list_evidence():
     # Greenhouse lists the whole board, so the search find is gone. A Workday keyword search may
     # never have asked for the title a search engine found, so that one is still carried.
     assert held == 1 and listings[0]["apply_url"] == wd["apply_url"]
+
+
+@pytest.mark.parametrize("carry", [carry_open_boards, carry_search_finds])
+def test_held_roles_recheck_foreign_locations_and_keep_valid_alternatives(carry):
+    prev = _workday_prev()
+    foreign = {"loc": "NL - Amsterdam, Netherlands", "kind": "canada", "state": "NL"}
+    domestic = {"loc": "Boston, MA", "kind": "new_england", "state": "MA"}
+    for row in prev:
+        row.update(via_search=True, regions=[foreign], state="NL")
+    prev[0]["regions"].append(domestic)
+    prev[1]["regions"] = [{"loc": "St. John's, NL, Canada", "kind": "canada", "state": "NL"}]
+    listings = []
+    assert carry(listings, "unused", today=date(2026, 10, 18), prev=prev) == 2
+    assert listings[0]["regions"] == [domestic]
+    assert listings[0]["state"] == "MA"
+    assert listings[1]["regions"] == prev[1]["regions"]
+    assert prev[0]["regions"] == [foreign, domestic]

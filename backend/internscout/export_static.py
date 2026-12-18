@@ -32,7 +32,7 @@ from .normalize import listing_id
 from .dedupe import _canon_job, posting_key, recognized_icims_hosts, recognized_greenhouse_tenants
 from .pay import only_placeholder_amounts
 from .score import W
-from .region import evaluate_locations
+from .region import evaluate_locations, explicitly_foreign
 from .scan_evidence import FULL_LIST, SEARCH_SCOPED, canonical, export_board
 from .sources.houseai import is_houseai_role_url
 
@@ -537,6 +537,23 @@ def _requisition_key(row: dict, icims_hosts=frozenset(), gh_tenants=None):
     return posting_key(row, icims_hosts=icims_hosts, gh_tenants=gh_tenants)
 
 
+def _carried_listing(item: dict) -> dict | None:
+    """Old exports can contain locations now recognized as outside the US and Canada."""
+    regions = item.get("regions") or []
+    valid = [g for g in regions if not explicitly_foreign(g.get("loc") or "")]
+    if len(valid) == len(regions):
+        return {**item, "carried": True}
+    if not valid:
+        return None
+    return {
+        **item,
+        "carried": True,
+        "regions": valid,
+        "region_locations": [g.get("loc") for g in valid],
+        "state": next((g["state"] for g in valid if g.get("state")), None),
+    }
+
+
 def carry_open_boards(
     listings: list[dict],
     out_dir: str,
@@ -630,8 +647,9 @@ def carry_open_boards(
             # depend on an employer losing at least half of three postings.
             if not (collapsed or seen or (board and board[0] in SEARCH_SCOPED)):
                 continue
-            kept = dict(it)
-            kept["carried"] = True
+            kept = _carried_listing(it)
+            if kept is None:
+                continue
             listings.append(kept)
             have.add(url)
             identity = _requisition_key(it, icims_hosts, gh_tenants)
@@ -696,7 +714,11 @@ def carry_search_finds(
         stage = merged_stages(it.get("stage"), it.get("title") or "")
         if not stage:
             continue
-        listings.append({**it, "stage": stage, "carried": True})
+        kept = _carried_listing(it)
+        if kept is None:
+            continue
+        kept["stage"] = stage
+        listings.append(kept)
         have.add(url)
         identity = _requisition_key(it, icims_hosts, gh_tenants)
         if identity:
