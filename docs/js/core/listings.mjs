@@ -74,19 +74,24 @@ export function createListings(browser, { C, fieldLabel }) {
       bust = !!fromRaw;
       base = fromRaw ? C.rawDataFallback : (C.dataUrl || "./data/");
       generation++; loaded.clear(); descd.clear(); failed.clear(); byId.clear(); index = null; legacy = false; version++;
+      const epoch = generation;
       const bases = fromRaw ? [C.rawDataFallback] : [C.dataUrl || "./data/", C.rawDataFallback].filter(Boolean);
       for (const b of bases) {
         for (const path of ["listings/index.json", "index.json"]) {
           try {
             const idx = await getJSON(b + path, bust, Math.min(timeoutMs, 5000));
+            if (epoch !== generation) return null;
             if (idx && idx.files) { index = idx; base = b; index._dir = path.includes("/") ? "listings/" : ""; return { index, legacy: false }; }
-          } catch (e) { /* try next */ }
+          } catch (e) { if (epoch !== generation) return null; }
         }
       }
       // no shards: the old single file
       for (const b of bases) {
-        try { const all = await getJSON(b + "listings.json", bust, Math.min(timeoutMs, 5000)); base = b; legacy = true; add(all); return { index: null, legacy: true }; }
-        catch (e) { var last = e; }
+        try {
+          const all = await getJSON(b + "listings.json", bust, Math.min(timeoutMs, 5000));
+          if (epoch !== generation) return null;
+          base = b; legacy = true; add(all); return { index: null, legacy: true };
+        } catch (e) { if (epoch !== generation) return null; var last = e; }
       }
       throw last || new Error("No listing data found");
     }
@@ -145,11 +150,17 @@ export function createListings(browser, { C, fieldLabel }) {
       for (const k of new Set(keys)) {
         const meta = index.files[k];
         if (!meta) continue;
+        // Search can reach a later batch before the dashboard requests its rows.
+        // Join the same listing download so the sidecar always has rows to update.
+        if (!loaded.has(k) && !failed.has(k)) {
+          await ensure([k]);
+          if (epoch !== generation) return [...new Set(keys)];
+        }
         if (descd.has(k)) { jobs.push(descd.get(k).then(ok => { if (!ok) bad.add(k); })); continue; }
         const file = meta.desc || (meta.file || (index._dir + k + ".json")).replace(/\.json$/, ".desc.json");
         const get = () => getJSON(requestBase + file, requestBust, timeoutMs);
         const pr = Promise.resolve(loaded.get(k)).then(() => {
-          if (failed.has(k)) throw new Error("Listings have not loaded");
+          if (epoch !== generation || failed.has(k)) throw new Error("Listings have not loaded");
           // The same one quiet retry a listing file gets (was: none, so one dropped connection meant
           // pressing Try again). A missing sidecar (404) is an answer, not a dropped connection.
           return get().catch(e => e.status === 404 ? Promise.reject(e) : new Promise(r => browser.setTimeout(r, retryDelayMs)).then(get));

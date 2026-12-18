@@ -136,12 +136,18 @@ export function createDashboard(browser, {
     }, []);
 
     // data
+    const reloadRequest = useRef(0);
     const reload = useCallback(async fromRaw => {
+      const seq = ++reloadRequest.current;
       setLoading(true); setErr(null);
       try {
         const r = await store.current.init(fromRaw);
+        if (!r || seq !== reloadRequest.current) return;
         setIndex(r.index); setLegacy(r.legacy); setErr(null); setReady(n => n + 1); setVer(store.current.version());
-      } catch (e) { setErr(String(e.message || e)); setLoading(false); }
+      } catch (e) {
+        if (seq !== reloadRequest.current) return;
+        setErr(String(e.message || e)); setLoading(false);
+      }
     }, []);
     useEffect(() => {
       reload(false);
