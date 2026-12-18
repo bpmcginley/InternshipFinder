@@ -607,13 +607,27 @@ def automation(now: datetime | None = None) -> list[dict]:
 
     out = []
     for file, name in JOBS:
+        # A guard can skip a refresh and still give the workflow a green check.
+        # Keep the last real result visible, including a cancellation or failure.
+        guarded_job = {"ingest.yml": "ingest", "social.yml": "post"}.get(file)
+        limit = 10 if guarded_job else 1
         runs = (
-            read(f"workflows/{file}/runs?branch=main&status=completed&per_page=1").get(
+            read(f"workflows/{file}/runs?branch=main&status=completed&per_page={limit}").get(
                 "workflow_runs"
             )
             or []
         )
-        run = runs[0] if runs else {}
+        run = {}
+        for candidate in runs:
+            if guarded_job and candidate.get("conclusion") == "success" and candidate.get("id"):
+                jobs = read(f"runs/{candidate['id']}/jobs?per_page=100").get("jobs") or []
+                if any(
+                    job.get("name") == guarded_job and job.get("conclusion") == "skipped"
+                    for job in jobs
+                ):
+                    continue
+            run = candidate
+            break
         row = {
             "job": name,
             "file": file,
@@ -1396,8 +1410,8 @@ def main(argv: list[str]) -> int:
     if token:
         try:
             days, snap["week"] = visits(token, now)
-        except (urllib.error.URLError, RuntimeError, KeyError, IndexError, TypeError) as e:
-            problems.append(f"visits: {e}")
+        except (OSError, ValueError, RuntimeError, KeyError, IndexError, TypeError) as e:
+            problems.append(f"visits: {type(e).__name__}")
     else:
         problems.append("visits: no CLOUDFLARE_API_TOKEN")
     for key, fn in (

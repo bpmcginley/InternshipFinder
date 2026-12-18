@@ -306,6 +306,27 @@ def test_automation_reports_each_jobs_last_run(monkeypatch):
     assert next(j for j in got if j["file"] == "growth-report.yml")["conclusion"] is None
 
 
+@pytest.mark.parametrize("file,job", [("ingest.yml", "ingest"), ("social.yml", "post")])
+def test_skipped_work_does_not_mask_a_failed_job(monkeypatch, file, job):
+    from io import BytesIO
+
+    monkeypatch.setattr(metrics, "JOBS", [(file, "Example")])
+    responses = [
+        {"workflow_runs": [
+            {"id": 2, "conclusion": "success"},
+            {"id": 1, "conclusion": "cancelled", "html_url": "previous"},
+        ]},
+        {"jobs": [{"name": job, "conclusion": "skipped"}]},
+    ]
+
+    def read(req, timeout):
+        return BytesIO(json.dumps(responses.pop(0)).encode())
+
+    monkeypatch.setattr(metrics.urllib.request, "urlopen", read)
+    row = metrics.automation()[0]
+    assert row["url"] == "previous" and row["conclusion"] == "cancelled"
+
+
 def _email_run(**changes):
     return {
         "id": 123,
