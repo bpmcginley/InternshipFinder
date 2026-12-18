@@ -19,6 +19,20 @@ _TALEO_HOST = re.compile(r"[a-z0-9-]+\.taleo\.net")
 _ID_PARAMS = frozenset({"job", "pid", "jobid", "job_id", "reqid", "req_id", "requisitionid", "jk"})
 
 
+# Only individual application paths emitted by the adapters. Keep the tenant
+# and case-sensitive job code, ignoring a display slug or apply suffix.
+_SCOPED_JOBS = (
+    re.compile(r"([a-z0-9-]+\.bamboohr\.com/careers/[0-9]+)"),
+    re.compile(r"([a-z0-9-]+\.eightfold\.ai/careers/job/[0-9]+)"),
+    re.compile(r"([a-z0-9-]+\.applytojob\.com/apply/[A-Za-z0-9]{10})(?:/[^/]+)?"),
+    re.compile(r"(jobs\.jobvite\.com/[\w-]+/job/[A-Za-z0-9]{8})(?:/apply)?"),
+    re.compile(
+        r"(ats\.rippling\.com/[\w-]+/jobs/[a-fA-F0-9]{8}(?:-[a-fA-F0-9]{4}){3}-[a-fA-F0-9]{12})"
+    ),
+)
+_CONFLICTING_PARAMS = _ID_PARAMS | {"gh_jid", "token"}
+
+
 def requisition_identity(url: str | None, *, icims_hosts=frozenset()) -> str | None:
     """Only recognized individual ATS destinations, never a shared careers/board URL."""
     # 2026-10-23: was generic canonical URL equality, which cannot prove one requisition.
@@ -30,6 +44,13 @@ def requisition_identity(url: str | None, *, icims_hosts=frozenset()) -> str | N
     if not host:
         return None
     query = dict(parse_qsl(s.query))
+    destination = host + s.path.rstrip("/")
+    for pattern in _SCOPED_JOBS:
+        scoped = pattern.fullmatch(destination)
+        if scoped:
+            if any(k.lower() in _CONFLICTING_PARAMS for k in query):
+                return None
+            return scoped[1]
     gh = query.get("gh_jid")
     gh_board = _greenhouse_board(url)
     if gh_board and gh and gh != gh_board[1]:

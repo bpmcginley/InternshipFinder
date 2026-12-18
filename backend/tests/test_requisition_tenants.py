@@ -234,3 +234,46 @@ def test_fresh_tenant_job_blocks_alias_carry_without_guessing_company_equivalenc
     assert (
         carry([fresh], "unused", today=date(2026, 10, 24), prev=[stale], observed_urls=[url]) == 0
     )
+
+
+@pytest.mark.parametrize(
+    "source,template,alternate",
+    [
+        ("bamboohr", "{tenant}.bamboohr.com/careers/206", "/"),
+        ("eightfold", "{tenant}.eightfold.ai/careers/job/446720740529", "?domain=example.org"),
+        ("jazzhr", "{tenant}.applytojob.com/apply/qLnpfwLHew", "/Engineering-Intern"),
+        ("jobvite", "jobs.jobvite.com/{tenant}/job/ol94AfwS", "/apply"),
+        ("rippling", "ats.rippling.com/{tenant}/jobs/" + UUID, "?source=referral"),
+    ],
+)
+def test_scoped_application_links_fold_only_the_same_employer_and_requisition(
+    source, template, alternate
+):
+    url = "https://" + template.format(tenant="example")
+    own = item("Example", url, source=source)
+    own["description"] = "Employer eligibility requirements"
+    listed = item("Example Inc", url + alternate, source="simplify", title="Software Internship")
+    for batch in ([own, listed], [listed, own]):
+        merged = merge_batch(batch)
+        assert len(merged) == 1
+        assert next(iter(merged.values()))["description"] == own["description"]
+    other = "https://" + template.format(tenant="another")
+    assert len(merge_batch([own, item("Example", other, source=source)])) == 2
+    assert requisition_identity(url[:-1] + "7") != requisition_identity(url)
+    assert requisition_identity(url + "?job=another") is None
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://example.bamboohr.com/careers/list",
+        "https://example.eightfold.ai/careers",
+        "https://example.applytojob.com/apply",
+        "https://jobs.jobvite.com/example/jobs",
+        "https://ats.rippling.com/example/jobs",
+        "https://example.bamboohr.com.invalid/careers/206",
+        "https://unrelated.example/careers/job/446720740529",
+    ],
+)
+def test_shared_careers_pages_do_not_establish_job_identity(url):
+    assert requisition_identity(url) is None
