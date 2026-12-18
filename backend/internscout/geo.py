@@ -140,6 +140,7 @@ _TOWN_STATE = re.compile(
 #    "Ontario, CA" (the Inland Empire one) and "Vancouver, WA" are untouched.
 _FOREIGN_CITY_CODE = re.compile(
     r"\b(?:"
+    r"amsterdam\s*,\s*NH|"  # Noord-Holland. Amsterdam, NY is a US namesake.
     r"(?:pune|mumbai|new delhi|delhi|chennai|gurgaon|gurugram|noida|kolkata|ahmedabad|bangalore|bengaluru|hyderabad|"
     r"jaipur|kochi|coimbatore|indore|chandigarh|thane|navi mumbai|mysore|mysuru|trivandrum|vadodara)\s*,\s*IN"
     r"|(?:berlin|munich|hamburg|frankfurt(?: am main)?|stuttgart|cologne|dusseldorf|düsseldorf|walldorf|leipzig|"
@@ -389,7 +390,9 @@ def canada_of(loc: str) -> str | None:
     """The province a Canadian location is in: "ON", "QC", ... "" when it says only Canada ("Remote -
     Canada"), None when it is not Canadian. A US reading wins unless the string itself says Canada,
     so "New Brunswick, NJ", "Ontario, CA", "Vancouver, WA" and "London, KY" stay where they are."""
-    if not loc:
+    # "NL - Amsterdam, Netherlands" uses the country code for the Netherlands.
+    # The province token alone otherwise sends this role to Newfoundland and Labrador.
+    if not loc or re.search(r"\bnetherlands\b", loc, re.I):
         return None
     m = _CA_PROVINCE.match(loc)
     if m:

@@ -69,6 +69,14 @@ def test_a_bare_town_with_a_bigger_us_namesake_is_not_guessed():
         assert canada_of(loc) is None, loc
 
 
+def test_dutch_locations_do_not_match_newfoundland_or_new_hampshire():
+    for loc in ("NL - Amsterdam, Netherlands", "Amsterdam, NH", "Remote - NL, Netherlands"):
+        assert classify_location(loc) is None
+        assert not maybe_in_region(loc)
+    assert classify_location("Amsterdam, NY")["state"] == "NY"
+    assert classify_location("St. John's, NL, Canada")["state"] == "NL"
+
+
 def test_canada_with_no_province_goes_in_its_own_file():
     for loc in ("Canada", "Remote - Canada", "Remote, Canada"):
         regions = evaluate_locations([loc])["regions"]
