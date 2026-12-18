@@ -230,6 +230,51 @@ test("healthy states publish results while a stalled shard times out, then retry
   assert.deepEqual([...store.all()].map((x) => x.id).sort(), ["ct", "ma"]);
 });
 
+test("a slow index or legacy fallback cannot replace a newer reload", async () => {
+  for (const late of ["index", "legacy", "failure"]) {
+    let release;
+    const requests = [];
+    const IS = loadCore((url) => {
+      requests.push(url);
+      if (url.includes("?t=")) return ok(shardIndex);
+      if (late === "legacy" && !url.endsWith("listings.json")) return notFound();
+      return new Promise((resolve) => {
+        release = () => resolve(late === "failure" ? notFound() :
+          ok(late === "index" ? { files: {} } : [{ id: "obsolete" }]));
+      });
+    });
+    const store = IS.createStore();
+    const first = store.init();
+    await tick();
+    await store.init(true);
+    const count = requests.length;
+    release();
+    await first;
+    assert.equal(store.index(), shardIndex);
+    assert.equal(store.base(), "https://raw.example/data/");
+    assert.equal(store.isLegacy(), false);
+    assert.equal(store.all().length, 0);
+    assert.equal(requests.length, count, "no stale fallback requests");
+  }
+});
+
+test("a description search includes states whose listing batches have not started", async () => {
+  const requests = [];
+  const IS = loadCore((url) => {
+    requests.push(url);
+    if (url.endsWith("index.json")) return ok(shardIndex);
+    if (url.endsWith(".desc.json")) return ok({ ct: "Contract accounting" });
+    return ok([{ id: "ct" }]);
+  });
+  const store = IS.createStore();
+  await store.init();
+  await store.descs(["CT"]);
+  await store.ensure(["CT"]);
+  await store.descs(["CT"]);
+  assert.equal(store.all()[0].description, "Contract accounting");
+  assert.deepEqual(requests, ["./data/listings/index.json", "./data/listings/CT.json", "./data/listings/CT.desc.json"]);
+});
+
 test("a reload discards late listing and description responses from the previous data generation", async () => {
   let releaseListing,
     releaseDescription,
