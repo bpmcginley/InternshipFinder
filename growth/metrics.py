@@ -1413,7 +1413,7 @@ def main(argv: list[str]) -> int:
         try:
             days, snap["week"] = visits(token, now)
         except (OSError, ValueError, RuntimeError, KeyError, IndexError, TypeError) as e:
-            problems.append(f"visits: {type(e).__name__}")
+            problems.append(f"visits: unavailable ({type(e).__name__})")
     else:
         problems.append("visits: no CLOUDFLARE_API_TOKEN")
     for key, fn in (

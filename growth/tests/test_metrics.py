@@ -344,7 +344,7 @@ def test_visits_timeout_preserves_other_dashboard_sections(monkeypatch, capsys):
     monkeypatch.setattr(metrics, "listings", lambda _: {"open": 42})
     assert metrics.main(["metrics.py"]) == 0
     snapshot = json.loads(capsys.readouterr().out)
-    assert snapshot["problems"] == ["visits: TimeoutError"]
+    assert snapshot["problems"] == ["visits: unavailable (TimeoutError)"]
     assert snapshot["listings"] == {"open": 42}
 
 
