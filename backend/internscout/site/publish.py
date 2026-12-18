@@ -120,7 +120,7 @@ def _write_redirects(site_dir: str, paths: set[str], state: runtime.BuildState) 
     redirects = [
         ("/internships/at/altera-corporation/", "/internships/at/altera/", "Altera internships")
     ]
-    for name in ("Computer Science", "Statistics and Data Science"):
+    for name in ("Computer Engineering", "Computer Science", "Statistics and Data Science"):
         target = state.major_destinations.get(name)
         if target:
             path = f"/internships/for/{runtime.slugify(name)}-majors/"
