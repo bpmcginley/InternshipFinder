@@ -150,6 +150,25 @@ def test_nothing_left_out_says_nothing(cloudflare):
     assert "left out" not in "\n".join(report.visits_section(NOW))
 
 
+def test_reports_known_ai_referrers_and_china_week_over_week(cloudflare):
+    data = _analytics([], [("chatgpt.com", 47), ("www.perplexity.ai", 9), ("chatgpt.com.test", 50)])
+    acct = data["data"]["viewer"]["accounts"][0]
+    acct["countries"] = [{"sum": {"visits": 591}, "dimensions": {"countryName": "CN"}}]
+    acct["prevCountries"] = [{"sum": {"visits": 90}, "dimensions": {"countryName": "CN"}}]
+    cloudflare += [data, data]
+    md = "\n".join(report.visits_section(NOW))
+    assert "ChatGPT and Perplexity combined: at least 56 visits" in md
+    assert "China traffic: 591 visits this week. Previous week: 90." in md
+
+
+def test_listing_totals_use_selected_export(tmp_path, monkeypatch):
+    monkeypatch.setenv("INTERNSCOUT_PUBLIC_DATA", str(tmp_path))
+    assert "unavailable" in report.listings_section("docs")[1]
+    snapshot = tmp_path / "stats.json"
+    snapshot.write_text('{"total": 2500, "open": 1250}', encoding="utf-8")
+    assert "**1,250 open listings** out of 2,500 records" in report.listings_section("docs")[1]
+
+
 def test_visit_period_matches_utc_query_and_does_not_claim_people(monkeypatch):
     monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "cf-test-token")
     requested = []

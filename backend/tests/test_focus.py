@@ -41,6 +41,13 @@ def test_fields_with_no_search_bank_are_skipped():
     assert focus.thinnest([], majors) == []  # finance has no bank; it is searched elsewhere
 
 
+def test_focus_prefers_uncovered_fields_over_fields_that_already_have_roles():
+    majors = [{"tags": ["agriculture"]}] * 5 + [{"tags": ["social_work", "social_science"]}]
+    assert [tag for tag, *_ in focus.search_targets([_x(["agriculture"])], majors)] == [
+        "social_science", "social_work", "agriculture"
+    ]
+
+
 def test_persistent_low_yield_fields_resume_only_after_nearby_supply_recovers():
     majors = MAJORS + [{"tags": ["museums", "theater", "biomedical"]}]
     listings = [_x(["languages"])] * 9 + [_x(["museums", "theater"], key="TX")] * 20

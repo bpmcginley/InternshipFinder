@@ -164,8 +164,9 @@ def thinnest(
 
 
 def search_targets(listings: list[dict], majors: list[dict]) -> list[tuple[str, int, int]]:
-    """Hold persistent low-yield searches until the employer feed supplies a usable base."""
-    return thinnest(listings, majors, minimums=RECOVERY_MINIMUMS)
+    """Put uncovered fields first while low-yield fields wait for employer coverage."""
+    ranked = thinnest(listings, majors, k=len(SEARCHES), minimums=RECOVERY_MINIMUMS)
+    return sorted(ranked, key=lambda field: field[1] != 0)[:FIELDS]
 
 
 def interleave(fields: list[str]) -> list[str]:

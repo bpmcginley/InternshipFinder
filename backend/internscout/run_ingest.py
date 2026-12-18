@@ -41,6 +41,7 @@ from .config import (
     GOOGLE_JOBS_FOCUS_QUERIES,
     GOOGLE_JOBS_FOCUS_SEARCHES,
     GOOGLE_JOBS_FIXED,
+    GOOGLE_JOBS_LOCATIONS,
     canada_searches,
 )
 from .discover import (
@@ -347,6 +348,7 @@ def main():
                 max_searches=GOOGLE_JOBS_MAX_SEARCHES,
                 focus_queries=focus_queries,
                 focus_searches=GOOGLE_JOBS_FOCUS_SEARCHES,
+                focus_locations=GOOGLE_JOBS_LOCATIONS,
                 # was: fixed=GOOGLE_JOBS_FIXED. Today's Canadian metro search
                 # (2026-10-01) runs every day beside it, from the same budget.
                 fixed=GOOGLE_JOBS_FIXED + canada_searches(date.today().toordinal()),
