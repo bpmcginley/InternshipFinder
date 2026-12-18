@@ -130,6 +130,7 @@ GREENHOUSE = [
 
 LEVER = [
     # Verify at https://api.lever.co/v0/postings/<token>?mode=json before adding.
+    {'name': 'Welo Global', 'ats_token': 'weloglobal', 'is_quant_target': False},
 ]
 
 # Tier 4 watchlist: firms on their own portals (no public ATS API).
