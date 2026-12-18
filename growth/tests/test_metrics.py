@@ -306,6 +306,48 @@ def test_automation_reports_each_jobs_last_run(monkeypatch):
     assert next(j for j in got if j["file"] == "growth-report.yml")["conclusion"] is None
 
 
+@pytest.mark.parametrize(
+    "file,job", [("ingest.yml", "ingest"), ("social.yml", "post"), ("pages.yml", "deploy")]
+)
+def test_skipped_work_does_not_mask_a_failed_job(monkeypatch, file, job):
+    from io import BytesIO
+
+    monkeypatch.setattr(metrics, "JOBS", [(file, "Example")])
+    responses = [
+        {
+            "workflow_runs": [
+                {"id": 3, "conclusion": "skipped"},
+                {"id": 2, "conclusion": "success"},
+                {"id": 1, "conclusion": "cancelled", "html_url": "previous"},
+            ]
+        },
+        {"jobs": [{"name": job, "conclusion": "skipped"}]},
+    ]
+
+    def read(req, timeout):
+        return BytesIO(json.dumps(responses.pop(0)).encode())
+
+    monkeypatch.setattr(metrics.urllib.request, "urlopen", read)
+    row = metrics.automation()[0]
+    assert row["url"] == "previous" and row["conclusion"] == "cancelled"
+
+
+def test_visits_timeout_preserves_other_dashboard_sections(monkeypatch, capsys):
+    def timeout(*args):
+        raise TimeoutError("simulated timeout")
+
+    monkeypatch.setenv("CLOUDFLARE_API_TOKEN", "fixture")
+    monkeypatch.setattr(metrics, "visits", timeout)
+    monkeypatch.setattr(metrics, "automation", lambda now: [])
+    for name in ("bluesky", "instagram", "mastodon", "search_console", "bing", "page_count", "store"):
+        monkeypatch.setattr(metrics, name, lambda *args: {})
+    monkeypatch.setattr(metrics, "listings", lambda _: {"open": 42})
+    assert metrics.main(["metrics.py"]) == 0
+    snapshot = json.loads(capsys.readouterr().out)
+    assert snapshot["problems"] == ["visits: unavailable (TimeoutError)"]
+    assert snapshot["listings"] == {"open": 42}
+
+
 def _email_run(**changes):
     return {
         "id": 123,
