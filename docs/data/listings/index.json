@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-18T02:37:36.647361+00:00",
+ "generated_at": "2026-12-18T02:53:46.890251+00:00",
  "files": {
   "AB": {
    "file": "listings/AB.json",
@@ -279,18 +279,18 @@
   "CA": {
    "file": "listings/CA.json",
    "desc": "listings/CA.desc.json",
-   "count": 4965,
-   "open": 2785,
+   "count": 4967,
+   "open": 2787,
    "by_field": {
     "swe": 794,
     "ml": 510,
     "hardware": 318,
     "other": 308,
-    "engineering": 205,
-    "data": 181,
+    "engineering": 206,
+    "data": 182,
     "electrical": 94,
     "mechanical": 92,
-    "pm": 88,
+    "pm": 89,
     "operations": 71,
     "security": 62,
     "marketing": 59,
@@ -344,7 +344,7 @@
     "clinical_research": 1
    },
    "by_stage": {
-    "internship": 2719,
+    "internship": 2721,
     "research": 327,
     "co_op": 97,
     "part_time": 37,
@@ -352,7 +352,7 @@
     "apprenticeship": 4
    },
    "by_sector": {
-    "engineering_manufacturing": 93,
+    "engineering_manufacturing": 92,
     "energy_environment": 28,
     "health": 9,
     "nonprofit": 4,
@@ -451,9 +451,9 @@
     "industrial": 4,
     "quant": 3,
     "marketing": 3,
+    "insurance": 3,
     "sustainability": 3,
     "supply_chain": 3,
-    "insurance": 3,
     "chemical": 2,
     "electrical": 2,
     "mechanical": 2,
@@ -615,8 +615,8 @@
   "FL": {
    "file": "listings/FL.json",
    "desc": "listings/FL.desc.json",
-   "count": 785,
-   "open": 455,
+   "count": 784,
+   "open": 454,
    "by_field": {
     "swe": 65,
     "civil": 56,
@@ -628,7 +628,7 @@
     "finance": 19,
     "engineering": 18,
     "mechanical": 16,
-    "electrical": 14,
+    "electrical": 13,
     "security": 12,
     "hardware": 11,
     "environmental": 11,
@@ -669,14 +669,14 @@
     "social_work": 1
    },
    "by_stage": {
-    "internship": 442,
+    "internship": 441,
     "research": 15,
     "part_time": 13,
     "co_op": 11,
     "fellowship": 8
    },
    "by_sector": {
-    "engineering_manufacturing": 11,
+    "engineering_manufacturing": 10,
     "energy_environment": 9,
     "insurance_finance": 6,
     "hospitality_sports": 4,
@@ -690,10 +690,10 @@
   "GA": {
    "file": "listings/GA.json",
    "desc": "listings/GA.desc.json",
-   "count": 594,
-   "open": 319,
+   "count": 593,
+   "open": 318,
    "by_field": {
-    "swe": 69,
+    "swe": 68,
     "data": 40,
     "government": 36,
     "other": 25,
@@ -740,7 +740,7 @@
     "clinical_research": 1
    },
    "by_stage": {
-    "internship": 290,
+    "internship": 289,
     "co_op": 25,
     "fellowship": 10,
     "part_time": 6,
@@ -850,40 +850,40 @@
   "ID": {
    "file": "listings/ID.json",
    "desc": "listings/ID.desc.json",
-   "count": 171,
-   "open": 83,
+   "count": 176,
+   "open": 89,
    "by_field": {
-    "engineering": 19,
-    "other": 12,
-    "swe": 10,
+    "engineering": 18,
+    "other": 15,
+    "swe": 11,
     "government": 6,
     "ml": 6,
-    "electrical": 4,
+    "electrical": 5,
+    "chemical": 4,
+    "hardware": 4,
     "mechanical": 4,
     "environmental": 3,
     "industrial": 3,
     "supply_chain": 3,
-    "chemical": 3,
     "architecture": 3,
-    "hardware": 3,
     "nonprofit": 2,
     "civil": 2,
+    "operations": 2,
     "data": 2,
     "security": 2,
     "finance": 1,
     "sales": 1,
-    "operations": 1,
     "psychology": 1,
     "sustainability": 1,
     "pm": 1
    },
    "by_stage": {
-    "internship": 83,
+    "internship": 89,
     "research": 2,
     "part_time": 1
    },
    "by_sector": {
-    "engineering_manufacturing": 29,
+    "engineering_manufacturing": 35,
     "nonprofit": 2
    }
   },
@@ -1195,8 +1195,8 @@
   "MA": {
    "file": "listings/MA.json",
    "desc": "listings/MA.desc.json",
-   "count": 1314,
-   "open": 671,
+   "count": 1313,
+   "open": 670,
    "by_field": {
     "swe": 132,
     "data": 77,
@@ -1233,10 +1233,9 @@
     "design": 4,
     "consulting": 3,
     "urban_planning": 3,
-    "chemistry": 3,
     "hr": 3,
     "lab_research": 3,
-    "communications": 2,
+    "chemistry": 3,
     "insurance": 2,
     "quant": 2,
     "materials": 2,
@@ -1244,22 +1243,23 @@
     "nonprofit": 2,
     "nursing": 1,
     "agriculture": 1,
-    "public_health": 1,
+    "communications": 1,
     "economics": 1,
     "languages": 1,
     "real_estate": 1,
+    "public_health": 1,
     "film": 1
    },
    "by_stage": {
     "internship": 560,
-    "co_op": 118,
+    "co_op": 117,
     "research": 45,
     "part_time": 16,
     "fellowship": 2,
     "apprenticeship": 1
    },
    "by_sector": {
-    "engineering_manufacturing": 36,
+    "engineering_manufacturing": 35,
     "health": 33,
     "insurance_finance": 18,
     "education_research": 9,
@@ -1425,12 +1425,12 @@
     "finance": 4,
     "math": 4,
     "pm": 4,
-    "mechanical": 3,
     "accounting": 3,
     "physics": 3,
     "insurance": 3,
     "psychology": 3,
     "security": 3,
+    "mechanical": 3,
     "chemical": 2,
     "design": 2,
     "agriculture": 2,
@@ -1537,10 +1537,10 @@
    "file": "listings/MO.json",
    "desc": "listings/MO.desc.json",
    "count": 240,
-   "open": 106,
+   "open": 105,
    "by_field": {
     "swe": 19,
-    "data": 19,
+    "data": 18,
     "government": 17,
     "civil": 9,
     "operations": 7,
@@ -1551,9 +1551,9 @@
     "supply_chain": 4,
     "accounting": 4,
     "health": 4,
-    "biology": 3,
     "environmental": 3,
     "psychology": 2,
+    "biology": 2,
     "mechanical": 2,
     "architecture": 2,
     "chemical": 2,
@@ -1575,7 +1575,7 @@
     "design": 1
    },
    "by_stage": {
-    "internship": 100,
+    "internship": 99,
     "co_op": 5,
     "research": 3,
     "part_time": 2,
@@ -1601,7 +1601,6 @@
     "industrial": 5,
     "engineering": 3,
     "ml": 3,
-    "mechanical": 2,
     "environmental": 2,
     "sustainability": 2,
     "hr": 2,
@@ -1610,6 +1609,7 @@
     "psychology": 2,
     "security": 2,
     "nonprofit": 2,
+    "mechanical": 2,
     "supply_chain": 1,
     "business": 1,
     "math": 1,
@@ -2110,7 +2110,7 @@
     "ml": 121,
     "data": 111,
     "government": 67,
-    "quant": 60,
+    "quant": 62,
     "engineering": 48,
     "finance": 47,
     "retail": 37,
@@ -2134,15 +2134,15 @@
     "sales": 10,
     "business": 8,
     "supply_chain": 8,
-    "communications": 6,
     "economics": 6,
     "hospitality": 5,
     "physics": 5,
+    "communications": 5,
     "film": 4,
-    "journalism": 3,
     "biology": 3,
     "nonprofit": 3,
     "real_estate": 3,
+    "journalism": 3,
     "chemistry": 3,
     "psychology": 3,
     "sports": 3,
@@ -2151,8 +2151,6 @@
     "urban_planning": 2,
     "architecture": 2,
     "chemical": 1,
-    "education": 1,
-    "publishing": 1,
     "social_work": 1,
     "aerospace": 1,
     "entrepreneurship": 1,
@@ -2160,13 +2158,14 @@
     "lab_research": 1,
     "languages": 1,
     "insurance": 1,
-    "theater": 1
+    "theater": 1,
+    "publishing": 1
    },
    "by_stage": {
-    "internship": 1023,
-    "research": 95,
-    "part_time": 64,
-    "co_op": 34,
+    "internship": 1025,
+    "research": 97,
+    "part_time": 63,
+    "co_op": 33,
     "fellowship": 10,
     "apprenticeship": 2
    },
@@ -2174,14 +2173,14 @@
     "energy_environment": 33,
     "government_policy": 20,
     "retail_consumer": 19,
-    "engineering_manufacturing": 17,
+    "engineering_manufacturing": 16,
     "nonprofit": 12,
     "quant_finance": 11,
     "media": 10,
     "hospitality_sports": 4,
     "health": 4,
     "insurance_finance": 2,
-    "education_research": 2
+    "education_research": 1
    }
   },
   "OH": {
@@ -2241,7 +2240,7 @@
     "research": 4
    },
    "by_sector": {
-    "engineering_manufacturing": 28,
+    "engineering_manufacturing": 26,
     "health": 17,
     "energy_environment": 1,
     "insurance_finance": 1
@@ -2298,16 +2297,16 @@
   "ON": {
    "file": "listings/ON.json",
    "desc": "listings/ON.desc.json",
-   "count": 1852,
-   "open": 578,
+   "count": 1853,
+   "open": 580,
    "by_field": {
     "swe": 169,
     "ml": 101,
     "other": 74,
     "data": 64,
-    "finance": 53,
+    "finance": 54,
     "hardware": 51,
-    "engineering": 35,
+    "engineering": 36,
     "operations": 20,
     "consulting": 14,
     "electrical": 14,
@@ -2351,8 +2350,8 @@
     "social_work": 1
    },
    "by_stage": {
-    "internship": 485,
-    "co_op": 185,
+    "internship": 486,
+    "co_op": 186,
     "research": 46,
     "apprenticeship": 10,
     "part_time": 4
@@ -2692,21 +2691,22 @@
   "SK": {
    "file": "listings/SK.json",
    "desc": "listings/SK.desc.json",
-   "count": 11,
-   "open": 8,
+   "count": 12,
+   "open": 9,
    "by_field": {
     "civil": 2,
+    "other": 2,
     "architecture": 1,
     "finance": 1,
     "sustainability": 1,
-    "other": 1,
     "data": 1,
     "consulting": 1,
     "environmental": 1
    },
    "by_stage": {
     "internship": 7,
-    "co_op": 2
+    "co_op": 2,
+    "apprenticeship": 1
    },
    "by_sector": {
     "energy_environment": 4
@@ -2777,13 +2777,13 @@
   "TX": {
    "file": "listings/TX.json",
    "desc": "listings/TX.desc.json",
-   "count": 1943,
-   "open": 1122,
+   "count": 1948,
+   "open": 1127,
    "by_field": {
     "swe": 234,
     "other": 108,
+    "engineering": 86,
     "data": 85,
-    "engineering": 85,
     "civil": 81,
     "ml": 77,
     "hardware": 74,
@@ -2794,10 +2794,10 @@
     "pm": 38,
     "industrial": 38,
     "electrical": 37,
-    "marketing": 35,
+    "marketing": 36,
     "sales": 27,
+    "accounting": 24,
     "security": 24,
-    "accounting": 21,
     "finance": 19,
     "health": 18,
     "architecture": 18,
@@ -2815,8 +2815,8 @@
     "sports": 6,
     "lab_research": 6,
     "retail": 5,
-    "design": 5,
     "journalism": 5,
+    "design": 5,
     "law": 5,
     "consulting": 5,
     "languages": 5,
@@ -2840,16 +2840,16 @@
     "hospitality": 1
    },
    "by_stage": {
-    "internship": 1092,
+    "internship": 1097,
     "co_op": 39,
-    "part_time": 36,
+    "part_time": 38,
     "apprenticeship": 18,
     "research": 17,
     "fellowship": 2
    },
    "by_sector": {
     "energy_environment": 47,
-    "engineering_manufacturing": 34,
+    "engineering_manufacturing": 33,
     "health": 27,
     "media": 12,
     "education_research": 11,
@@ -2923,10 +2923,10 @@
   "UT": {
    "file": "listings/UT.json",
    "desc": "listings/UT.desc.json",
-   "count": 237,
-   "open": 130,
+   "count": 236,
+   "open": 129,
    "by_field": {
-    "swe": 30,
+    "swe": 29,
     "government": 23,
     "data": 11,
     "other": 10,
@@ -2968,8 +2968,7 @@
     "internship": 127,
     "part_time": 5,
     "research": 5,
-    "apprenticeship": 2,
-    "co_op": 1
+    "apprenticeship": 2
    },
    "by_sector": {
     "engineering_manufacturing": 19,
@@ -2982,8 +2981,8 @@
   "VA": {
    "file": "listings/VA.json",
    "desc": "listings/VA.desc.json",
-   "count": 782,
-   "open": 408,
+   "count": 783,
+   "open": 409,
    "by_field": {
     "swe": 107,
     "security": 41,
@@ -2996,9 +2995,9 @@
     "civil": 19,
     "finance": 18,
     "environmental": 11,
+    "hardware": 9,
     "pm": 9,
     "consulting": 8,
-    "hardware": 8,
     "sales": 8,
     "marketing": 7,
     "electrical": 7,
@@ -3032,14 +3031,14 @@
     "architecture": 1
    },
    "by_stage": {
-    "internship": 399,
+    "internship": 400,
     "research": 14,
     "co_op": 11,
     "part_time": 9,
     "apprenticeship": 2
    },
    "by_sector": {
-    "engineering_manufacturing": 18,
+    "engineering_manufacturing": 19,
     "hospitality_sports": 6,
     "energy_environment": 3,
     "government_policy": 2,
@@ -3103,8 +3102,8 @@
     "pm": 16,
     "mechanical": 15,
     "operations": 14,
-    "sales": 11,
     "industrial": 11,
+    "sales": 11,
     "architecture": 11,
     "marketing": 10,
     "supply_chain": 9,
@@ -3120,9 +3119,9 @@
     "design": 5,
     "psychology": 5,
     "aerospace": 5,
-    "hr": 4,
     "biology": 4,
     "health": 4,
+    "hr": 4,
     "environmental": 4,
     "hospitality": 3,
     "social_work": 3,
@@ -3146,7 +3145,7 @@
     "early_insight": 1
    },
    "by_sector": {
-    "engineering_manufacturing": 31,
+    "engineering_manufacturing": 29,
     "energy_environment": 5,
     "hospitality_sports": 1
    }
@@ -3154,11 +3153,11 @@
   "WI": {
    "file": "listings/WI.json",
    "desc": "listings/WI.desc.json",
-   "count": 423,
-   "open": 235,
+   "count": 422,
+   "open": 234,
    "by_field": {
     "swe": 51,
-    "data": 36,
+    "data": 35,
     "hardware": 20,
     "operations": 18,
     "other": 18,
@@ -3169,8 +3168,8 @@
     "environmental": 9,
     "security": 7,
     "industrial": 7,
-    "supply_chain": 7,
     "finance": 7,
+    "supply_chain": 6,
     "hr": 6,
     "sales": 6,
     "electrical": 6,
@@ -3196,7 +3195,7 @@
     "theater": 1
    },
    "by_stage": {
-    "internship": 227,
+    "internship": 226,
     "co_op": 13,
     "part_time": 11,
     "research": 3,
@@ -3312,8 +3311,8 @@
     "swe": 93,
     "ml": 50,
     "other": 45,
-    "data": 41,
-    "marketing": 24,
+    "data": 42,
+    "marketing": 23,
     "engineering": 19,
     "pm": 14,
     "design": 13,
@@ -3338,6 +3337,7 @@
     "physics": 2,
     "finance": 2,
     "lab_research": 2,
+    "environmental": 2,
     "music": 2,
     "architecture": 2,
     "economics": 1,
@@ -3345,14 +3345,13 @@
     "biology": 1,
     "psychology": 1,
     "journalism": 1,
-    "nonprofit": 1,
-    "environmental": 1
+    "nonprofit": 1
    },
    "by_stage": {
-    "internship": 325,
+    "internship": 326,
     "research": 31,
     "part_time": 15,
-    "co_op": 14,
+    "co_op": 13,
     "fellowship": 3,
     "apprenticeship": 1
    },

@@ -10645,6 +10645,12 @@
    "added": "2026-09-15",
    "sector": "government_policy"
   },
+  "prosperglobal": {
+   "name": "Prosper Global",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-18"
+  },
   "ross-video-careers": {
    "name": "Ross Video",
    "quant": false,
@@ -13571,9 +13577,10 @@
   "jobs.paccar.com": {
    "name": "Paccar",
    "quant": false,
-   "fails": 0,
+   "fails": 1,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing"
+   "sector": "engineering_manufacturing",
+   "last_fail": "2026-12-18"
   },
   "jobs.royalcaribbeangroup.com": {
    "name": "Royal Caribbean Group",
@@ -13599,16 +13606,18 @@
   "mhicareers.com": {
    "name": "Mitsubishi Heavy Industries America",
    "quant": false,
-   "fails": 0,
+   "fails": 1,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing"
+   "sector": "engineering_manufacturing",
+   "last_fail": "2026-12-18"
   },
   "www.careerprofile.epiroc.com": {
    "name": "Epiroc",
    "quant": false,
-   "fails": 0,
+   "fails": 1,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing"
+   "sector": "engineering_manufacturing",
+   "last_fail": "2026-12-18"
   },
   "www.careers.zurich.com": {
    "name": "Zurich Insurance",
