@@ -75,6 +75,35 @@ def test_systemic_throttle_leaves_retry_budget_for_other_providers(monkeypatch, 
     assert "::warning title=Listing provider rate limited::a-throttled: 12 of 12" in capsys.readouterr().out
 
 
+def test_provider_outages_do_not_repeat_or_displace_isolated_retries(monkeypatch, capsys):
+    calls = []
+    monkeypatch.setattr(run_ingest, "RETRY_PAUSE", 0)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+
+    def fetch(c, jobs, workers):
+        calls.append([ats for ats, _, _ in jobs])
+        results = {}
+        for ats, token, _ in jobs:
+            if ats == "icims":
+                results[ats, token] = _status(504)
+            elif ats == "icims_site" and int(token[1:]) < 6:
+                results[ats, token] = httpx.ConnectTimeout("slow")
+            elif ats == "lever" and len(calls) == 1:
+                results[ats, token] = httpx.ReadTimeout("slow")
+            else:
+                results[ats, token] = run_ingest.BoardItems([], complete=True)
+        return results
+
+    monkeypatch.setattr(run_ingest, "_fetch_boards", fetch)
+    reg = _reg("icims", 12) | _reg("icims_site", 12) | _reg("lever", 1)
+    completed = set()
+    run_ingest.scan_boards(reg, completed_boards=completed)
+    assert calls[1:] == [["lever"]]
+    assert completed == {("icims_site", f"t{i}") for i in range(6, 12)} | {("lever", "t0")}
+    assert all(entry["fails"] == 0 for boards in reg.values() for entry in boards.values())
+    assert "icims_site: 6 of 12 boards had transient failures" in capsys.readouterr().out
+
+
 def test_retry_after_only_allows_a_retry_within_the_existing_delay():
     now = datetime(2026, 11, 22, 16, 0, tzinfo=timezone.utc)
     error = _status(429)

@@ -208,10 +208,13 @@ def scan_boards(
             for j in jobs
             if isinstance(res[j[0], j[1]], Exception) and _transient(res[j[0], j[1]])
         ]
+        # A widespread outage can cost more time in the smaller retry pool than
+        # the entire first pass. Reserve retries for isolated transient failures.
+        outages = Counter(ats for ats, _, _ in transient)
         throttled = Counter(ats for ats, tok, _ in transient if _cause(res[ats, tok]) == "429")
         deferred = {
             ats
-            for ats, count in throttled.items()
+            for ats, count in outages.items()
             if size[ats] >= SYSTEMIC_MIN_BOARDS and count >= SYSTEMIC_SHARE * size[ats]
         }
         now = datetime.now(timezone.utc)
@@ -225,14 +228,19 @@ def scan_boards(
             res.update(_fetch_boards(c, again, RETRY_WORKERS))
     if deferred and verbose:
         console(
-            f"[boards] deferred same-run retries for rate-limited providers: {', '.join(sorted(deferred))}",
+            f"[boards] deferred same-run retries for widespread transient failures: {', '.join(sorted(deferred))}",
             level=logging.WARNING,
         )
         if os.environ.get("GITHUB_ACTIONS") == "true":
             for ats in sorted(deferred):
+                if throttled[ats] >= SYSTEMIC_SHARE * size[ats]:
+                    title = "Listing provider rate limited"
+                    reason = f"{throttled[ats]} of {size[ats]} boards returned HTTP 429"
+                else:
+                    title = "Listing provider unavailable"
+                    reason = f"{outages[ats]} of {size[ats]} boards had transient failures"
                 print(
-                    f"::warning title=Listing provider rate limited::{ats}: "
-                    f"{throttled[ats]} of {size[ats]} boards returned HTTP 429. "
+                    f"::warning title={title}::{ats}: {reason}. "
                     "Retries were deferred; coverage is reduced. Check the ingest report before expanding coverage."
                 )
     for (ats, tok), r in res.items():
