@@ -13577,10 +13577,9 @@
   "jobs.paccar.com": {
    "name": "Paccar",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing",
-   "last_fail": "2026-12-18"
+   "sector": "engineering_manufacturing"
   },
   "jobs.royalcaribbeangroup.com": {
    "name": "Royal Caribbean Group",
@@ -13606,18 +13605,16 @@
   "mhicareers.com": {
    "name": "Mitsubishi Heavy Industries America",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing",
-   "last_fail": "2026-12-18"
+   "sector": "engineering_manufacturing"
   },
   "www.careerprofile.epiroc.com": {
    "name": "Epiroc",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing",
-   "last_fail": "2026-12-18"
+   "sector": "engineering_manufacturing"
   },
   "www.careers.zurich.com": {
    "name": "Zurich Insurance",
