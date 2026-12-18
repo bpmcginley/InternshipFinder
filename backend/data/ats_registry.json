@@ -10169,6 +10169,12 @@
    "fails": 0,
    "added": "2026-10-27"
   },
+  "luxaeterna": {
+   "name": "Lux Aeterna",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-18"
+  },
   "luzco": {
    "name": "LUZCO",
    "quant": false,
@@ -12152,6 +12158,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-14"
+  },
+  "edix.fa.us2.oraclecloud.com|CX_1": {
+   "name": "Corsair",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-18"
   },
   "edqv.fa.us2.oraclecloud.com|CX": {
    "name": "GCI",
