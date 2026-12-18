@@ -609,7 +609,7 @@ def automation(now: datetime | None = None) -> list[dict]:
     for file, name in JOBS:
         # A guard can skip a refresh and still give the workflow a green check.
         # Keep the last real result visible, including a cancellation or failure.
-        guarded_job = {"ingest.yml": "ingest", "social.yml": "post"}.get(file)
+        guarded_job = {"ingest.yml": "ingest", "social.yml": "post", "pages.yml": "deploy"}.get(file)
         limit = 10 if guarded_job else 1
         runs = (
             read(f"workflows/{file}/runs?branch=main&status=completed&per_page={limit}").get(
@@ -619,6 +619,8 @@ def automation(now: datetime | None = None) -> list[dict]:
         )
         run = {}
         for candidate in runs:
+            if guarded_job and candidate.get("conclusion") == "skipped":
+                continue
             if guarded_job and candidate.get("conclusion") == "success" and candidate.get("id"):
                 jobs = read(f"runs/{candidate['id']}/jobs?per_page=100").get("jobs") or []
                 if any(
