@@ -348,13 +348,6 @@
    "fails": 0,
    "added": "2026-12-09"
   },
-  "beaconsoftware": {
-   "name": "Beacon Software",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-12-15",
-   "last_fail": "2026-12-17"
-  },
   "bedrock-robotics": {
    "name": "Bedrock Robotics",
    "quant": false,
@@ -971,9 +964,9 @@
   "firetiger": {
    "name": "Firetiger",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-12-17",
-   "last_fail": "2026-12-17"
+   "last_fail": "2026-12-18"
   },
   "first-resonance": {
    "name": "First Resonance",
@@ -1904,9 +1897,9 @@
   "oligo": {
    "name": "Oligo Space",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-09-13",
-   "last_fail": "2026-12-17"
+   "last_fail": "2026-12-18"
   },
   "olix": {
    "name": "OLIX",
@@ -3271,6 +3264,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-14"
+  },
+  "extantaero": {
+   "name": "Extant Aerospace",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-18"
   },
   "flare": {
    "name": "Flare",
@@ -8651,9 +8650,8 @@
   "workstream": {
    "name": "Workstream",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-13",
-   "last_fail": "2026-12-14"
+   "fails": 0,
+   "added": "2026-09-13"
   },
   "worldsurfleague": {
    "name": "World Surf League",
@@ -10421,6 +10419,12 @@
    "fails": 0,
    "added": "2026-09-18"
   },
+  "taec": {
+   "name": "Toshiba America Electronic Components",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-18"
+  },
   "tampainternationalforestproductsllc": {
    "name": "Tampa International Forest Products",
    "quant": false,
@@ -11389,6 +11393,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "markham": {
+   "name": "Markham",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-18"
   },
   "massschoolbuildings": {
    "name": "Massachusetts School Building Authority",
@@ -12935,9 +12945,9 @@
   "jpmc.fa.oraclecloud.com|CX_1001": {
    "name": "JPMorgan Chase",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-09-14",
-   "last_fail": "2026-12-17"
+   "last_fail": "2026-12-18"
   }
  },
  "recruitee": {
@@ -18985,6 +18995,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "lozier|wd5|lozier_careers": {
+   "name": "Lozier",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-18"
   },
   "lplfinancial|wd1|External": {
    "name": "LPL Financial Holdings",
