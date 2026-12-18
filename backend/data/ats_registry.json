@@ -13850,9 +13850,9 @@
   "coldquanta": {
    "name": "Infleqtion",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-09-14",
-   "last_fail": "2026-12-17"
+   "last_fail": "2026-12-18"
   },
   "commonai": {
    "name": "CommonAI C.I.C.",
