@@ -13650,6 +13650,13 @@
    "fails": 0,
    "added": "2026-09-15"
   },
+  "arupjobs|ex": {
+   "name": "Arup",
+   "quant": false,
+   "fails": 1,
+   "added": "2026-12-18",
+   "last_fail": "2026-12-18"
+  },
   "baesystems|2": {
    "name": "BAE Systems",
    "quant": false,
@@ -14058,6 +14065,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-14"
+  },
+  "infleqtion": {
+   "name": "Infleqtion",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-18"
   },
   "innocence-project": {
    "name": "Innocence Project",
@@ -18856,6 +18869,18 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "learfield|wd5|Learfield": {
+   "name": "Learfield",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-18"
+  },
+  "learfield|wd5|SIDEARM": {
+   "name": "SIDEARM Sports",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-18"
+  },
   "lego|wd103|LEGO_External": {
    "name": "LEGO",
    "quant": false,
@@ -21208,6 +21233,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "shell|wd3|ShellCareers": {
+   "name": "Shell",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-18"
   },
   "shi|wd12|shicareers": {
    "name": "SHI International ",
