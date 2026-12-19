@@ -12132,9 +12132,8 @@
   "cva.fa.us1.oraclecloud.com|CX_3": {
    "name": "Standard Aero",
    "quant": false,
-   "fails": 1,
-   "added": "2026-10-09",
-   "last_fail": "2026-12-19"
+   "fails": 0,
+   "added": "2026-10-09"
   },
   "ebcs.fa.em2.oraclecloud.com|CX_1": {
    "name": "Arcadis",
@@ -12224,9 +12223,8 @@
   "edxn.fa.us2.oraclecloud.com|CX_5001": {
    "name": "Boston Properties",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-19"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "edyy.fa.us2.oraclecloud.com|CX_2002": {
    "name": "Sinclair",
@@ -12447,9 +12445,8 @@
   "ekcf.fa.us6.oraclecloud.com|CX_1": {
    "name": "Powell",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-19"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "ekgn.fa.us6.oraclecloud.com|CX_2001": {
    "name": "Myriad Genetics",
@@ -12551,9 +12548,8 @@
   "eoje.fa.us2.oraclecloud.com|CX_1001": {
    "name": "Black Box",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-19"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "eppr.fa.us2.oraclecloud.com|CX_2": {
    "name": "Northwell Health",
@@ -12619,9 +12615,8 @@
   "fa-eqcd-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
    "name": "Hunt Oil Company",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-19"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "fa-eqpz-saasfaprod1.fa.ocs.oraclecloud.com|CX_1": {
    "name": "Polk County",
@@ -12877,9 +12872,8 @@
   "hckz.fa.us2.oraclecloud.com|CX_1": {
    "name": "Seaspan",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-19"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "hcog.fa.em2.oraclecloud.com|CX_1": {
    "name": "Intertek",
@@ -13006,9 +13000,8 @@
   "icbpjb.fa.ocs.oraclecloud.com|LazardProfessionalCareers": {
    "name": "Lazard",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-19",
-   "last_fail": "2026-12-19"
+   "fails": 0,
+   "added": "2026-09-19"
   },
   "icfcjb.fa.ocs.oraclecloud.com|Aerospace": {
    "name": "Honeywell Aerospace",
