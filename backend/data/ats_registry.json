@@ -134,8 +134,9 @@
   "ai-bio": {
    "name": "Substrate Bio",
    "quant": false,
-   "fails": 0,
-   "added": "2026-12-02"
+   "fails": 1,
+   "added": "2026-12-02",
+   "last_fail": "2026-12-20"
   },
   "airspace-intelligence.com": {
    "name": "Airspace Intelligence",
@@ -12504,9 +12505,8 @@
   "emit.fa.ca3.oraclecloud.com|CX_2001": {
    "name": "WSP",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-20"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "emje.fa.us6.oraclecloud.com|CX_1001": {
    "name": "Southern Company",
@@ -12828,9 +12828,8 @@
   "hcbo.fa.us2.oraclecloud.com|CX_1": {
    "name": "Cohu",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-20"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "hccz.fa.em3.oraclecloud.com|CX_2": {
    "name": "Pearson",
@@ -12878,9 +12877,8 @@
   "hctz.fa.us2.oraclecloud.com|CX_1001": {
    "name": "onsemi",
    "quant": false,
-   "fails": 1,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-20"
+   "fails": 0,
+   "added": "2026-09-14"
   },
   "hcut.fa.ap2.oraclecloud.com|CX_1": {
    "name": "APL Logistics",
@@ -13920,13 +13918,6 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-19"
-  },
-  "coldquanta": {
-   "name": "Infleqtion",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-09-14",
-   "last_fail": "2026-12-19"
   },
   "commonai": {
    "name": "CommonAI C.I.C.",

@@ -1520,6 +1520,10 @@
   }
  },
  "workable": {
+  "coldquanta": {
+   "on": "2026-12-20",
+   "why": "dead"
+  },
   "twgai": {
    "on": "2026-12-09",
    "why": "dead"
