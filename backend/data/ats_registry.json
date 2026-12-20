@@ -8387,6 +8387,12 @@
    "fails": 0,
    "added": "2026-11-04"
   },
+  "unanet": {
+   "name": "Unanet",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-20"
+  },
   "unilever": {
    "name": "Unilever",
    "quant": false,
