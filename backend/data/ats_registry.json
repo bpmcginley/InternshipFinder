@@ -772,9 +772,9 @@
   "dittoai": {
    "name": "Ditto AI",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-09-13",
-   "last_fail": "2026-12-19"
+   "last_fail": "2026-12-20"
   },
   "dmodel": {
    "name": "dmodel",
@@ -967,13 +967,6 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
-  },
-  "firetiger": {
-   "name": "Firetiger",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-12-17",
-   "last_fail": "2026-12-19"
   },
   "first-resonance": {
    "name": "First Resonance",
@@ -1906,13 +1899,6 @@
    "quant": false,
    "fails": 0,
    "added": "2026-10-28"
-  },
-  "oligo": {
-   "name": "Oligo Space",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-09-13",
-   "last_fail": "2026-12-19"
   },
   "olix": {
    "name": "OLIX",
@@ -12518,8 +12504,9 @@
   "emit.fa.ca3.oraclecloud.com|CX_2001": {
    "name": "WSP",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-20"
   },
   "emje.fa.us6.oraclecloud.com|CX_1001": {
    "name": "Southern Company",
@@ -12841,8 +12828,9 @@
   "hcbo.fa.us2.oraclecloud.com|CX_1": {
    "name": "Cohu",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-20"
   },
   "hccz.fa.em3.oraclecloud.com|CX_2": {
    "name": "Pearson",
@@ -12890,8 +12878,9 @@
   "hctz.fa.us2.oraclecloud.com|CX_1001": {
    "name": "onsemi",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-20"
   },
   "hcut.fa.ap2.oraclecloud.com|CX_1": {
    "name": "APL Logistics",
@@ -13707,9 +13696,9 @@
   "arupjobs|ex": {
    "name": "Arup",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-12-18",
-   "last_fail": "2026-12-19"
+   "last_fail": "2026-12-20"
   },
   "baesystems|2": {
    "name": "BAE Systems",
