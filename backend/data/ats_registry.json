@@ -134,9 +134,9 @@
   "ai-bio": {
    "name": "Substrate Bio",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-12-02",
-   "last_fail": "2026-12-20"
+   "last_fail": "2026-12-21"
   },
   "airspace-intelligence.com": {
    "name": "Airspace Intelligence",
@@ -773,9 +773,9 @@
   "dittoai": {
    "name": "Ditto AI",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-09-13",
-   "last_fail": "2026-12-20"
+   "last_fail": "2026-12-21"
   },
   "dmodel": {
    "name": "dmodel",
@@ -13696,13 +13696,6 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-15"
-  },
-  "arupjobs|ex": {
-   "name": "Arup",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-12-18",
-   "last_fail": "2026-12-20"
   },
   "baesystems|2": {
    "name": "BAE Systems",

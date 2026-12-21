@@ -1510,6 +1510,10 @@
   }
  },
  "taleo": {
+  "arupjobs|ex": {
+   "on": "2026-12-21",
+   "why": "dead"
+  },
   "energytransfer|etp_ext": {
    "on": "2026-11-18",
    "why": "dead"
