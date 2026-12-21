@@ -6727,6 +6727,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "motional": {
+   "name": "Motional",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-21"
+  },
   "mozillafoundation": {
    "name": "Mozilla Foundation",
    "quant": false,
@@ -11508,6 +11514,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "newwesterncorporate": {
+   "name": "New Western Acquisitions",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-21"
+  },
   "nextech": {
    "name": "Nextech Systems",
    "quant": false,
@@ -11878,6 +11890,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "spineandsportsmed": {
+   "name": "SportsMed Physical Therapy",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-21"
   },
   "spotify": {
    "name": "Spotify",
@@ -13642,10 +13660,9 @@
   "jobs.paccar.com": {
    "name": "Paccar",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing",
-   "last_fail": "2026-12-21"
+   "sector": "engineering_manufacturing"
   },
   "jobs.royalcaribbeangroup.com": {
    "name": "Royal Caribbean Group",
@@ -13671,18 +13688,16 @@
   "mhicareers.com": {
    "name": "Mitsubishi Heavy Industries America",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing",
-   "last_fail": "2026-12-21"
+   "sector": "engineering_manufacturing"
   },
   "www.careerprofile.epiroc.com": {
    "name": "Epiroc",
    "quant": false,
-   "fails": 1,
+   "fails": 0,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing",
-   "last_fail": "2026-12-21"
+   "sector": "engineering_manufacturing"
   },
   "www.careers.zurich.com": {
    "name": "Zurich Insurance",
@@ -18843,6 +18858,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-18"
+  },
+  "keyera|wd10|Keyera_Careers": {
+   "name": "Keyera",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-21"
   },
   "kiongroup|wd3|KION_SCS": {
    "name": "KION Group",

@@ -414,6 +414,11 @@
 40.1046,
 -74.9513
 ],
+"bergen county|NJ":null,
+"bergenfield|NJ":[
+40.9276,
+-73.9974
+],
 "berlin|PA":[
 39.9208,
 -78.9586
@@ -497,6 +502,10 @@
 "briarcliff manor|NY":[
 41.1457,
 -73.8237
+],
+"brick|NJ":[
+40.0707,
+-74.1281
 ],
 "bridgewater township|NJ":[
 40.5931,
@@ -682,6 +691,10 @@
 "chittenango|NY":[
 43.0459,
 -75.8692
+],
+"churchill|PA":[
+40.4384,
+-79.8431
 ],
 "cicero|NY":[
 43.1756,
@@ -976,6 +989,10 @@
 40.8647,
 -76.5524
 ],
+"emerson|NJ":[
+40.9762,
+-74.0263
+],
 "emmaus|PA":[
 40.535,
 -75.4919
@@ -1002,6 +1019,7 @@
 42.1295,
 -80.0853
 ],
+"essex county|NJ":null,
 "etna|PA":[
 40.5036,
 -79.9484
@@ -1033,6 +1051,10 @@
 "fairport|NY":[
 43.0993,
 -77.443
+],
+"fairview|NJ":[
+40.8126,
+-73.999
 ],
 "far rockaway|NY":[
 40.6054,
@@ -1182,6 +1204,10 @@
 40.8642,
 -73.6318
 ],
+"glen rock|NJ":[
+40.9629,
+-74.1329
+],
 "glenmont|NY":[
 42.6048,
 -73.7696
@@ -1327,6 +1353,10 @@
 40.7682,
 -73.5238
 ],
+"ho-ho-kus|NJ":[
+40.9977,
+-74.1103
+],
 "holbrook|NY":[
 40.7944,
 -73.07
@@ -1362,6 +1392,7 @@
 "hub - new york|NY":null,
 "hub - san francisco|NY":null,
 "hub - seattle|NY":null,
+"hudson county|NJ":null,
 "hudson rbt|NY":null,
 "hudson valley|NY":[
 41.3161,
@@ -1691,11 +1722,16 @@
 39.9168,
 -75.3877
 ],
+"mendham|NJ":[
+40.7759,
+-74.601
+],
 "metuchen|NJ":[
 40.5432,
 -74.3632
 ],
 "mid-atlantic (pa|PA":null,
+"middlesex county|NJ":null,
 "middlesex|NJ":[
 40.5735,
 -74.494
@@ -1850,6 +1886,10 @@
 "neptune city|NJ":[
 40.2001,
 -74.0279
+],
+"neptune township|NJ":[
+40.224,
+-74.0478
 ],
 "new bloomfield|PA":[
 40.4198,
@@ -2201,6 +2241,10 @@
 ],
 "no campus location|NY":null,
 "norristown pa|PA":null,
+"north bergen|NJ":[
+40.8043,
+-74.0121
+],
 "north brunswick township|NJ":[
 40.4539,
 -74.4765
@@ -2343,6 +2387,7 @@
 39.2789,
 -74.5763
 ],
+"ocean county|NJ":null,
 "off campus - other|PA":null,
 "off-site employees (corp use) new jersey|NJ":null,
 "off-site employees (corp use) new york|NY":null,
@@ -2592,6 +2637,7 @@
 40.8647,
 -74.4158
 ],
+"passaic county|NJ":null,
 "passaic|NJ":[
 40.8567,
 -74.1286
@@ -2783,6 +2829,10 @@
 -74.2454
 ],
 "rit main location|NY":null,
+"riverdale|NJ":[
+40.994,
+-74.3035
+],
 "riverdale|NY":[
 40.9006,
 -73.9064
@@ -3430,6 +3480,14 @@
 "west henrietta|NY":[
 43.0401,
 -77.6617
+],
+"west new york|NJ":[
+40.7856,
+-74.0093
+],
+"west orange|NJ":[
+40.7987,
+-74.239
 ],
 "west point|NY":null,
 "west point|PA":[
