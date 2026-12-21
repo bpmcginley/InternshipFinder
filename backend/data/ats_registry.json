@@ -3625,6 +3625,12 @@
    "fails": 0,
    "added": "2026-10-26"
   },
+  "84674th44metrea9999": {
+   "name": "Metrea",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-21"
+  },
   "a16z": {
    "name": "Andreessen Horowitz",
    "quant": false,
@@ -13636,9 +13642,10 @@
   "jobs.paccar.com": {
    "name": "Paccar",
    "quant": false,
-   "fails": 0,
+   "fails": 1,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing"
+   "sector": "engineering_manufacturing",
+   "last_fail": "2026-12-21"
   },
   "jobs.royalcaribbeangroup.com": {
    "name": "Royal Caribbean Group",
@@ -13664,16 +13671,18 @@
   "mhicareers.com": {
    "name": "Mitsubishi Heavy Industries America",
    "quant": false,
-   "fails": 0,
+   "fails": 1,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing"
+   "sector": "engineering_manufacturing",
+   "last_fail": "2026-12-21"
   },
   "www.careerprofile.epiroc.com": {
    "name": "Epiroc",
    "quant": false,
-   "fails": 0,
+   "fails": 1,
    "added": "2026-09-18",
-   "sector": "engineering_manufacturing"
+   "sector": "engineering_manufacturing",
+   "last_fail": "2026-12-21"
   },
   "www.careers.zurich.com": {
    "name": "Zurich Insurance",
