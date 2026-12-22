@@ -134,9 +134,9 @@
   "ai-bio": {
    "name": "Substrate Bio",
    "quant": false,
-   "fails": 2,
+   "fails": 3,
    "added": "2026-12-02",
-   "last_fail": "2026-12-21"
+   "last_fail": "2026-12-22"
   },
   "airspace-intelligence.com": {
    "name": "Airspace Intelligence",
@@ -769,13 +769,6 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
-  },
-  "dittoai": {
-   "name": "Ditto AI",
-   "quant": false,
-   "fails": 3,
-   "added": "2026-09-13",
-   "last_fail": "2026-12-21"
   },
   "dmodel": {
    "name": "dmodel",
@@ -7554,6 +7547,12 @@
    "fails": 0,
    "added": "2026-09-17"
   },
+  "rtwinstitute": {
+   "name": "RTW Institute, LP",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-22"
+  },
   "rtwinvestments": {
    "name": "RTW Investments",
    "quant": false,
@@ -8106,6 +8105,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "tapestryenergy": {
+   "name": "Tapestry",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-22"
   },
   "tastylive": {
    "name": "Tastylive",
@@ -9849,6 +9854,12 @@
    "fails": 0,
    "added": "2026-12-13"
   },
+  "aclupahr": {
+   "name": "American Civil Liberties Union",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-22"
+  },
   "aerotech": {
    "name": "Aerotech",
    "quant": false,
@@ -10210,6 +10221,12 @@
    "fails": 0,
    "added": "2026-09-18",
    "sector": "education_research"
+  },
+  "lionakis": {
+   "name": "Lionakis",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-22"
   },
   "lowrisc": {
    "name": "lowRISC CIC",
@@ -21270,6 +21287,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "selfhelp|wd108|SELF_HELP_CAREERS": {
+   "name": "Self-Help Credit Union",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-22"
   },
   "selinc|wd1|SEL": {
    "name": "Schweitzer Engineering Laboratories",
