@@ -17210,12 +17210,6 @@
    "fails": 0,
    "added": "2026-09-13"
   },
-  "endurance|wd103|SompoInternational": {
-   "name": "Sompo International Holdings",
-   "quant": false,
-   "fails": 0,
-   "added": "2026-12-18"
-  },
   "energynorthwest|wd1|External": {
    "name": "Energy Northwest",
    "quant": false,
