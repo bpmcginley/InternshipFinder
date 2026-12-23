@@ -10690,6 +10690,12 @@
    "fails": 0,
    "added": "2026-11-18"
   },
+  "innio": {
+   "name": "INNIO",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-23"
+  },
   "inogen": {
    "name": "Inogen",
    "quant": false,
