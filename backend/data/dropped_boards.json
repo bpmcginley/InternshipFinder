@@ -1,5 +1,9 @@
 {
  "ashby": {
+  "ai-bio": {
+   "on": "2026-12-23",
+   "why": "dead"
+  },
   "atomicsemi": {
    "on": "2026-11-18",
    "why": "dead"
@@ -802,10 +806,6 @@
   }
  },
  "lever": {
-  "beta": {
-   "on": "2026-11-08",
-   "why": "dead"
-  },
   "calstart": {
    "on": "2026-11-18",
    "why": "dead"
