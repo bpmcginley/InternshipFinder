@@ -1839,6 +1839,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "nowadays": {
+   "name": "Nowadays",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-23"
+  },
   "nox-metals": {
    "name": "NOX METALS",
    "quant": false,
