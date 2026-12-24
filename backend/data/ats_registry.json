@@ -12085,8 +12085,9 @@
   "upscale-ai": {
    "name": "Upscale AI",
    "quant": false,
-   "fails": 0,
-   "added": "2026-10-24"
+   "fails": 1,
+   "added": "2026-10-24",
+   "last_fail": "2026-12-24"
   },
   "veeva": {
    "name": "Veeva Systems",
@@ -13801,9 +13802,8 @@
   "equitable|eqh_1": {
    "name": "Equitable Holdings",
    "quant": false,
-   "fails": 1,
-   "added": "2026-12-17",
-   "last_fail": "2026-12-24"
+   "fails": 0,
+   "added": "2026-12-17"
   },
   "hyatt|10780": {
    "name": "Hyatt",
@@ -17901,6 +17901,12 @@
    "fails": 0,
    "added": "2026-09-18",
    "sector": "insurance_finance"
+  },
+  "gh|wd1|gh": {
+   "name": "Guardant Health",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-24"
   },
   "gia|wd1|GIA": {
    "name": "GIA",
