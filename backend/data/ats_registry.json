@@ -7328,6 +7328,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "pretiuminternships2027": {
+   "name": "Pretium",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-24"
+  },
   "prizepicks": {
    "name": "PrizePicks",
    "quant": false,
@@ -10035,6 +10041,12 @@
    "fails": 0,
    "added": "2026-11-24"
   },
+  "ctpboston": {
+   "name": "CTP",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-24"
+  },
   "d3engineering": {
    "name": "D3 Embedded",
    "quant": false,
@@ -10225,6 +10237,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-18"
+  },
+  "kippdc": {
+   "name": "KIPP DC",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-24"
   },
   "kqed": {
    "name": "KQED",
@@ -19949,6 +19967,12 @@
    "added": "2026-11-15",
    "sector": "media",
    "last_fail": "2026-11-16"
+  },
+  "neurocrine|wd5|Neurocrinecareers": {
+   "name": "Neurocrine Biosciences",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-24"
   },
   "newbalance|wd1|careers": {
    "name": "New Balance",
