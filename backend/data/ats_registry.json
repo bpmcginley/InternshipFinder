@@ -13093,8 +13093,9 @@
   "jpmc.fa.oraclecloud.com|CX_1001": {
    "name": "JPMorgan Chase",
    "quant": false,
-   "fails": 0,
-   "added": "2026-09-14"
+   "fails": 1,
+   "added": "2026-09-14",
+   "last_fail": "2026-12-24"
   }
  },
  "recruitee": {
@@ -13800,8 +13801,9 @@
   "equitable|eqh_1": {
    "name": "Equitable Holdings",
    "quant": false,
-   "fails": 0,
-   "added": "2026-12-17"
+   "fails": 1,
+   "added": "2026-12-17",
+   "last_fail": "2026-12-24"
   },
   "hyatt|10780": {
    "name": "Hyatt",
