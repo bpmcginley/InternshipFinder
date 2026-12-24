@@ -12085,9 +12085,8 @@
   "upscale-ai": {
    "name": "Upscale AI",
    "quant": false,
-   "fails": 1,
-   "added": "2026-10-24",
-   "last_fail": "2026-12-24"
+   "fails": 0,
+   "added": "2026-10-24"
   },
   "veeva": {
    "name": "Veeva Systems",
@@ -18077,6 +18076,12 @@
    "fails": 0,
    "added": "2026-09-18"
   },
+  "gsma|wd3|External_Careers": {
+   "name": "GSMA",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-24"
+  },
   "gtsgbu|wd3|Careers": {
    "name": "Hitachi",
    "quant": false,
@@ -19033,6 +19038,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "lbwl|wd12|BWLCareers": {
+   "name": "Lansing Board of Water & Light",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-24"
   },
   "learfield|wd5|Learfield": {
    "name": "Learfield",
