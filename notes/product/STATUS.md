@@ -1,8 +1,41 @@
 # InternScout product status
 
-Updated: 2026-11-16. Owner: product lead. Instructions: [HANDOFF.md](HANDOFF.md) and [refactor coordination](../refactor/HANDOFF.md).
+Updated: 2026-12-25. Owner: product lead. Instructions: [HANDOFF.md](HANDOFF.md) and [refactor coordination](../refactor/HANDOFF.md).
 
 ## Current position
+
+### Workday scan pacing on December 25
+
+Branch `claude/workday-pacing`, PR number to be added. In the last scan before this work, six Workday
+server groups refused 2,276 of 2,552 requests, and 50 of their 1,253 boards were read.
+
+What changed:
+
+- Each Workday server group has its own queue, a least time between requests and a pause after each
+  refusal. Six groups also have a request ceiling. In the others each request is sent once.
+- One time limit covers the whole scan, retries included. No board starts after 20 minutes and no
+  board is sent another request after 25. The ingest job stops at 45.
+- Boards not read for longest go first. The first board of a group goes to the back even if it was
+  given up. Any other board that got no answer keeps its place.
+- A board that was not reached is deferred, not failed. A refusal or an outage is judged for one
+  server group, so it does not cost that group's boards their place in the registry.
+- Jobs on a board the scan could not read are held for 10 days instead of 4, by the owner's decision
+  on 2026-12-25. Other missing jobs still get 2 days, and a complete read closes them at once.
+
+How it was checked: 512 related pacing, scan, closure and export tests pass on `e56e2747`, on fake
+clocks and transports, and Ruff is clean. A second agent reviewed the code. A simulation with the
+real board list and invented board sizes covered 15 days at ten assumed limits. No test sent a
+request to Workday or an employer.
+
+After merge: read `pacing`, `throttle` and `coverage` in at least four scan reports before changing
+any number in `pacing.py`, then change one group at a time. The current numbers come from one scan,
+and the real Workday limits are still unknown.
+
+Still open: CI has not run on this branch, and the whole backend suite and golden build were not run
+locally. A job that closes on an unread board can stay listed for up to 10 days. If a whole platform
+stays unread for 10 days, its jobs leave together. The About page, employer pages and `llms.txt` say
+closed jobs are dropped each run or boards are checked daily, which is not true of every Workday
+board.
 
 ### AI run top-up launch on November 16
 
