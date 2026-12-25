@@ -176,6 +176,7 @@ def scan_boards(
     systemic_guard: bool = True,
     completed_boards: set | None = None,
     metrics=None,
+    limited_boards: set | None = None,
 ) -> list[dict]:
     """Fetch every registered board in parallel; records success/failure in the registry.
 
@@ -183,6 +184,9 @@ def scan_boards(
     boards that just failed. Every ATS in that set is failing on all of its boards by construction,
     so with the guard on, ten dead boards of one ATS could never be dropped. With it off a failure
     counts unless it is a transient one (429, 5xx, a timeout), which says nothing about the board.
+
+    limited_boards collects the boards whose final answer this run was HTTP 429, so the export can
+    hold their rows.
     """
     todo = scan_order([(ats, tok, e) for ats, tok, e in boards(reg) if ats in BOARD_FETCHERS])
     jobs = [
@@ -274,7 +278,9 @@ def scan_boards(
         elif isinstance(r, Exception):
             if metrics is not None:
                 metrics.board_result(ats, tok, "failed", cause=_cause(r))
-            if ats not in systemic and _cause(r) != "429" and (systemic_guard or not _transient(r)):
+            if throttle and limited_boards is not None:
+                limited_boards.add((ats, tok))
+            if ats not in systemic and not throttle and (systemic_guard or not _transient(r)):
                 record_result(reg, ats, tok, False)
         else:
             if metrics is not None:
@@ -331,6 +337,7 @@ def main():
     metrics = IngestMetrics()
     raw: list[dict] = []
     completed_boards: set[tuple[str, str]] = set()
+    limited_boards: set[tuple[str, str]] = set()
     if args.fixture:
         raw += parse_fixture(args.fixture, source=args.source)
     else:
@@ -369,7 +376,11 @@ def main():
             console(f"[probe] +{probed} boards guessed from company names", flush=True)
         if args.ats or do_all:
             raw += scan_boards(
-                reg, args.workers, completed_boards=completed_boards, metrics=metrics
+                reg,
+                args.workers,
+                completed_boards=completed_boards,
+                metrics=metrics,
+                limited_boards=limited_boards,
             )
         if args.public or do_all:  # government feeds: no ATS boards to discover from these
             # was: fetch_usajobs() + fetch_nyc_jobs(). UHN is one employer's own site, read the same way.
@@ -411,7 +422,10 @@ def main():
             if raw_item.get(key)
         }
         exported = export(
-            args.export, completed_boards=completed_boards, observed_urls=observed_urls
+            args.export,
+            completed_boards=completed_boards,
+            observed_urls=observed_urls,
+            limited_boards=limited_boards,
         )
         metrics.export_result(exported["total"], open_count=exported["open"], held=exported["held"])
     metrics_path = args.metrics or (

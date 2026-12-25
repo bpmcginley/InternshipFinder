@@ -77,6 +77,8 @@ def fake_workday(titles, mode="complete"):
             return httpx.Response(404)  # no robots.txt, no detail pages
         if mode == "failed":
             return httpx.Response(503)
+        if mode == "limited":
+            return httpx.Response(429)
         body = json.loads(request.content)
         rows = list(titles) if body["searchText"] == "intern" else []
         if mode == "capped" and body["searchText"] == "intern":
@@ -151,6 +153,16 @@ def test_the_same_board_failing_keeps_its_roles_carried(monkeypatch, tmp_path):
     assert set(published) == set(ROLES)
     assert all(x.get("carried") for x in published.values())
     assert report["export"]["held"] == 4
+
+
+def test_a_role_closed_while_its_board_was_limited_leaves_on_the_next_read(monkeypatch, tmp_path):
+    ingest(monkeypatch, tmp_path, 1, ROLES[:2])
+    # Two roles is below the collapse floor, so only the refusal itself can hold them.
+    published, report = ingest(monkeypatch, tmp_path, 2, [], mode="limited")
+    assert set(published) == set(ROLES[:2])
+    assert report["export"]["held"] == 2
+    published, _ = ingest(monkeypatch, tmp_path, 3, ROLES[:1])
+    assert set(published) == {ROLES[0]}
 
 
 def test_a_capped_scan_is_not_evidence_and_keeps_the_carry(monkeypatch, tmp_path):
@@ -349,3 +361,53 @@ def test_held_roles_recheck_foreign_locations_and_keep_valid_alternatives(carry)
     assert listings[0]["state"] == "MA"
     assert listings[1]["regions"] == prev[1]["regions"]
     assert prev[0]["regions"] == [foreign, domestic]
+
+
+def _greenhouse_row(last_seen):
+    return _row(
+        1,
+        "https://boards.greenhouse.io/acme/jobs/1",
+        ats="greenhouse",
+        scan_sources=["greenhouse"],
+        last_seen=last_seen,
+    )
+
+
+def _carried(row, limited):
+    listings = []
+    carry_open_boards(
+        listings, "unused", today=date(2026, 10, 18), prev=[row], limited_boards=limited
+    )
+    return [x["apply_url"] for x in listings]
+
+
+def test_a_small_board_that_was_rate_limited_keeps_its_roles():
+    row = _greenhouse_row("2026-10-17T00:00:00+00:00")
+    assert _carried(row, {("greenhouse", "Acme")}) == [row["apply_url"]]
+    assert _carried(row, set()) == []
+    assert _carried(row, {("greenhouse", "other")}) == []
+
+
+@pytest.mark.parametrize(
+    "last_seen,limited,kept",
+    [
+        ("2026-10-15", True, True),
+        ("2026-10-15", False, False),
+        ("2026-10-14", True, False),
+        ("2026-10-14", False, False),
+    ],
+)
+def test_rate_limited_rows_are_held_four_days(last_seen, limited, kept):
+    # Five roles, so the collapse rule would hold the board either way and only age decides.
+    prev = _workday_prev()
+    for row in prev:
+        row["last_seen"] = f"{last_seen}T00:00:00+00:00"
+    listings = []
+    carry_open_boards(
+        listings,
+        "unused",
+        today=date(2026, 10, 18),
+        prev=prev,
+        limited_boards={("workday", TOKEN)} if limited else set(),
+    )
+    assert len(listings) == (len(prev) if kept else 0)

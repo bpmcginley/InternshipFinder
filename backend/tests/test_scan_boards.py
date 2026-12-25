@@ -292,3 +292,26 @@ def test_a_failed_board_is_tried_again_in_turn(monkeypatch):
     assert all(e.get("last_ok") for t, e in reg["fakeats"].items() if t != "t0")
     dead = reg["fakeats"]["t0"]
     assert dead["fails"] == 0 and "last_fail" not in dead and "last_ok" not in dead
+
+
+def test_only_final_429s_are_reported_as_limited(monkeypatch):
+    monkeypatch.setattr(run_ingest, "RETRY_PAUSE", 0)
+    calls = {}
+
+    def fetch(c, co):
+        tok = co["ats_token"]
+        calls[tok] = calls.get(tok, 0) + 1
+        if tok == "t1" or (tok == "t0" and calls[tok] == 1):
+            raise _status(429)
+        if tok == "t2":
+            raise _status(404)
+        return []
+
+    monkeypatch.setitem(run_ingest.BOARD_FETCHERS, "fakeats", fetch)
+    reg = _reg("fakeats", 4)
+    limited = set()
+    run_ingest.scan_boards(reg, workers=1, verbose=False, limited_boards=limited)
+    assert calls["t0"] == 2 and calls["t1"] == 2
+    assert limited == {("fakeats", "t1")}
+    assert reg["fakeats"]["t0"].get("last_try")
+    assert "last_try" not in reg["fakeats"]["t1"]
