@@ -56,12 +56,14 @@ from .discover import (
     record_closed,
     scan_order,
     record_try,
+    coverage,
     prune,
     refused_count,
 )
 from .probe import probe_boards
 from .geo import save_cache
 from .scan_evidence import limited_companies
+from .throttle_log import ThrottleLog
 from .pipeline import run
 from .ingest_metrics import IngestMetrics
 
@@ -209,7 +211,12 @@ def scan_boards(
     causes: dict[str, Counter] = {}
     size = Counter(ats for ats, _, _ in jobs)
     t0 = time.monotonic()
+    throttle_log = ThrottleLog()
     with client() as c:
+        # Some tests stand in a client that has no hooks.
+        hooks = getattr(c, "event_hooks", None)
+        if hooks is not None:
+            c.event_hooks = {**hooks, "response": [*hooks["response"], throttle_log.observe]}
         res = _fetch_boards(c, jobs, workers)
         transient = [
             j
@@ -299,6 +306,18 @@ def scan_boards(
                 completed_boards.add((ats, tok))
             out += r
             per_ats[ats] += len(r)
+    health = coverage(reg, datetime.now(timezone.utc))
+    if metrics is not None:
+        metrics.scan_health(throttle_log.as_dict(), health)
+    # verify_registry's second look is quiet and holds only the boards that just failed, so its
+    # coverage says nothing about the platforms.
+    if verbose and os.environ.get("GITHUB_ACTIONS") == "true":
+        for ats, seen in sorted(health.items()):
+            if seen["degraded"]:
+                print(
+                    f"::warning title=Listing coverage degraded::{ats}: {seen['fresh_48h']} of "
+                    f"{seen['boards']} boards read in the last 48 hours."
+                )
     if verbose:
         note = f"; closed by robots.txt {dict(closed)}" if closed else ""
         console(

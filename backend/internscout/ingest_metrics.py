@@ -117,6 +117,8 @@ class IngestMetrics:
         self.boards = {}
         self.sources = {}
         self.export = None
+        self.throttle = {}
+        self.coverage = {}
 
     def count(self, stage: str, count: int = 1, *, source: str | None = None):
         if stage not in STAGES:
@@ -188,6 +190,14 @@ class IngestMetrics:
         if scan:
             result["scan"] = _scan(scan)
         self.sources[_label(source)] = result
+
+    def scan_health(self, throttle: dict, coverage: dict) -> None:
+        """Record the board scan's rate limits (ThrottleLog.as_dict) and discover.coverage.
+
+        Both are keyed only by platform or shared host names, so nothing here names a board.
+        """
+        self.throttle = dict(throttle)
+        self.coverage = dict(coverage)
 
     def export_result(
         self,
@@ -273,6 +283,8 @@ class IngestMetrics:
             "board_failures": failures,
             "sources": feeds,
             "export": dict(self.export) if self.export is not None else None,
+            "throttle": dict(self.throttle),
+            "coverage": dict(self.coverage),
             "discrepancies": discrepancies,
             "limits": [
                 "board_scans covers successful board scans only. A key missing there was "

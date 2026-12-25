@@ -1,7 +1,9 @@
 import json
+from datetime import datetime, timedelta, timezone
 
 import pytest
 
+from internscout.discover import MAX_FAILS, coverage
 from internscout.ingest_metrics import IngestMetrics
 
 
@@ -83,3 +85,48 @@ def test_unknown_stages_and_statuses_are_rejected():
         m.reject("reason", stage="other")
     with pytest.raises(ValueError):
         m.board_result("workday", "board", "timed_out")
+
+
+def test_scan_health_is_reported_and_stays_empty_until_measured():
+    m = IngestMetrics()
+    assert m.as_dict()["throttle"] == {} and m.as_dict()["coverage"] == {}
+    assert m.as_dict()["schema_version"] == 2
+    throttle = {"apply.workable.com": {"requests": 5, "limited": 1}}
+    coverage = {"workable": {"boards": 61, "fresh_48h": 4, "degraded": True}}
+    m.scan_health(throttle, coverage)
+    assert m.as_dict()["throttle"] == throttle
+    assert m.as_dict()["coverage"] == coverage
+
+
+NOW = datetime(2026, 12, 26, 12, tzinfo=timezone.utc)
+
+
+def _boards(total, fresh):
+    read = (NOW - timedelta(hours=1)).isoformat()
+    return {f"t{i}": {"last_ok": read} if i < fresh else {} for i in range(total)}
+
+
+@pytest.mark.parametrize(
+    "total, fresh, degraded",
+    [(864, 177, True), (864, 432, False), (49, 0, False), (50, 0, True)],
+)
+def test_coverage_is_degraded_below_half_of_a_large_platform(total, fresh, degraded):
+    assert coverage({"greenhouse": _boards(total, fresh)}, NOW) == {
+        "greenhouse": {"boards": total, "fresh_48h": fresh, "degraded": degraded}
+    }
+
+
+def test_coverage_counts_a_board_as_fresh_for_exactly_48_hours():
+    entries = {
+        "edge": {"last_ok": (NOW - timedelta(hours=48)).isoformat()},
+        "late": {"last_ok": (NOW - timedelta(hours=48, seconds=1)).isoformat()},
+        "missing": {},
+        "garbage": {"last_ok": "yesterday"},
+        "number": {"last_ok": 20261226},
+        "tried_only": {"last_try": NOW.isoformat()},
+        "going": {"fails": MAX_FAILS, "last_ok": NOW.isoformat()},
+    }
+    # A board at MAX_FAILS leaves at this run's prune, so it is not counted at all.
+    assert coverage({"lever": entries, "ashby": {}}, NOW) == {
+        "lever": {"boards": 6, "fresh_48h": 1, "degraded": False}
+    }

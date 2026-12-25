@@ -1,9 +1,13 @@
 """scan_boards: which failures age a board toward MAX_FAILS, and which get a second try."""
 
+import json
+from contextlib import nullcontext
+
 import httpx
 from datetime import datetime, timezone
 from internscout import discover, run_ingest
 from internscout.discover import MAX_FAILS, record_result, scan_order
+from internscout.ingest_metrics import IngestMetrics
 from internscout.sources.common import RobotsDisallowed
 
 
@@ -315,3 +319,74 @@ def test_only_final_429s_are_reported_as_limited(monkeypatch):
     assert limited == {("fakeats", "t1")}
     assert reg["fakeats"]["t0"].get("last_try")
     assert "last_try" not in reg["fakeats"]["t1"]
+
+
+def test_scan_reports_throttling_and_coverage_without_naming_a_board(monkeypatch):
+    monkeypatch.setattr(run_ingest, "RETRY_PAUSE", 0)
+    seen = []
+
+    def answer(request):
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(429, headers={"Retry-After": "120"})
+
+    monkeypatch.setattr(
+        run_ingest,
+        "client",
+        lambda: httpx.Client(
+            transport=httpx.MockTransport(answer),
+            event_hooks={"response": [lambda r: seen.append(r.status_code)]},
+        ),
+    )
+
+    def fetch(c, co):
+        base = "https://secret-tenant.wd5.myworkdayjobs.com"
+        c.get(f"{base}/robots.txt")
+        c.get(f"{base}/{co['ats_token']}").raise_for_status()
+
+    monkeypatch.setitem(run_ingest.BOARD_FETCHERS, "fakeats", fetch)
+    metrics = IngestMetrics()
+    reg = {"fakeats": {"secret-token": {"name": "Secret Employer", "fails": 0}}}
+    run_ingest.scan_boards(reg, workers=1, verbose=False, metrics=metrics)
+
+    report = metrics.as_dict()
+    group = report["throttle"]["wd5.myworkdayjobs.com"]
+    assert group["requests"] == 2 and group["limited"] == 1
+    assert group["retry_after"] == {"120": 1}
+    assert report["coverage"] == {"fakeats": {"boards": 1, "fresh_48h": 0, "degraded": False}}
+    assert seen == [404, 429], "a hook the client already had still runs"
+    serialized = json.dumps(report)
+    for private in ("secret-token", "secret-tenant", "Secret Employer"):
+        assert private not in serialized
+
+
+def test_scan_works_with_a_client_that_has_no_hooks(monkeypatch):
+    monkeypatch.setattr(run_ingest, "client", lambda: nullcontext(object()))
+    monkeypatch.setitem(run_ingest.BOARD_FETCHERS, "fakeats", lambda c, co: [])
+    metrics = IngestMetrics()
+    run_ingest.scan_boards(_reg("fakeats", 1), workers=1, verbose=False, metrics=metrics)
+    assert metrics.as_dict()["throttle"] == {}
+    assert metrics.as_dict()["coverage"]["fakeats"]["fresh_48h"] == 1
+
+
+def test_only_a_degraded_platform_gets_a_coverage_warning(monkeypatch, capsys):
+    monkeypatch.setattr(run_ingest, "RETRY_PAUSE", 0)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+
+    def refused(c, co):
+        raise _status(429)
+
+    monkeypatch.setitem(run_ingest.BOARD_FETCHERS, "a-refused", refused)
+    monkeypatch.setitem(run_ingest.BOARD_FETCHERS, "z-healthy", lambda c, co: [])
+    reg = _reg("a-refused", 60) | _reg("z-healthy", 60)
+    run_ingest.scan_boards(reg, workers=4)
+
+    warnings = [
+        line
+        for line in capsys.readouterr().out.splitlines()
+        if line.startswith("::warning title=Listing coverage degraded::")
+    ]
+    assert warnings == [
+        "::warning title=Listing coverage degraded::"
+        "a-refused: 0 of 60 boards read in the last 48 hours."
+    ]

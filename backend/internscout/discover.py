@@ -18,6 +18,11 @@ from .config import DATA_DIR
 REGISTRY_PATH = os.path.join(DATA_DIR, "ats_registry.json")
 MAX_FAILS = 4  # consecutive failed runs before a board is dropped
 
+# A board counts as fresh when it was read this recently. A platform with fewer than half of its
+# boards fresh is degraded; platforms with only a few boards swing too much to judge that way.
+FRESH_FOR = timedelta(hours=48)
+DEGRADED_MIN_BOARDS = 50
+
 # Boards dropped from the registry, and when: {ats: {token lowercased: {"on": "YYYY-MM-DD", "why"}}}.
 # A dropped board used to come straight back. The GitHub lists and Google Jobs keep old apply links
 # for months, so discovery re-added every dead board the day after prune() took it out, and it spent
@@ -538,6 +543,23 @@ def _read_stamp(value) -> datetime | None:
         return None
     # A time with no zone cannot be compared with one that has a zone, and every time here is UTC.
     return when if when.tzinfo else when.replace(tzinfo=timezone.utc)
+
+
+def coverage(reg: dict, now: datetime) -> dict:
+    """Per platform, how many of its boards were read recently enough to be trusted."""
+    total, fresh = {}, {}
+    for ats, _, entry in boards(reg):
+        total[ats] = total.get(ats, 0) + 1
+        read = _read_stamp(entry.get("last_ok"))
+        fresh[ats] = fresh.get(ats, 0) + (read is not None and now - read <= FRESH_FOR)
+    return {
+        ats: {
+            "boards": n,
+            "fresh_48h": fresh[ats],
+            "degraded": n >= DEGRADED_MIN_BOARDS and fresh[ats] < n / 2,
+        }
+        for ats, n in total.items()
+    }
 
 
 def scan_order(todo: list[tuple[str, str, dict]]) -> list[tuple[str, str, dict]]:
