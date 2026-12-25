@@ -15,7 +15,7 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from internscout import discover, export_static, pipeline, run_ingest
+from internscout import discover, export_static, pipeline, role_index, run_ingest
 from internscout.db import Base
 from internscout.export_static import carry_open_boards, carry_search_finds, previous_export
 from internscout.scan_evidence import employers_covered
@@ -437,14 +437,15 @@ def test_a_small_board_that_was_rate_limited_keeps_its_roles():
 @pytest.mark.parametrize(
     "last_seen,limited,kept",
     [
-        ("2026-10-15", True, True),
-        ("2026-10-15", False, False),
-        ("2026-10-14", True, False),
-        ("2026-10-14", False, False),
+        ("2026-10-09", True, True),
+        ("2026-10-08", True, False),
+        ("2026-10-17", False, True),
+        ("2026-10-16", False, False),
     ],
 )
-def test_rate_limited_rows_are_held_four_days(last_seen, limited, kept):
-    # Five roles, so the collapse rule would hold the board either way and only age decides.
+def test_rows_on_an_unread_board_are_held_ten_days_and_others_two(last_seen, limited, kept):
+    # The day a row was last seen is its first. Five roles, so the collapse rule would hold the
+    # board either way and only age decides.
     prev = _workday_prev()
     for row in prev:
         row["last_seen"] = f"{last_seen}T00:00:00+00:00"
@@ -457,6 +458,88 @@ def test_rate_limited_rows_are_held_four_days(last_seen, limited, kept):
         unread_boards={("workday", TOKEN)} if limited else set(),
     )
     assert len(listings) == (len(prev) if kept else 0)
+
+
+def _seen_days_ago(tmp_path, days):
+    """Move every published row's last sighting back, as if the scans since had not seen it."""
+    then = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    for path in (tmp_path / "site" / "listings").glob("*.json"):
+        rows = json.loads(path.read_text(encoding="utf-8"))
+        if isinstance(rows, list):
+            for row in rows:
+                row["last_seen"] = then
+            path.write_text(json.dumps(rows), encoding="utf-8")
+
+
+def _gone(request):
+    return httpx.Response(404)
+
+
+@pytest.mark.parametrize(
+    "days,mode,handler,kept",
+    [
+        (9, "limited", None, ROLES),
+        (10, "limited", None, []),
+        # The board answered, and the answer was that it is not there.
+        (1, "complete", _gone, ROLES),
+        (2, "complete", _gone, []),
+    ],
+    ids=["unread-day-10", "unread-day-11", "dead-day-2", "dead-day-3"],
+)
+def test_only_a_board_that_was_not_read_gets_the_longer_hold(
+    monkeypatch, tmp_path, days, mode, handler, kept
+):
+    ingest(monkeypatch, tmp_path, 1, ROLES)
+    _seen_days_ago(tmp_path, days)
+    published, _ = ingest(monkeypatch, tmp_path, 2, [], mode=mode, handler=handler)
+    assert set(published) == set(kept)
+
+
+def test_a_complete_read_closes_a_missing_role_however_long_it_was_held(monkeypatch, tmp_path):
+    ingest(monkeypatch, tmp_path, 1, ROLES)
+    _seen_days_ago(tmp_path, 8)
+    published, _ = ingest(monkeypatch, tmp_path, 2, [], mode="limited")
+    assert set(published) == set(ROLES)
+    published, _ = ingest(monkeypatch, tmp_path, 3, ROLES[:1])
+    assert set(published) == {ROLES[0]}
+
+
+def _held_nine_days_later(row, listings):
+    return carry_open_boards(
+        listings, "unused", today=date(2026, 10, 18), prev=[row], unread_boards={("workday", TOKEN)}
+    )
+
+
+def test_a_held_role_still_shows_that_its_deadline_has_passed():
+    row = _row(
+        1,
+        "https://acme.wd1.myworkdayjobs.com/Careers/job/Boston/Intern_R1",
+        id="0123456789abcdef",
+        last_seen="2026-10-09T00:00:00+00:00",
+        insights={"deadline": "2026-10-12"},
+    )
+    listings = []
+    assert _held_nine_days_later(row, listings) == 1
+    # The dashboard marks and filters a passed deadline from this field.
+    assert listings[0]["insights"] == {"deadline": "2026-10-12"}
+    assert not role_index.qualifies(listings[0], "2026-10-18")
+    listings[0]["insights"] = {"deadline": "2026-10-18"}
+    assert role_index.qualifies(listings[0], "2026-10-18")
+
+
+def test_a_role_another_source_marks_closed_is_not_held_open():
+    # A community list can say a role is closed while its board is still unread.
+    row = _row(
+        1,
+        "https://acme.wd1.myworkdayjobs.com/Careers/job/Boston/Intern_R1",
+        last_seen="2026-10-09T00:00:00+00:00",
+    )
+    listings = [{**row, "status": "closed", "last_seen": "2026-10-18T00:00:00+00:00"}]
+    assert _held_nine_days_later(row, listings) == 0
+    assert [x["status"] for x in listings] == ["closed"]
+    # Closed in the last export, and not listed at all this time.
+    listings = []
+    assert _held_nine_days_later({**row, "status": "closed"}, listings) == 0
 
 
 UNTIED = "https://careers.acme.test/jobs?gh_jid=1"
