@@ -13,22 +13,12 @@ from .console_log import console
 from .db import SessionLocal, init_db
 from .models import Listing, SourceLink, Company, Application
 from .config import PROFILE
-from .normalize import normalize
+from .normalize import normalize, term_ok
 from .dedupe import merge_batch, _canon_job
 from .discover import ats_of
 from .region import place_bare_cities
 from .score import score_parts
 from .scan_evidence import SEARCH_SCOPED, canonical, url_board
-
-
-def _term_ok(season, year) -> bool:
-    wanted = set(PROFILE.terms)
-    if season and year:
-        return (season, year) in wanted
-    # undetermined term: keep (dashboard can filter) unless a wrong year is known
-    if year and (any(y == year for _, y in wanted) is False):
-        return False
-    return True
 
 
 def _field_ok(tags) -> bool:
@@ -103,7 +93,7 @@ def run(raw_items: list[dict], *, verbose=True, completed_boards=None, metrics=N
             if metrics is not None:
                 metrics.reject("field_filter", source=source, stage="filter")
             continue
-        if not _term_ok(n["season"], n["year"]):
+        if not term_ok(n["season"], n["year"]):
             if metrics is not None:
                 metrics.reject("term_filter", source=source, stage="filter")
             continue

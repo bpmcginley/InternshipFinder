@@ -11,8 +11,11 @@ import httpx
 import pytest
 
 from internscout import pacing, run_ingest
+from internscout.config import PROFILE
 from internscout.ingest_metrics import IngestMetrics
+from internscout.normalize import normalize, term_ok
 from internscout.pacing import Pace, PacedClient, Pacer
+from internscout.region import place_bare_cities
 from internscout.sources import common, workday
 from internscout.sources.common import BoardDeferred
 
@@ -497,3 +500,66 @@ def test_the_most_a_board_can_cost_is_known(monkeypatch, virtual_time):
     co = {"name": "Big", "ats_token": "big|wd1|Big", "sector": "health"}
     workday.fetch_workday_board(Big(), co)
     assert len(sent) == workday.most_requests(co) == 121
+
+
+class _TermBoard:
+    """More in-region postings than the detail budget, a third of them for a term long over."""
+
+    def __init__(self):
+        year = max(year for _, year in PROFILE.terms)
+        titles = [f"Data Intern, Summer {year}", "Finance Intern - Summer 2024", "Lab Intern"]
+        places = ["Boston, MA", "Boston, MA", "Boston, MA", "2 Locations"]
+        self.rows = [
+            {
+                "title": f"{titles[i % 3]} (Team {i})",
+                "externalPath": f"/job/{i}",
+                "locationsText": places[i % 4],
+            }
+            for i in range(3 * workday.MAX_DETAIL)
+        ]
+        self.rows.append({"title": "Art Intern", "locationsText": "Boston, MA"})
+        self.details = []
+
+    def post(self, url, headers=None, json=None):
+        page = self.rows[json["offset"] : json["offset"] + json["limit"]]
+        return httpx.Response(
+            200,
+            json={"total": len(self.rows), "jobPostings": page},
+            request=httpx.Request("POST", url),
+        )
+
+    def get(self, url, headers=None, timeout=None):
+        if url.endswith("robots.txt"):
+            return httpx.Response(404)
+        self.details.append(url)
+        i = int(url.rsplit("/", 1)[1]) if "/job/" in url else 0
+        info = {"location": "Boston, MA", "jobDescription": f"Pays $20 an hour. Team {i}."}
+        if i % 4 == 3:
+            info["additionalLocations"] = ["Hartford, CT"]
+        return httpx.Response(200, json={"jobPostingInfo": info} if "/job/" in url else {})
+
+
+def _accepted(items):
+    place_bare_cities(items)
+    rows = [normalize(item) for item in items]
+    return [
+        r
+        for r in rows
+        if r and term_ok(r["season"], r["year"]) and r["geo"]["in_region"]
+    ]
+
+
+def test_postings_no_detail_page_could_save_cost_no_request(monkeypatch):
+    co = {"name": "Acme", "ats_token": "acme|wd12|Jobs", "sector": None}
+    now = _TermBoard()
+    rows = _accepted(workday.fetch_workday_board(now, co))
+
+    monkeypatch.setattr(workday, "title_term_is_over", lambda title: False)
+    before = _TermBoard()
+    assert _accepted(workday.fetch_workday_board(before, dict(co))) == rows
+    assert any("Hartford, CT" in r["locations"] for r in rows)
+    assert not any("2024" in r["title"] for r in rows)
+    assert set(now.details) < set(before.details)
+    assert len(before.details) - len(now.details) >= 10
+    # A posting without a path has no detail page to ask for.
+    assert all("/job/" in url for url in now.details)

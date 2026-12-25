@@ -23,6 +23,7 @@ from .common import (
 )
 from .common import robots_allows as _host_allows
 from ..classify import is_internship
+from ..normalize import title_term_is_over
 from ..region import maybe_in_region
 
 PAGE = 20
@@ -260,13 +261,19 @@ def fetch_workday_board(c, co: dict) -> list[dict]:
         locs, desc = board_locations(tenant, [text]), ""
         multi = "location" in text.lower()  # "3 Locations"
         wanted = multi or any(maybe_in_region(loc) for loc in locs)
-        if (
+        due = (
             not details_throttled
             and wanted
             and (calls < MAX_DETAIL or (multi and multi_calls < MAX_DETAIL))
-        ):
-            calls += 1
-            multi_calls += multi
+        )
+        # A posting spends its place in the budget even when its page is skipped below, so the
+        # other postings get the same pages either way.
+        calls += due
+        multi_calls += due and multi
+        # Skipped: a posting with no page, and one whose title names a term that is over, which is
+        # turned away whatever its page says. With several locations it is asked for all the same,
+        # because its places help place the employer's other postings (region.place_bare_cities).
+        if due and path and (multi or not title_term_is_over(p.get("title", ""))):
             try:
                 d = c.get(f"{api}{path}", headers=HEADERS)
                 if d.status_code == 429:
