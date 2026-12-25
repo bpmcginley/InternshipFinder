@@ -421,6 +421,36 @@ def test_refusals_do_not_count_as_the_platform_answering(monkeypatch, timeouts, 
     assert unread == {f"t{i}" for i in range(8)} | slow
 
 
+@pytest.mark.parametrize("ats", ["greenhouse", "icims"])
+def test_a_platform_that_forbids_most_boards_is_refusing_them(monkeypatch, ats):
+    # Seven 403s and a 429 of twelve: a block on the caller, so no board had its turn.
+    def answer(i):
+        return _status(403) if i < 7 else _status(429) if i == 7 else None
+
+    stamped, unread = _scan_answering(monkeypatch, ats, 12, answer)
+    assert unread == {f"t{i}" for i in range(8)}
+    assert stamped == {f"t{i}" for i in range(8, 12)}
+
+
+def test_one_forbidden_board_is_still_a_failed_board(monkeypatch):
+    stamped, unread = _scan_answering(
+        monkeypatch, "greenhouse", 12, lambda i: _status(403) if i == 0 else None
+    )
+    assert stamped == {f"t{i}" for i in range(12)}
+    assert unread == set()
+
+
+def test_the_second_look_still_counts_forbidden_boards(monkeypatch):
+    # Every board handed to it has failed, so their share says nothing about the platform.
+    def fetch(c, co):
+        raise _status(403)
+
+    monkeypatch.setitem(run_ingest.BOARD_FETCHERS, "fakeats", fetch)
+    reg = _reg("fakeats", 12)
+    run_ingest.scan_boards(reg, workers=1, verbose=False, systemic_guard=False)
+    assert all(e["fails"] == 1 for e in reg["fakeats"].values())
+
+
 def test_an_outage_is_not_held_longer_outside_rationed_platforms(monkeypatch):
     def answer(i):
         return _status(429) if i == 0 else httpx.ReadTimeout("slow") if i == 1 else None

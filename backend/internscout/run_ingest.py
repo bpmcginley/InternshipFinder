@@ -296,14 +296,30 @@ def scan_boards(
     }
     if not systemic_guard:
         systemic = set()
+    # A platform that answers 403 or 429 to at least half the boards it was asked for is refusing the
+    # caller, so there a 403 says no more about a board than a 429 does. Elsewhere it is an answer.
+    barred = Counter(
+        ats
+        for (ats, _), r in res.items()
+        if isinstance(r, Exception) and _cause(r) in ("403", "429")
+    )
+    barring = {
+        a
+        for a, n in barred.items()
+        if systemic_guard and size[a] >= SYSTEMIC_MIN_BOARDS and n >= SYSTEMIC_SHARE * asked[a]
+    }
+
+    def refused(ats, r) -> bool:
+        return isinstance(r, Exception) and (
+            _cause(r) == "429" or (_cause(r) == "403" and ats in barring)
+        )
+
     # A timeout or 5xx is a board's turn only if its platform was otherwise answering, or for Workday
     # its server group. In an outage stamping them would send every board it hit to the back of the
     # queue. Refusals say nothing either way, so they are left out of the share.
     answered, unanswered = Counter(), Counter()
     for (ats, tok), r in res.items():
-        if isinstance(r, (RobotsDisallowed, BoardDeferred)) or (
-            isinstance(r, Exception) and _cause(r) == "429"
-        ):
+        if isinstance(r, (RobotsDisallowed, BoardDeferred)) or refused(ats, r):
             continue
         host = _paced_group(ats, tok) or ats
         answered[host] += 1
@@ -319,8 +335,8 @@ def scan_boards(
             if r.had_turn:
                 record_try(reg, ats, tok)
             continue
-        # A 429 is the board not getting its turn, so it stays near the front for the next run.
-        throttle = isinstance(r, Exception) and _cause(r) == "429"
+        # A refusal is the board not getting its turn, so it stays near the front for the next run.
+        throttle = refused(ats, r)
         flaky = not throttle and isinstance(r, Exception) and _transient(r)
         outage = (_paced_group(ats, tok) or ats) in down
         if not (throttle or isinstance(r, RobotsDisallowed) or (flaky and outage)):

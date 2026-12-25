@@ -2,9 +2,8 @@
 boards to scan whole on every run (backend/data/ats_registry.json, committed by CI).
 
 Registry shape: {ats: {token: {"name", "quant", "sector", "fails", "added", "last_ok", "last_try"}}}
-last_ok is when the board was last read successfully; last_try is when it last gave any answer that
-was not "too busy" (429), a robots.txt refusal or an outage across its platform, and only sets the
-scan order. Both are UTC.
+last_ok is when the board was last read successfully; last_try is when it last had its turn (see
+record_try), and only sets the scan order. Both are UTC.
 sector is an employer label (health, nonprofit, quant_finance, ...); it never changes the score.
 Workday tokens are "tenant|wdN|site".
 """
@@ -570,7 +569,8 @@ def scan_order(todo: list[tuple[str, str, dict]]) -> list[tuple[str, str, dict]]
 
     Some platforms answer only the first requests of a run and turn the rest away as too busy, so
     in a fixed order the same boards were read every time and the others never. A failed answer
-    counts as a turn too, so a dead board cannot hold a place at the front.
+    counts as a turn too, so a dead board cannot hold a place at the front. A board that was
+    refused, deferred or caught in an outage keeps its place (see record_try).
     """
     platforms: dict[str, int] = {}
     for ats, _, _ in todo:
@@ -586,7 +586,13 @@ def scan_order(todo: list[tuple[str, str, dict]]) -> list[tuple[str, str, dict]]
 
 def record_try(reg: dict, ats: str, token: str, now: datetime | None = None) -> None:
     """Note that a board had its turn. Apart from record_result because a failure is not counted
-    while the whole platform is failing, and the board has still been asked."""
+    while the whole platform is failing, and the board has still been asked.
+
+    scan_boards leaves this out when the answer was not about the board: a refusal (429, or 403 from
+    a platform refusing most boards), a robots.txt refusal, a board deferred before it was read, or
+    a timeout or 5xx while at least half of its platform (for Workday, its server group) was failing
+    that way. Stamping an outage would send every board it hit to the back of the queue.
+    """
     entry = reg.get(ats, {}).get(token)
     if entry is not None:
         entry["last_try"] = _stamp(now)
