@@ -603,9 +603,11 @@ def record_try(reg: dict, ats: str, token: str, now: datetime | None = None) -> 
 
 
 def record_asked(reg: dict, ats: str, token: str, now: datetime | None = None) -> None:
-    """Note that a board was started and given up: refused, or too long for what its server group
-    had left. It goes behind the boards that were not started, or a few such boards at the front
-    would use up every scan. It was not read, so last_try stays as it is."""
+    """Note that a board was started and given up: refused, cut off by the clock, or too long for
+    all that its server group can have in one scan. It goes behind the boards that were not
+    started, or a few such boards at the front would use up every scan. It was not read, so
+    last_try stays as it is. A board that was only too long for what the boards before it had left
+    is not noted, so it is near the front for the next scan."""
     entry = reg.get(ats, {}).get(token)
     if entry is not None:
         entry["last_asked"] = _stamp(now)

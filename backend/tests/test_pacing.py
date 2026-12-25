@@ -579,6 +579,25 @@ def test_boards_longer_than_the_allowance_do_not_hold_up_their_group(monkeypatch
     assert _never_read(reg) == ["t0"]
 
 
+def test_a_long_board_that_was_not_first_gets_a_whole_allowance_next_time(
+    monkeypatch, virtual_time
+):
+    monkeypatch.setitem(pacing.PACES, "wd103.myworkdayjobs.com", Pace(3.0, requests=33))
+    fake = FakeWorkday(virtual_time)
+    answer = fake.handle
+
+    def handle(request):
+        fake.rows = 300 if request.url.host.startswith("t5.") else 2
+        return answer(request)
+
+    fake.handle = handle
+    reg = _registry(wd103=9)
+    _days(monkeypatch, fake, reg, 1, virtual_time)
+    assert "last_ok" not in reg["workday"]["t5|wd103|wd103-5"]
+    _days(monkeypatch, fake, reg, 1, virtual_time)
+    assert "last_ok" in reg["workday"]["t5|wd103|wd103-5"]
+
+
 def test_a_scan_of_dead_connections_ends_in_time(monkeypatch, virtual_time):
     fake = FakeWorkday(virtual_time)
 

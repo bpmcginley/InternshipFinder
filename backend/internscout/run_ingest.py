@@ -373,7 +373,7 @@ def scan_boards(
                 metrics.board_result(ats, tok, "deferred")
             if unread_boards is not None:
                 unread_boards.add((ats, tok))
-            if r.started:
+            if r.started and not r.keeps_place:
                 record_asked(reg, ats, tok)
             continue
         # A refusal is the board not getting its turn, so it stays near the front for the next run.

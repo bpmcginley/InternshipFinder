@@ -146,8 +146,12 @@ class Pacer:
             return self._groups.setdefault(name, _Group(self._paces.get(name, DEFAULT_PACE)))
 
     def _stop(self, group: _Group, reason: str) -> BoardDeferred:
+        """Stop the group. A board there was too little left for keeps its place, unless it was the
+        first of the scan: it will be nearer the front next time, and have more left for it."""
         group.stopped = reason
-        return BoardDeferred(reason)
+        late = BoardDeferred(reason)
+        late.keeps_place = reason != "refused" and group.started > 1
+        return late
 
     def _lacks(self, group: _Group, requests: int) -> str | None:
         """What the group is too short of to send this many more requests, if anything."""
