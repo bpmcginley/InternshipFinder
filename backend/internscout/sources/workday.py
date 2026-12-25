@@ -176,12 +176,6 @@ def search_terms(sector: str | None = None) -> tuple[str, ...]:
     return tuple(terms)
 
 
-def most_requests(co: dict) -> int:
-    """The most requests fetch_workday_board can make for one board: robots.txt, every page of
-    every search, and both detail reserves."""
-    return 1 + len(search_terms(co.get("sector"))) * (MAX_OFFSET // PAGE) + 2 * MAX_DETAIL
-
-
 def _search(c, api: str, text: str, counts: ScanCounts | None = None) -> tuple[list[dict], bool]:
     """(internship postings, whether every result of this search was read).
 
@@ -209,6 +203,10 @@ def _search(c, api: str, text: str, counts: ScanCounts | None = None) -> tuple[l
             reported = reported_count(data.get("total"))
             counts.reported(reported)
             total = data.get("total") or 0  # only reported on the first page
+            # Pages up to CORE_OFFSET are always read, so a paced client can tell now whether
+            # there is room for them, before they are spent on a board that will be left unread.
+            if hasattr(c, "expect"):
+                c.expect(max(0, -(-min(total, CORE_OFFSET) // PAGE) - 1))
         rows += len(page)
         counts.rows(len(page))
         found = parse_workday_list(data)

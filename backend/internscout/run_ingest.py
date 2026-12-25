@@ -29,7 +29,7 @@ from .sources import (
 )
 from .sources.base import client
 from .sources.common import BoardDeferred, RobotsDisallowed, ScanCounts, failure_cause
-from .sources.workday import host_of, most_requests
+from .sources.workday import host_of
 from .sources.github_lists import parse_fixture
 from .config import (
     GOOGLE_JOBS_QUERIES,
@@ -157,7 +157,7 @@ def _fetch_boards(c, jobs: list, workers: int, pacer: Pacer | None = None) -> di
         pacer.check_time()
         if group is None:
             return _fetch_board(c, ats, co)
-        pacer.start_board(group, most_requests(co))
+        pacer.start_board(group)
         return _fetch_board(PacedClient(c, pacer, group), ats, co)
 
     groups: dict = {}
@@ -316,6 +316,8 @@ def scan_boards(
                 metrics.board_result(ats, tok, "deferred")
             if unread_boards is not None:
                 unread_boards.add((ats, tok))
+            if r.had_turn:
+                record_try(reg, ats, tok)
             continue
         # A 429 is the board not getting its turn, so it stays near the front for the next run.
         throttle = isinstance(r, Exception) and _cause(r) == "429"

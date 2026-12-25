@@ -127,27 +127,40 @@ def test_an_error_is_neither_a_refusal_nor_an_answer(virtual_time):
     assert len(raw.at) == 6 and pacer.as_dict()[GROUP]["stopped"] == "refused"
 
 
-def test_a_board_that_cannot_be_finished_is_not_started(virtual_time):
-    pacer, raw, c = _paced(virtual_time, [], pace=Pace(1.0, requests=10))
-    pacer.start_board(GROUP, 6)
+def test_a_board_is_not_started_without_room_for_a_usual_one(virtual_time):
+    pacer, raw, c = _paced(virtual_time, [], pace=Pace(1.0, requests=pacing.BOARD_REQUESTS + 4))
+    pacer.start_board(GROUP)
     for _ in range(5):
         c.get("/")
-    with pytest.raises(BoardDeferred):
-        pacer.start_board(GROUP, 6)
-    # Boards stay in order: a smaller one further back does not take the turn.
-    with pytest.raises(BoardDeferred):
-        pacer.start_board(GROUP, 1)
+    for _ in range(2):
+        with pytest.raises(BoardDeferred) as e:
+            pacer.start_board(GROUP)
+        assert not e.value.had_turn
     assert pacer.as_dict() == {
         GROUP: {"gap": 1.0, "requests": 5, "started": 1, "stopped": "requests"}
     }
 
 
+def test_a_board_found_to_be_too_long_is_given_up_at_once(virtual_time):
+    pacer, raw, c = _paced(virtual_time, [], pace=Pace(1.0, requests=30))
+    pacer.start_board(GROUP)
+    c.get("/")
+    c.expect(29)
+    with pytest.raises(BoardDeferred) as e:
+        c.expect(30)
+    # It had the whole allowance and did not fit, so it must not hold the front of the queue.
+    assert e.value.had_turn
+    with pytest.raises(BoardDeferred):
+        c.get("/")
+    assert len(raw.at) == 1
+
+
 def test_a_board_is_not_started_without_time_to_finish_it(virtual_time):
-    pacer, _, _ = _paced(virtual_time, [], seconds=100, pace=Pace(2.0))
-    pacer.start_board(GROUP, 50)
+    pacer, _, _ = _paced(virtual_time, [], seconds=2 * pacing.BOARD_REQUESTS, pace=Pace(2.0))
+    pacer.start_board(GROUP)
     virtual_time.now = 1.0
     with pytest.raises(BoardDeferred):
-        pacer.start_board(GROUP, 50)
+        pacer.start_board(GROUP)
     assert pacer.as_dict()[GROUP]["stopped"] == "time"
 
 
@@ -245,7 +258,7 @@ def test_a_blocked_group_is_deferred_and_the_others_finish(monkeypatch, virtual_
     assert report["board_failures"] == []
     assert report["pacing"]["wd5.myworkdayjobs.com"]["stopped"] == "refused"
     assert report["pacing"]["wd12.myworkdayjobs.com"]["stopped"] is None
-    assert fake.times["wd12.myworkdayjobs.com"][-1] < 60, "nobody waited for wd5"
+    assert fake.times["wd12.myworkdayjobs.com"][-1] < 121, "nobody waited for wd5"
 
 
 def test_a_group_is_read_in_scan_order(monkeypatch, virtual_time):
@@ -285,7 +298,7 @@ def test_a_group_is_read_over_a_few_scans_without_starving_a_board(monkeypatch, 
         return httpx.Response(429) if request.url.host.startswith("t0.") else response
 
     fake.handle = handle
-    reg = _registry(wd103=60)
+    reg = _registry(wd103=25)
     for _ in range(6):
         virtual_time.now = 0.0
         common._ROBOTS.clear()
@@ -294,27 +307,23 @@ def test_a_group_is_read_over_a_few_scans_without_starving_a_board(monkeypatch, 
     assert unread == ["t0|wd103|wd103-0"]
 
 
-# Boards and boards plus hosts in each group, December 25, 2026. Before pacing, a scan asked every
-# board whatever the group had answered: one robots.txt for each host and one search for each board.
+# Boards in each group, and the requests it was sent by the last scan before pacing, December 25,
+# 2026 ("throttle" in its ingest report).
 MEASURED = {
-    "wd1": (556, 1048),
-    "wd5": (425, 811),
-    "wd3": (204, 377),
-    "wd12": (64, 124),
-    "wd108": (38, 75),
-    "wd501": (26, 49),
-    "wd503": (24, 45),
-    "wd103": (17, 33),
+    "wd1": (557, 1116),
+    "wd5": (425, 856),
+    "wd3": (204, 408),
+    "wd501": (26, 74),
+    "wd503": (24, 59),
+    "wd103": (17, 39),
 }
-LARGE = ("wd1", "wd5", "wd3")
-RATIONED_GROUPS = (*LARGE, "wd501", "wd503", "wd103")
 
 
-def test_allowances_are_below_what_a_fully_refused_scan_used_to_send():
-    allowed = {g: pacing.PACES[f"{g}.myworkdayjobs.com"].requests for g in RATIONED_GROUPS}
-    for group in LARGE:
-        assert allowed[group] < MEASURED[group][1]
-    assert sum(allowed.values()) < sum(MEASURED[g][1] for g in RATIONED_GROUPS)
+def test_no_group_may_be_sent_more_than_before_pacing():
+    for group, (_, sent) in MEASURED.items():
+        pace = pacing.PACES[f"{group}.myworkdayjobs.com"]
+        assert pace.requests < sent
+        assert pace.requests * pace.gap <= pacing.SCAN_SECONDS
 
 
 def _bucket(size, per_second):
@@ -322,7 +331,7 @@ def _bucket(size, per_second):
     level = {}
 
     def refuse(group, now, earlier):
-        if group.split(".")[0] not in RATIONED_GROUPS:
+        if group.split(".")[0] not in MEASURED:
             return False
         left, then = level.get(group, (size, 0.0))
         left = min(size, left + (now - then) * per_second)
@@ -346,10 +355,10 @@ def _bucket(size, per_second):
 def test_a_full_scan_stays_inside_its_time_and_its_requests(monkeypatch, virtual_time, refuse):
     # 100 rows a board: robots.txt, five pages and forty details, well over the usual board.
     fake = FakeWorkday(virtual_time, refuse=refuse, rows=100)
-    reg = _registry(**{group: MEASURED[group][0] for group in (*RATIONED_GROUPS, "wd12")})
+    reg = _registry(wd12=20, **{group: boards for group, (boards, _) in MEASURED.items()})
     _, report, unread = _scan(monkeypatch, fake, reg)
 
-    for group in RATIONED_GROUPS:
+    for group in MEASURED:
         host = f"{group}.myworkdayjobs.com"
         times, pace = fake.times[host], pacing.PACES[host]
         assert len(times) <= pace.requests
@@ -359,6 +368,24 @@ def test_a_full_scan_stays_inside_its_time_and_its_requests(monkeypatch, virtual
     assert counts.get("success", 0) + counts.get("deferred", 0) == len(reg["workday"])
     assert all(e["fails"] == 0 for e in reg["workday"].values())
     assert {t for t, e in reg["workday"].items() if "last_ok" not in e} <= unread
+
+
+def test_boards_longer_than_the_allowance_do_not_hold_up_their_group(monkeypatch, virtual_time):
+    monkeypatch.setitem(pacing.PACES, "wd103.myworkdayjobs.com", Pace(3.0, requests=15))
+    fake = FakeWorkday(virtual_time)
+    answer = fake.handle
+
+    def handle(request):
+        fake.rows = 400 if request.url.host.startswith("t0.") else 2
+        return answer(request)
+
+    fake.handle = handle
+    reg = _registry(wd103=3)
+    for _ in range(3):
+        virtual_time.now = 0.0
+        common._ROBOTS.clear()
+        _, _, unread = _scan(monkeypatch, fake, reg)
+    assert [t for t, e in reg["workday"].items() if "last_ok" not in e] == ["t0|wd103|wd103-0"]
 
 
 def test_a_scan_of_dead_connections_ends_in_time(monkeypatch, virtual_time):
@@ -472,34 +499,6 @@ def test_a_board_cut_short_in_its_details_keeps_its_rows_and_counts_as_unread(
     assert "last_try" in reg["workday"]["t0|wd12|wd12-0"]
     assert report["boards"]["workday"] == {"success": 1, "returned": 4}
     assert report["board_scans"]["workday"]["stops"] == {"detail_throttle": 1}
-
-
-def test_the_most_a_board_can_cost_is_known(monkeypatch, virtual_time):
-    monkeypatch.setattr(workday, "is_internship", lambda title: True)
-    sent = []
-
-    class Big:
-        def post(self, url, headers=None, json=None):
-            sent.append(url)
-            rows = [
-                {
-                    "title": "Intern",
-                    "externalPath": f"/{json['searchText']}/{i}",
-                    "locationsText": "Boston, MA" if i < workday.MAX_DETAIL else "2 Locations",
-                }
-                for i in range(json["offset"], json["offset"] + json["limit"])
-            ]
-            return httpx.Response(
-                200, json={"total": 9999, "jobPostings": rows}, request=httpx.Request("POST", url)
-            )
-
-        def get(self, url, headers=None, timeout=None):
-            sent.append(url)
-            return httpx.Response(404)
-
-    co = {"name": "Big", "ats_token": "big|wd1|Big", "sector": "health"}
-    workday.fetch_workday_board(Big(), co)
-    assert len(sent) == workday.most_requests(co) == 121
 
 
 class _TermBoard:

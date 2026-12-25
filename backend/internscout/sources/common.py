@@ -30,7 +30,13 @@ class BoardDeferred(Exception):
     """A board left for a later scan before it was read: its server group had refused too many
     requests, or there were too few requests or too little time left (see pacing). It says nothing
     about the board, so it is never counted as a failure.
+
+    had_turn is set for a board too long for everything its group could give in one scan.
     """
+
+    def __init__(self, reason: str, had_turn: bool = False):
+        super().__init__(reason)
+        self.had_turn = had_turn
 
 
 ROBOTS_TIMEOUT = 8.0

@@ -7,21 +7,25 @@ between requests and a most requests per scan (PACES). A refused request is aske
 pause, so a board that was half read is not thrown away. REFUSALS_TO_STOP refusals in a row stop
 the group for the run: its other boards are deferred (BoardDeferred), which is not a failure.
 
-How to choose real numbers for PACES. They are starting guesses: nobody has measured how many
-requests a group accepts. Read "throttle" and "pacing" in the ingest report of at least four scans,
-and change one group at a time.
+How to choose real numbers for PACES. The ones here come from a single scan, the last before pacing
+(December 25, 2026), so they are still guesses. It sent about ten requests a second in all and no
+group sent a Retry-After. The three largest groups refused within 0 to 7 requests and one second,
+then let 27 to 93 more through over the rest of the scan. wd503 refused after 10 requests in 25
+seconds, so 2.5 seconds apart was already too fast for it. The scan does not show what a group
+accepts when it is asked slowly, or whether the limit is a rate or a count.
+
+Read "throttle" and "pacing" in the ingest reports of at least four paced scans, and change one
+group at a time.
 - A group missing from "throttle" was never refused, so its pace is safe. If "pacing" says it
-  stopped for "requests" or "time", there is room: raise requests by half, or lower gap by a
-  quarter, and look again.
-- A group in "throttle" was refused. seconds_to_first_limit / requests_before_first_limit is the
-  pace it stopped accepting, so gap has to be longer than that. If requests_before_first_limit is
+  stopped for "requests" or "time", there is room for a gap a quarter shorter.
+- A group in "throttle" was refused. seconds_to_first_limit / requests_before_first_limit is a
+  gap it did not accept, so gap has to be longer than that. If requests_before_first_limit is
   about the same in every scan whatever the gap, the limit is a count: set requests just below it.
 - answered_after_first_limit near zero means pauses do not help, so the group wants fewer requests.
   A high number means it recovers, and a longer gap is worth trying first.
 - retry_after is what the group itself asks for. It is always obeyed.
-Two limits on any change. requests must stay below what a scan sent before pacing, about one for
-each host and one for each board of the group (tests/test_pacing.py has the counts), and
-gap * requests must fit in SCAN_SECONDS.
+Two limits on any change. requests must stay below what a scan sent the group before pacing
+(tests/test_pacing.py has the counts), and gap * requests must fit in SCAN_SECONDS.
 """
 
 from __future__ import annotations
@@ -44,18 +48,25 @@ class Pace:
     requests: int | None = None  # most requests in one scan; None is no limit but the time
 
 
-# STARTING NUMBERS, meant to be changed: see "How to choose real numbers" above. These are the
-# groups that refused most of their boards in the four scans of December 24 and 25, 2026.
+# STARTING NUMBERS, meant to be changed: see "How to choose real numbers" above.
+# The first six refused most of their boards in every scan measured. The last three are small and
+# were refused in one scan of five, so they are only slowed down.
 PACES = {
-    "wd1.myworkdayjobs.com": Pace(gap=2.0, requests=600),
-    "wd5.myworkdayjobs.com": Pace(gap=2.0, requests=600),
-    "wd3.myworkdayjobs.com": Pace(gap=2.0, requests=360),
-    "wd501.myworkdayjobs.com": Pace(gap=2.0, requests=200),
-    "wd503.myworkdayjobs.com": Pace(gap=2.0, requests=200),
-    "wd103.myworkdayjobs.com": Pace(gap=2.0, requests=200),
+    "wd1.myworkdayjobs.com": Pace(gap=3.0, requests=400),
+    "wd5.myworkdayjobs.com": Pace(gap=3.0, requests=400),
+    "wd3.myworkdayjobs.com": Pace(gap=3.0, requests=390),
+    "wd501.myworkdayjobs.com": Pace(gap=3.0, requests=70),
+    "wd503.myworkdayjobs.com": Pace(gap=3.0, requests=55),
+    "wd103.myworkdayjobs.com": Pace(gap=3.0, requests=36),
+    "wd115.myworkdayjobs.com": Pace(gap=3.0),
+    "wd502.myworkdayjobs.com": Pace(gap=3.0),
+    "wd504.myworkdayjobs.com": Pace(gap=3.0),
 }
-# Every other group answered normally with no spacing at all.
-DEFAULT_PACE = Pace(gap=0.25)
+# Every other group answered every request with no spacing at all.
+DEFAULT_PACE = Pace(gap=1.0)
+# About what one board takes: robots.txt, three or four pages of results and five job pages, on
+# average over the 195 boards that scan read. A board is not started with less room than this.
+BOARD_REQUESTS = 10
 
 # The ingest job is stopped at 45 minutes (.github/workflows/ingest.yml), and a stopped job
 # publishes nothing. No board starts, and no Workday request is sent, after SCAN_SECONDS; no retry
@@ -109,29 +120,45 @@ class Pacer:
         with self._lock:
             return self._groups.setdefault(name, _Group(self._paces.get(name, DEFAULT_PACE)))
 
-    def _stop(self, group: _Group, reason: str) -> BoardDeferred:
+    def _stop(self, group: _Group, reason: str, had_turn: bool = False) -> BoardDeferred:
         group.stopped = reason
-        return BoardDeferred(reason)
+        return BoardDeferred(reason, had_turn)
+
+    def _cut_short(self, group: _Group, reason: str) -> BoardDeferred:
+        """Stop in the middle of a board. The first board of a scan had everything the group can
+        give, so it has had its turn, or it would use up every scan from the front of the queue."""
+        return self._stop(group, reason, had_turn=group.started == 1)
+
+    def _lacks(self, group: _Group, requests: int) -> str | None:
+        """What the group is too short of to send this many more requests, if anything."""
+        pace = group.pace
+        if pace.requests is not None and group.requests + requests > pace.requests:
+            return "requests"
+        if max(time.monotonic(), group.next_at) + requests * pace.gap > self._until:
+            return "time"
+        return None
 
     def check_time(self) -> None:
         """Raise BoardDeferred when it is too late to start another board."""
         if time.monotonic() >= self._until:
             raise BoardDeferred("time")
 
-    def start_board(self, name: str, most: int) -> None:
-        """Raise BoardDeferred unless the group can still take the most requests a board needs.
-
-        A board that does not fit stops its group, so a smaller one never overtakes it.
-        """
+    def start_board(self, name: str) -> None:
+        """Raise BoardDeferred unless the group has room for one more board of the usual size."""
         group = self._group(name)
         if group.stopped:
             raise BoardDeferred(group.stopped)
-        pace = group.pace
-        if pace.requests is not None and group.requests + most > pace.requests:
-            raise self._stop(group, "requests")
-        if max(time.monotonic(), group.next_at) + most * pace.gap > self._until:
-            raise self._stop(group, "time")
+        short = self._lacks(group, BOARD_REQUESTS)
+        if short:
+            raise self._stop(group, short)
         group.started += 1
+
+    def expect(self, name: str, requests: int) -> None:
+        """Raise BoardDeferred if the board being read is known to need more than there is left."""
+        group = self._group(name)
+        short = self._lacks(group, requests)
+        if short:
+            raise self._cut_short(group, short)
 
     def send(self, name: str, request) -> httpx.Response:
         """Make one request when the group's turn comes, and again after a pause if refused."""
@@ -155,14 +182,14 @@ class Pacer:
         if group.stopped:
             raise BoardDeferred(group.stopped)
         if group.pace.requests is not None and group.requests >= group.pace.requests:
-            raise self._stop(group, "requests")
+            raise self._cut_short(group, "requests")
         if group.next_at >= self._until:
-            raise self._stop(group, "time")
+            raise self._cut_short(group, "time")
         time.sleep(max(0.0, group.next_at - time.monotonic()))
         with self._slots:
             now = time.monotonic()
             if now >= self._until:
-                raise self._stop(group, "time")
+                raise self._cut_short(group, "time")
             group.requests += 1
             group.next_at = now + group.pace.gap
             return request()
@@ -182,13 +209,19 @@ class Pacer:
 
 
 class PacedClient:
-    """The part of httpx.Client the Workday adapter uses, with every request sent by a Pacer."""
+    """The part of httpx.Client the Workday adapter uses, with every request sent by a Pacer.
+
+    expect() is extra: the adapter calls it when it learns how many more requests a board needs.
+    """
 
     def __init__(self, c, pacer: Pacer, group: str):
         self._c, self._pacer, self._group = c, pacer, group
 
     def get(self, *args, **kwargs) -> httpx.Response:
         return self._pacer.send(self._group, lambda: self._c.get(*args, **kwargs))
+
+    def expect(self, requests: int) -> None:
+        self._pacer.expect(self._group, requests)
 
     def post(self, *args, **kwargs) -> httpx.Response:
         return self._pacer.send(self._group, lambda: self._c.post(*args, **kwargs))
