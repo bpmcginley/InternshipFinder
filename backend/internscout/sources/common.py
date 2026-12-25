@@ -243,6 +243,7 @@ STOP_REASONS = frozenset(
         "dry_pages",  # Workday: past CORE_OFFSET, pages in a row held no internship
         "row_limit",  # one request whose row limit was filled, so more may exist
         "quota",  # a paid search quota ran out before the plan was done
+        "detail_throttle",  # Workday: refused or out of time during the job detail pages
     }
 )
 

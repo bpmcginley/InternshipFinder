@@ -284,6 +284,27 @@ def _scan_with(monkeypatch, fetch, n=2):
     return metrics.as_dict()
 
 
+def test_refused_job_details_are_a_named_stop():
+    # The reason was missing from STOP_REASONS, so counting it raised, and the detail loop's own
+    # except swallowed that.
+    page = {
+        "total": 1,
+        "jobPostings": [
+            {"title": "Intern", "externalPath": "/job/1", "locationsText": "Boston, MA"}
+        ],
+    }
+
+    def handle(request):
+        if request.method == "POST":
+            return httpx.Response(200, json=page)
+        return httpx.Response(404 if request.url.path == "/robots.txt" else 429)
+
+    co = {"name": "Refuses", "ats_token": "refuses|wd12|Jobs", "_counts": ScanCounts()}
+    with httpx.Client(transport=httpx.MockTransport(handle)) as c:
+        assert len(run_ingest.BOARD_FETCHERS["workday"](c, co)) == 1
+    assert co["_counts"].as_dict()["stops"] == {"detail_throttle": 1}
+
+
 def test_scan_boards_carries_counts_into_the_report(monkeypatch):
     def fetch(c, co):
         counts = counts_of(co)
