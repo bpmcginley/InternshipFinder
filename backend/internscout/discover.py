@@ -1,8 +1,9 @@
 """ATS auto-discovery: pull job-board tokens out of apply URLs and keep a registry of
 boards to scan whole on every run (backend/data/ats_registry.json, committed by CI).
 
-Registry shape: {ats: {token: {"name", "quant", "sector", "fails", "added", "last_ok"}}}
-last_ok is when the board last answered, in UTC; a board that never has lacks it.
+Registry shape: {ats: {token: {"name", "quant", "sector", "fails", "added", "last_ok", "last_try"}}}
+last_ok is when the board was last read successfully; last_try is when it last gave any answer that
+was not "too busy" (429) or a robots.txt refusal, and only sets the scan order. Both are UTC.
 sector is an employer label (health, nonprofit, quant_finance, ...); it never changes the score.
 Workday tokens are "tenant|wdN|site".
 """
@@ -524,23 +525,27 @@ def boards(reg: dict):
                 yield ats, token, entry
 
 
-def _stamp(value) -> datetime | None:
-    """A registry time or date as a UTC time, or None when it is missing or cannot be read."""
+def _stamp(now: datetime | None = None) -> str:
+    """A time as the registry writes it: UTC, to the second."""
+    return (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat(timespec="seconds")
+
+
+def _read_stamp(value) -> datetime | None:
+    """A time from the registry, or None when it is missing or cannot be read."""
     try:
         when = datetime.fromisoformat(value)
     except (TypeError, ValueError):
         return None
-    # last_fail is a date and has no zone, and a time without one cannot be compared with one that
-    # has. Every time here is UTC.
+    # A time with no zone cannot be compared with one that has a zone, and every time here is UTC.
     return when if when.tzinfo else when.replace(tzinfo=timezone.utc)
 
 
 def scan_order(todo: list[tuple[str, str, dict]]) -> list[tuple[str, str, dict]]:
-    """Put each platform's longest-unanswered boards first; platforms keep the order they came in.
+    """Put each platform's longest-untried boards first; platforms keep the order they came in.
 
     Some platforms answer only the first requests of a run and turn the rest away as too busy, so
-    in a fixed order the same boards were read every time and the others never. A counted failure
-    is an answer too, so a dead board takes its turn like any other.
+    in a fixed order the same boards were read every time and the others never. A failed answer
+    counts as a turn too, so a dead board cannot hold a place at the front.
     """
     platforms: dict[str, int] = {}
     for ats, _, _ in todo:
@@ -549,10 +554,17 @@ def scan_order(todo: list[tuple[str, str, dict]]) -> list[tuple[str, str, dict]]
 
     def key(board):
         ats, _, entry = board
-        answers = (_stamp(entry.get(k)) for k in ("last_ok", "last_fail"))
-        return platforms[ats], max((when for when in answers if when), default=never)
+        return platforms[ats], _read_stamp(entry.get("last_try")) or never
 
     return sorted(todo, key=key)
+
+
+def record_try(reg: dict, ats: str, token: str, now: datetime | None = None) -> None:
+    """Note that a board had its turn. Apart from record_result because a failure is not counted
+    while the whole platform is failing, and the board has still been asked."""
+    entry = reg.get(ats, {}).get(token)
+    if entry is not None:
+        entry["last_try"] = _stamp(now)
 
 
 def record_result(
@@ -563,7 +575,7 @@ def record_result(
     today: date | None = None,
     now: datetime | None = None,
 ) -> None:
-    """Note when a board last answered, or count a failed fetch against it, at most once per day.
+    """Note when a board was last read, or count a failed fetch against it, at most once per day.
 
     MAX_FAILS was written as "4 failed runs", and the ingest runs four times a day, so one bad day
     at an ATS - an outage, a rate limit, a DNS blip on the runner - was enough to delete a board
@@ -574,8 +586,7 @@ def record_result(
     if entry is None:
         return
     if ok:
-        when = now or datetime.now(timezone.utc)
-        entry["last_ok"] = when.astimezone(timezone.utc).isoformat(timespec="seconds")
+        entry["last_ok"] = _stamp(now)
         entry["fails"] = 0
         entry.pop("last_fail", None)
         return

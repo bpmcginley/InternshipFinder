@@ -1,7 +1,7 @@
 """scan_boards: which failures age a board toward MAX_FAILS, and which get a second try."""
 
 import httpx
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 from internscout import discover, run_ingest
 from internscout.discover import MAX_FAILS, record_result, scan_order
 from internscout.sources.common import RobotsDisallowed
@@ -215,34 +215,22 @@ def test_success_records_last_ok():
 
 def test_scan_order_puts_unread_then_oldest_first():
     todo = [
-        ("workday", "w", {"last_ok": "2026-12-25T00:00:00+00:00"}),
-        ("greenhouse", "a", {"last_ok": "2026-12-25T13:00:00+00:00"}),
+        ("workday", "w", {"last_try": "2026-12-25T00:00:00+00:00"}),
+        ("greenhouse", "a", {"last_try": "2026-12-25T13:00:00+00:00"}),
         ("greenhouse", "b", {}),
-        ("greenhouse", "c", {"last_ok": "2026-12-24T13:00:00+00:00"}),
-        ("greenhouse", "d", {"last_ok": "garbage"}),
-        ("greenhouse", "e", {"fails": 2, "last_fail": "2026-12-25"}),
+        ("greenhouse", "c", {"last_try": "2026-12-24T13:00:00+00:00"}),
+        ("greenhouse", "d", {"last_try": "garbage"}),
+        ("greenhouse", "e", {"fails": 2, "last_try": "2026-12-25T01:00:00+00:00"}),
     ]
     assert [tok for _, tok, _ in scan_order(todo)] == ["w", "b", "d", "c", "e", "a"]
 
 
-def test_scan_order_uses_the_later_of_the_two_answers():
-    todo = [
-        (
-            "greenhouse",
-            "failed_since",
-            {"last_ok": "2026-12-20T00:00:00+00:00", "last_fail": "2026-12-26"},
-        ),
-        ("greenhouse", "read", {"last_ok": "2026-12-25T13:00:00+00:00"}),
-    ]
-    assert [tok for _, tok, _ in scan_order(todo)] == ["read", "failed_since"]
-
-
-def test_scan_order_survives_a_last_ok_of_the_wrong_shape():
+def test_scan_order_survives_a_last_try_of_the_wrong_shape():
     # A hand edit or a bad merge can leave a number, or a time with no zone on it.
     todo = [
-        ("greenhouse", "zoned", {"last_ok": "2026-12-25T00:00:00+00:00"}),
-        ("greenhouse", "bare", {"last_ok": "2026-12-24T00:00:00"}),
-        ("greenhouse", "number", {"last_ok": 20261223, "last_fail": "yesterday"}),
+        ("greenhouse", "zoned", {"last_try": "2026-12-25T00:00:00+00:00"}),
+        ("greenhouse", "bare", {"last_try": "2026-12-24T00:00:00"}),
+        ("greenhouse", "number", {"last_try": 20261223}),
     ]
     assert [tok for _, tok, _ in scan_order(todo)] == ["number", "bare", "zoned"]
 
@@ -274,9 +262,9 @@ def test_every_board_is_read_within_a_few_limited_runs(monkeypatch):
 
 
 def test_a_failed_board_is_tried_again_in_turn(monkeypatch):
+    # Nine refusals in twelve mark the whole ATS as failing, so the 404 is never counted
+    # against its board. It must still give up its place at the front.
     monkeypatch.setattr(run_ingest, "RETRY_PAUSE", 0)
-    # Seven refusals in ten would mark the whole ATS as failing and leave the 404 uncounted.
-    monkeypatch.setattr(run_ingest, "SYSTEMIC_MIN_BOARDS", 100)
     run, calls, dead_answers = [0], [0], [0]
 
     class Clock(datetime):
@@ -284,13 +272,7 @@ def test_a_failed_board_is_tried_again_in_turn(monkeypatch):
         def now(cls, tz=None):
             return datetime(2026, 12, 1 + run[0], 12, tzinfo=tz)
 
-    class Calendar(date):
-        @classmethod
-        def today(cls):
-            return date(2026, 12, 1 + run[0])
-
     monkeypatch.setattr(discover, "datetime", Clock)
-    monkeypatch.setattr(discover, "date", Calendar)
 
     def fetch(c, co):
         calls[0] += 1
@@ -302,9 +284,11 @@ def test_a_failed_board_is_tried_again_in_turn(monkeypatch):
         return []
 
     monkeypatch.setitem(run_ingest.BOARD_FETCHERS, "fakeats", fetch)
-    reg = _reg("fakeats", 10)
+    reg = _reg("fakeats", 12)
     for run[0] in range(8):
         calls[0] = 0
         run_ingest.scan_boards(reg, workers=1, verbose=False)
-    assert dead_answers[0] >= 2
+    assert 2 <= dead_answers[0] <= 3
     assert all(e.get("last_ok") for t, e in reg["fakeats"].items() if t != "t0")
+    dead = reg["fakeats"]["t0"]
+    assert dead["fails"] == 0 and "last_fail" not in dead and "last_ok" not in dead

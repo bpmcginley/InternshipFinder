@@ -55,6 +55,7 @@ from .discover import (
     record_result,
     record_closed,
     scan_order,
+    record_try,
     prune,
     refused_count,
 )
@@ -259,6 +260,10 @@ def scan_boards(
     if not systemic_guard:
         systemic = set()
     for (ats, tok), r in res.items():
+        # A 429 is the board not getting its turn, so it stays near the front for the next run.
+        throttle = isinstance(r, Exception) and _cause(r) == "429"
+        if not throttle and not isinstance(r, RobotsDisallowed):
+            record_try(reg, ats, tok)
         if isinstance(r, RobotsDisallowed):
             if metrics is not None:
                 metrics.board_result(ats, tok, "blocked", cause="robots")
