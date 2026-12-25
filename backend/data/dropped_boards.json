@@ -118,10 +118,6 @@
    "on": "2026-11-18",
    "why": "dead"
   },
-  "atlassand": {
-   "on": "2026-11-10",
-   "why": "dead"
-  },
   "auctane": {
    "on": "2026-12-10",
    "why": "dead"
@@ -196,10 +192,6 @@
   },
   "transcarent": {
    "on": "2026-11-18",
-   "why": "dead"
-  },
-  "viseai": {
-   "on": "2026-11-10",
    "why": "dead"
   },
   "visiersolutionsinc": {
@@ -1542,10 +1534,6 @@
   }
  },
  "workday": {
-  "aah|wd5|external": {
-   "on": "2026-11-10",
-   "why": "dead"
-  },
   "ace|wd5|careers": {
    "on": "2026-11-06",
    "why": "robots"
@@ -1781,10 +1769,6 @@
   "nike|wd1|nke": {
    "on": "2026-09-30",
    "why": "robots"
-  },
-  "nxp|wd3|careers": {
-   "on": "2026-11-10",
-   "why": "dead"
   },
   "oneok|wd1|oneok_early_careers": {
    "on": "2026-09-30",

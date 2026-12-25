@@ -2193,6 +2193,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "primordiant": {
+   "name": "Primordiant",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-25"
+  },
   "prior-labs": {
    "name": "Prior Labs",
    "quant": false,
@@ -6444,6 +6450,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "lawzero": {
+   "name": "LawZero",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-25"
   },
   "layerhealth": {
    "name": "Layer Health",
@@ -13093,9 +13105,9 @@
   "jpmc.fa.oraclecloud.com|CX_1001": {
    "name": "JPMorgan Chase",
    "quant": false,
-   "fails": 1,
+   "fails": 2,
    "added": "2026-09-14",
-   "last_fail": "2026-12-24"
+   "last_fail": "2026-12-25"
   }
  },
  "recruitee": {
@@ -13250,6 +13262,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-10-07"
+  },
+  "dedicated-computing-llc": {
+   "name": "Dedicated Computing",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-25"
   },
   "democratic-national-committee": {
    "name": "Democratic National Committee",
@@ -13556,6 +13574,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-11-26"
+  },
+  "type-one-energy-group": {
+   "name": "Type One Energy",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-25"
   },
   "uhin-careers": {
    "name": "UHIN",
@@ -14616,6 +14640,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "aah|wd5|External": {
+   "name": "Advocate Health Care",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-25"
   },
   "aaregional|wd503|search": {
    "name": "Piedmont Airlines",
@@ -15993,6 +16023,12 @@
    "fails": 0,
    "added": "2026-09-16"
   },
+  "brooklynpubliclibrary|wd12|BPL": {
+   "name": "Brooklyn Public Library",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-25"
+  },
   "brooksauto|wd1|Brooks_External_Site": {
    "name": "Brooks Automation",
    "quant": false,
@@ -17263,6 +17299,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-18"
+  },
+  "energytransfer|wd503|sunoco": {
+   "name": "Sunoco",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-25"
   },
   "enovis|wd5|enovis": {
    "name": "ENOVIS",
@@ -19114,6 +19156,18 @@
    "fails": 0,
    "added": "2026-12-15"
   },
+  "lindtspruengli|wd103|lindtspruengligroupcareers": {
+   "name": "Lindt & Sprüngli",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-25"
+  },
+  "lithiumamericas|wd108|External_Careers_SG": {
+   "name": "Lithium Americas",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-25"
+  },
   "littelfuse|wd1|Littelfuse-Careers": {
    "name": "Littelfuse",
    "quant": false,
@@ -20183,6 +20237,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-13"
+  },
+  "nxp|wd3|careers": {
+   "name": "NXP Semiconductors",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-25"
   },
   "nyp|wd1|nypcareers": {
    "name": "NewYork-Presbyterian",
@@ -22053,6 +22113,12 @@
    "fails": 0,
    "added": "2026-09-13"
   },
+  "tepa|wd108.myworkdaysite.com|Tepa": {
+   "name": "Tepa",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-25"
+  },
   "terex|wd1|terexcareers": {
    "name": "Terex",
    "quant": false,
@@ -22780,6 +22846,12 @@
    "quant": false,
    "fails": 0,
    "added": "2026-09-18"
+  },
+  "vibrantz|wd503|vibrantzcareers": {
+   "name": "Vibrantz Technologies",
+   "quant": false,
+   "fails": 0,
+   "added": "2026-12-25"
   },
   "virtua|wd1|Virtua_Health_External_Career_Site": {
    "name": "Virtua Health",
