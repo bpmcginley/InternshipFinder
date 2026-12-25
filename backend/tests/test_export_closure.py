@@ -8,7 +8,7 @@ its missing roles while a failed or capped board keeps them carried, as before.
 
 import json
 import sys
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 import httpx
 import pytest
@@ -132,9 +132,7 @@ def ingest(
     monkeypatch.setattr(
         run_ingest,
         "client",
-        lambda: httpx.Client(
-            transport=httpx.MockTransport(handler or fake_workday(titles, mode))
-        ),
+        lambda: httpx.Client(transport=httpx.MockTransport(handler or fake_workday(titles, mode))),
     )
     out = tmp_path / "site"
     if community is not None:
@@ -390,7 +388,7 @@ def _greenhouse_row(last_seen):
 def _carried(row, limited):
     listings = []
     carry_open_boards(
-        listings, "unused", today=date(2026, 10, 18), prev=[row], limited_boards=limited
+        listings, "unused", today=date(2026, 10, 18), prev=[row], unread_boards=limited
     )
     return [x["apply_url"] for x in listings]
 
@@ -422,7 +420,7 @@ def test_rate_limited_rows_are_held_four_days(last_seen, limited, kept):
         "unused",
         today=date(2026, 10, 18),
         prev=prev,
-        limited_boards={("workday", TOKEN)} if limited else set(),
+        unread_boards={("workday", TOKEN)} if limited else set(),
     )
     assert len(listings) == (len(prev) if kept else 0)
 
@@ -442,8 +440,8 @@ def _refused_3_days_ago(limited, reg, url=UNTIED, **over):
         "unused",
         today=date(2026, 10, 18),
         prev=[row],
-        limited_boards=limited,
-        limited_companies=employers_covered(reg, limited),
+        unread_boards=limited,
+        unread_companies=employers_covered(reg, limited),
     )
     return [x["apply_url"] for x in listings]
 
@@ -493,7 +491,7 @@ def test_a_refused_row_still_has_to_qualify(url, over):
     assert _refused_3_days_ago(limited, _acme_boards("acme"), url=url, **over) == []
 
 
-def fake_greenhouse(refused, titles=ROLES[:2]):
+def fake_greenhouse(refused, titles=ROLES[:2], down=False):
     def handle(request):
         path = request.url.path
         if path == "/v1/boards/acmeold/jobs":
@@ -502,6 +500,8 @@ def fake_greenhouse(refused, titles=ROLES[:2]):
             return httpx.Response(404)  # no robots.txt, no detail pages
         if refused:
             return httpx.Response(429)
+        if down:
+            raise httpx.ReadTimeout("slow", request=request)
         jobs = [
             {
                 "id": i,
@@ -517,7 +517,8 @@ def fake_greenhouse(refused, titles=ROLES[:2]):
 
 
 def test_the_run_matches_employers_before_dead_boards_are_pruned(monkeypatch, tmp_path):
-    # acmeold fails for the last time in run 2. Pruned first, it would make Acme look wholly refused.
+    # acmeold fails for the last time in run 2. Pruned first, it would make Acme look
+    # wholly refused.
     monkeypatch.setattr(run_ingest, "prune", discover.prune)
     monkeypatch.setattr(discover, "_DROPPED", {})
     refused_only = _acme_boards("acme")["greenhouse"]
@@ -618,3 +619,21 @@ def test_roles_closed_by_employer_are_counted():
         [], prev, evidence, completed_companies={("greenhouse", "acme")}
     )
     assert closed == 1
+
+
+def _last_seen_days_ago(tmp_path, days):
+    stamp = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    for path in (tmp_path / "site" / "listings").glob("*.json"):
+        if path.name == "index.json" or path.name.endswith(".desc.json"):
+            continue
+        rows = json.loads(path.read_text(encoding="utf-8"))
+        path.write_text(json.dumps([{**x, "last_seen": stamp} for x in rows]), encoding="utf-8")
+
+
+def test_a_rotated_greenhouse_row_survives_a_timeout(monkeypatch, tmp_path):
+    reg = _acme_boards("acme")["greenhouse"]
+    _greenhouse_run(monkeypatch, tmp_path, 1, reg, refused=False)
+    _last_seen_days_ago(tmp_path, 2)
+    assert _greenhouse_run(monkeypatch, tmp_path, 2, reg, refused=False, down=True) == set(
+        ROLES[:2]
+    )

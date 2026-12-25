@@ -85,6 +85,9 @@ SYSTEMIC_MIN_BOARDS = 10
 # name), and more boards failed transiently than the retry cap would take. So Workday boards run in
 # a pool of their own, at most this many at a time, beside the main pool rather than inside it.
 ATS_WORKERS = {"workday": 6}
+# Platforms that have refused most of their boards in a run, so their boards are read in rotation
+# and rows can be more than a day old before a failure arrives.
+RATIONED = frozenset({"greenhouse", "workday", "workable"})
 
 
 def _cause(e: Exception) -> str:
@@ -179,7 +182,7 @@ def scan_boards(
     systemic_guard: bool = True,
     completed_boards: set | None = None,
     metrics=None,
-    limited_boards: set | None = None,
+    unread_boards: set | None = None,
 ) -> list[dict]:
     """Fetch every registered board in parallel; records success/failure in the registry.
 
@@ -188,8 +191,9 @@ def scan_boards(
     so with the guard on, ten dead boards of one ATS could never be dropped. With it off a failure
     counts unless it is a transient one (429, 5xx, a timeout), which says nothing about the board.
 
-    limited_boards collects the boards whose final answer this run was HTTP 429, so the export can
-    hold their rows.
+    unread_boards collects the boards whose rows the export should hold for longer: every board
+    whose final answer this run was HTTP 429, and on RATIONED platforms also a 5xx, timeout or
+    dropped connection. Elsewhere an outage usually takes the employer's job pages down with it.
     """
     todo = scan_order([(ats, tok, e) for ats, tok, e in boards(reg) if ats in BOARD_FETCHERS])
     jobs = [
@@ -271,10 +275,22 @@ def scan_boards(
     }
     if not systemic_guard:
         systemic = set()
+    # A timeout or 5xx is a board's turn only if its platform was otherwise answering. In an outage
+    # stamping them would send every board it hit to the back of the queue. Refusals say nothing
+    # either way, so they are left out of the share.
+    answered, unanswered = Counter(), Counter()
+    for (ats, tok), r in res.items():
+        if isinstance(r, RobotsDisallowed) or (isinstance(r, Exception) and _cause(r) == "429"):
+            continue
+        answered[ats] += 1
+        if isinstance(r, Exception) and _transient(r):
+            unanswered[ats] += 1
+    down = {a for a, n in unanswered.items() if n >= SYSTEMIC_SHARE * answered[a]}
     for (ats, tok), r in res.items():
         # A 429 is the board not getting its turn, so it stays near the front for the next run.
         throttle = isinstance(r, Exception) and _cause(r) == "429"
-        if not throttle and not isinstance(r, RobotsDisallowed):
+        flaky = not throttle and isinstance(r, Exception) and _transient(r)
+        if not (throttle or isinstance(r, RobotsDisallowed) or (flaky and ats in down)):
             record_try(reg, ats, tok)
         if isinstance(r, RobotsDisallowed):
             if metrics is not None:
@@ -286,8 +302,8 @@ def scan_boards(
         elif isinstance(r, Exception):
             if metrics is not None:
                 metrics.board_result(ats, tok, "failed", cause=_cause(r))
-            if throttle and limited_boards is not None:
-                limited_boards.add((ats, tok))
+            if unread_boards is not None and (throttle or (flaky and ats in RATIONED)):
+                unread_boards.add((ats, tok))
             if ats not in systemic and not throttle and (systemic_guard or not _transient(r)):
                 record_result(reg, ats, tok, False)
         else:
@@ -357,8 +373,8 @@ def main():
     metrics = IngestMetrics()
     raw: list[dict] = []
     completed_boards: set[tuple[str, str]] = set()
-    limited_boards: set[tuple[str, str]] = set()
-    refused_companies: set[tuple[str, str]] = set()
+    unread_boards: set[tuple[str, str]] = set()
+    unread_companies: set[tuple[str, str]] = set()
     read_companies: set[tuple[str, str]] = set()
     if args.fixture:
         raw += parse_fixture(args.fixture, source=args.source)
@@ -402,7 +418,7 @@ def main():
                 args.workers,
                 completed_boards=completed_boards,
                 metrics=metrics,
-                limited_boards=limited_boards,
+                unread_boards=unread_boards,
             )
         if args.public or do_all:  # government feeds: no ATS boards to discover from these
             # was: fetch_usajobs() + fetch_nyc_jobs(). UHN is one employer's own site, read the same way.
@@ -418,7 +434,7 @@ def main():
         # Last, so it sees every item from every source in this run.
         labelled = label_sectors(reg, raw)
         # Before prune: a second board that dies this run still counts against "all of them".
-        refused_companies = employers_covered(reg, limited_boards)
+        unread_companies = employers_covered(reg, unread_boards)
         read_companies = employers_covered(reg, completed_boards)
         dropped = prune(reg)
         save_registry(reg)
@@ -450,8 +466,8 @@ def main():
             args.export,
             completed_boards=completed_boards,
             observed_urls=observed_urls,
-            limited_boards=limited_boards,
-            limited_companies=refused_companies,
+            unread_boards=unread_boards,
+            unread_companies=unread_companies,
             completed_companies=read_companies,
         )
         metrics.export_result(exported["total"], open_count=exported["open"], held=exported["held"])

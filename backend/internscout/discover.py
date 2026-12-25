@@ -3,7 +3,8 @@ boards to scan whole on every run (backend/data/ats_registry.json, committed by 
 
 Registry shape: {ats: {token: {"name", "quant", "sector", "fails", "added", "last_ok", "last_try"}}}
 last_ok is when the board was last read successfully; last_try is when it last gave any answer that
-was not "too busy" (429) or a robots.txt refusal, and only sets the scan order. Both are UTC.
+was not "too busy" (429), a robots.txt refusal or an outage across its platform, and only sets the
+scan order. Both are UTC.
 sector is an employer label (health, nonprofit, quant_finance, ...); it never changes the score.
 Workday tokens are "tenant|wdN|site".
 """
@@ -532,7 +533,9 @@ def boards(reg: dict):
 
 def _stamp(now: datetime | None = None) -> str:
     """A time as the registry writes it: UTC, to the second."""
-    return (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat(timespec="seconds")
+    return (
+        (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat(timespec="seconds")
+    )
 
 
 def _read_stamp(value) -> datetime | None:

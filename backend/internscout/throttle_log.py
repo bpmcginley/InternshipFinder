@@ -40,7 +40,10 @@ def _retry_after(response: httpx.Response) -> str:
 
 
 class ThrottleLog:
-    """Counts responses per group. observe() is an httpx response hook, called on worker threads."""
+    """Counts responses per group. observe() is an httpx response hook, called on worker threads.
+
+    It is attached for the scan, so requests made before it (probe_boards) are not counted.
+    """
 
     def __init__(self, clock=time.monotonic):
         self._clock = clock

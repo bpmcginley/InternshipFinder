@@ -4,6 +4,7 @@ import json
 from contextlib import nullcontext
 
 import httpx
+import pytest
 from datetime import datetime, timezone
 from internscout import discover, run_ingest
 from internscout.discover import MAX_FAILS, record_result, scan_order
@@ -314,7 +315,7 @@ def test_only_final_429s_are_reported_as_limited(monkeypatch):
     monkeypatch.setitem(run_ingest.BOARD_FETCHERS, "fakeats", fetch)
     reg = _reg("fakeats", 4)
     limited = set()
-    run_ingest.scan_boards(reg, workers=1, verbose=False, limited_boards=limited)
+    run_ingest.scan_boards(reg, workers=1, verbose=False, unread_boards=limited)
     assert calls["t0"] == 2 and calls["t1"] == 2
     assert limited == {("fakeats", "t1")}
     assert reg["fakeats"]["t0"].get("last_try")
@@ -390,3 +391,62 @@ def test_only_a_degraded_platform_gets_a_coverage_warning(monkeypatch, capsys):
         "::warning title=Listing coverage degraded::"
         "a-refused: 0 of 60 boards read in the last 48 hours."
     ]
+
+
+def _scan_answering(monkeypatch, ats, n, answer):
+    """Scan n boards where board i raises answer(i), or succeeds when that is None."""
+    monkeypatch.setattr(run_ingest, "RETRY_PAUSE", 0)
+
+    def fetch(c, co):
+        error = answer(int(co["ats_token"][1:]))
+        if error:
+            raise error
+        return []
+
+    monkeypatch.setitem(run_ingest.BOARD_FETCHERS, ats, fetch)
+    reg, unread = _reg(ats, n), set()
+    run_ingest.scan_boards(reg, workers=1, verbose=False, unread_boards=unread)
+    stamped = {token for token, entry in reg[ats].items() if "last_try" in entry}
+    return stamped, {token for _, token in unread}
+
+
+def test_an_outage_takes_no_board_its_turn(monkeypatch):
+    stamped, unread = _scan_answering(
+        monkeypatch, "greenhouse", 12, lambda i: httpx.ReadTimeout("slow")
+    )
+    assert stamped == set()
+    assert unread == {f"t{i}" for i in range(12)}
+
+
+@pytest.mark.parametrize("error", [httpx.ReadTimeout("slow"), _status(503)])
+def test_one_failure_among_answers_is_a_turn_and_still_unread(monkeypatch, error):
+    stamped, unread = _scan_answering(
+        monkeypatch, "greenhouse", 12, lambda i: error if i == 0 else None
+    )
+    assert stamped == {f"t{i}" for i in range(12)}
+    assert unread == {"t0"}
+
+
+@pytest.mark.parametrize("timeouts,stamped_timeouts", [(1, True), (3, False)])
+def test_refusals_do_not_count_as_the_platform_answering(monkeypatch, timeouts, stamped_timeouts):
+    # Eight boards refused, then timeouts, one 404 and successes make up the other four or more.
+    def answer(i):
+        if i < 8:
+            return _status(429)
+        if i < 8 + timeouts:
+            return httpx.ReadTimeout("slow")
+        return _status(404) if i == 11 else None
+
+    stamped, unread = _scan_answering(monkeypatch, "greenhouse", 12, answer)
+    others = {f"t{i}" for i in range(8 + timeouts, 12)}
+    slow = {f"t{i}" for i in range(8, 8 + timeouts)}
+    assert stamped == others | (slow if stamped_timeouts else set())
+    assert unread == {f"t{i}" for i in range(8)} | slow
+
+
+def test_an_outage_is_not_held_longer_outside_rationed_platforms(monkeypatch):
+    def answer(i):
+        return _status(429) if i == 0 else httpx.ReadTimeout("slow") if i == 1 else None
+
+    _, unread = _scan_answering(monkeypatch, "icims", 12, answer)
+    assert unread == {"t0"}
