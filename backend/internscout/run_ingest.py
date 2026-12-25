@@ -298,8 +298,15 @@ def scan_boards(
         if again:
             time.sleep(RETRY_PAUSE)
             retried = _fetch_boards(c, again, RETRY_WORKERS, pacer=pacer, retry=True)
-            # A retry there was no time for leaves the board with the failure it had.
-            res.update({k: r for k, r in retried.items() if not isinstance(r, BoardDeferred)})
+            # A retry there was no time to start leaves the board with the failure it had.
+            res.update(
+                {
+                    k: r
+                    for k, r in retried.items()
+                    if not isinstance(r, BoardDeferred) or r.started
+                }
+            )
+            left = Counter(ats for (ats, _), r in res.items() if isinstance(r, BoardDeferred))
     if deferred and verbose:
         console(
             f"[boards] deferred same-run retries for widespread transient failures: {', '.join(sorted(deferred))}",
@@ -367,21 +374,29 @@ def scan_boards(
         if isinstance(r, Exception) and _transient(r):
             unanswered[host[board]] += 1
     down = {a for a, n in unanswered.items() if n >= SYSTEMIC_SHARE * answered[a]}
+    # The first board of each Workday group's queue. It always goes to the back (see record_asked).
+    first: dict[str, tuple[str, str]] = {}
+    for ats, tok, _ in jobs:
+        if _paced_group(ats, tok):
+            first.setdefault(host[ats, tok], (ats, tok))
     for (ats, tok), r in res.items():
         if isinstance(r, BoardDeferred):
             if metrics is not None:
                 metrics.board_result(ats, tok, "deferred")
             if unread_boards is not None:
                 unread_boards.add((ats, tok))
-            if r.started and not r.keeps_place:
+            if r.started and first.get(host[ats, tok], (ats, tok)) == (ats, tok):
                 record_asked(reg, ats, tok)
             continue
-        # A refusal is the board not getting its turn, so it stays near the front for the next run.
+        # A refusal is the board not getting its turn, so it stays near the front for the next run,
+        # unless it was the first of its group.
         throttle = refused((ats, tok), r)
         flaky = not throttle and isinstance(r, Exception) and _transient(r)
         outage = host[ats, tok] in down
         if not (throttle or isinstance(r, RobotsDisallowed) or (flaky and outage)):
             record_try(reg, ats, tok)
+        elif first.get(host[ats, tok]) == (ats, tok):
+            record_asked(reg, ats, tok)
         if isinstance(r, RobotsDisallowed):
             if metrics is not None:
                 metrics.board_result(ats, tok, "blocked", cause="robots")
@@ -394,7 +409,8 @@ def scan_boards(
                 metrics.board_result(ats, tok, "failed", cause=_cause(r))
             if unread_boards is not None and (throttle or (flaky and ats in RATIONED)):
                 unread_boards.add((ats, tok))
-            if host[ats, tok] not in systemic and not throttle and (systemic_guard or not _transient(r)):
+            counted = systemic_guard or not _transient(r)
+            if host[ats, tok] not in systemic and not throttle and counted:
                 record_result(reg, ats, tok, False)
         else:
             counts = getattr(r, "counts", None)

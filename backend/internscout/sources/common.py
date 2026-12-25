@@ -31,12 +31,10 @@ class BoardDeferred(Exception):
     requests, or there were too few requests or too little time left (see pacing). It says nothing
     about the board, so it is never counted as a failure.
 
-    started is set when the board's reading had begun and was given up. Such a board goes to the back
-    of the queue (see discover.record_asked), unless keeps_place is set.
+    started is set when the board's reading had begun and was given up.
     """
 
     started = False
-    keeps_place = False
 
 
 ROBOTS_TIMEOUT = 8.0

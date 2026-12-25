@@ -571,9 +571,9 @@ def scan_order(todo: list[tuple[str, str, dict]]) -> list[tuple[str, str, dict]]
 
     Some platforms answer only the first requests of a run and turn the rest away as too busy, so
     in a fixed order the same boards were read every time and the others never. A failed answer
-    counts as a turn too, so a dead board cannot hold a place at the front, and so does a reading
-    that was begun and given up (record_asked). A board that was refused, never started or caught
-    in an outage keeps its place (see record_try).
+    counts as a turn too, so a dead board cannot hold a place at the front, and so does being the
+    first board of a Workday server group (record_asked). Any other board that was refused, given
+    up or caught in an outage keeps its place (see record_try).
     """
     platforms: dict[str, int] = {}
     for ats, _, _ in todo:
@@ -603,11 +603,13 @@ def record_try(reg: dict, ats: str, token: str, now: datetime | None = None) -> 
 
 
 def record_asked(reg: dict, ats: str, token: str, now: datetime | None = None) -> None:
-    """Note that a board was started and given up: refused, cut off by the clock, or too long for
-    all that its server group can have in one scan. It goes behind the boards that were not
-    started, or a few such boards at the front would use up every scan. It was not read, so
-    last_try stays as it is. A board that was only too long for what the boards before it had left
-    is not noted, so it is near the front for the next scan."""
+    """Note that a board was started and got no answer about itself, so last_try stays as it is, but
+    it has to go to the back of the queue or it could use up every scan.
+
+    In a Workday server group that is only the first board started in a scan, whatever stopped it:
+    a refusal, the group's requests, the time or an outage. It had everything the group could give.
+    A later board may have been stopped by what the ones before it used, so it keeps its place and
+    is nearer the front next time. On other platforms it is any board cut off by the clock."""
     entry = reg.get(ats, {}).get(token)
     if entry is not None:
         entry["last_asked"] = _stamp(now)

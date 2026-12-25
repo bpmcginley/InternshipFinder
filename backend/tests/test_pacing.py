@@ -288,11 +288,8 @@ def test_a_blocked_group_is_deferred_and_the_others_finish(monkeypatch, virtual_
     assert report["boards"]["workday"]["success"] == 30
     assert "failed" not in report["boards"]["workday"]
     assert report["board_failures"] == []
-    # The boards that were started go behind the ones that never were.
-    assert [t.split("|")[0] for t in sorted(blocked) if "last_asked" in reg["workday"][t]] == [
-        "t0",
-        "t1",
-    ]
+    # Two boards were started, and only the first of the scan goes to the back.
+    assert [t.split("|")[0] for t in blocked if "last_asked" in reg["workday"][t]] == ["t0"]
     assert report["pacing"]["wd5.myworkdayjobs.com"]["stopped"] == "refused"
     assert report["pacing"]["wd12.myworkdayjobs.com"]["stopped"] is None
     assert fake.times["wd12.myworkdayjobs.com"][-1] < 121, "nobody waited for wd5"
@@ -598,6 +595,36 @@ def test_a_long_board_that_was_not_first_gets_a_whole_allowance_next_time(
     assert "last_ok" in reg["workday"]["t5|wd103|wd103-5"]
 
 
+def test_equal_boards_share_a_group_that_answers_only_a_few_of_them(monkeypatch, virtual_time):
+    # Eight requests a board and 18 answers a scan: two boards are read, and the third is refused
+    # only because of them.
+    fake = FakeWorkday(virtual_time, refuse=lambda group, now, earlier: len(earlier) >= 18, rows=6)
+    reg = _registry(wd103=16)
+    _days(monkeypatch, fake, reg, 10, virtual_time)
+    assert _never_read(reg) == []
+
+
+@pytest.mark.parametrize("dead", [1, 2, 3])
+def test_failing_boards_ahead_of_one_that_never_fits_do_not_block_their_group(
+    monkeypatch, virtual_time, dead
+):
+    monkeypatch.setitem(pacing.PACES, "wd103.myworkdayjobs.com", Pace(3.0, requests=16))
+    fake = FakeWorkday(virtual_time)
+    answer = fake.handle
+    down = [f"t{i}" for i in range(dead)]
+
+    def handle(request):
+        name = request.url.host.split(".")[0]
+        fake.rows = 400 if name == f"t{dead}" else 2
+        response = answer(request)
+        return httpx.Response(503) if name in down else response
+
+    fake.handle = handle
+    reg = _registry(wd103=8)
+    _days(monkeypatch, fake, reg, 12, virtual_time)
+    assert _never_read(reg) == [*down, f"t{dead}"]
+
+
 def test_a_scan_of_dead_connections_ends_in_time(monkeypatch, virtual_time):
     fake = FakeWorkday(virtual_time)
 
@@ -688,6 +715,35 @@ def test_a_retry_with_no_time_left_keeps_the_first_failure(monkeypatch):
     calls, counts = _flaky_scan(monkeypatch, first_pass=1, retry=pacing.CUTOFF_SECONDS)
     assert calls["t1"] == 2 and calls["t0"] == 1
     assert counts["failed"] == 2 and counts["success"] == 10 and "deferred" not in counts
+
+
+def test_a_retry_cut_at_the_deadline_replaces_the_first_failure(monkeypatch):
+    clock, calls = SharedTime(), Counter()
+    monkeypatch.setattr(pacing, "time", clock)
+    monkeypatch.setattr(run_ingest, "RETRY_PAUSE", 0)
+    transport = httpx.MockTransport(lambda request: httpx.Response(200))
+    monkeypatch.setattr(run_ingest, "client", lambda: httpx.Client(transport=transport))
+
+    def fetch(c, co):
+        calls[co["ats_token"]] += 1
+        if co["ats_token"] != "t0":
+            return []
+        if calls["t0"] == 1:
+            raise httpx.ReadTimeout("slow")
+        c.get("https://x.test/list")
+        clock.now = pacing.CUTOFF_SECONDS
+        c.get("https://x.test/job")
+
+    monkeypatch.setitem(run_ingest.BOARD_FETCHERS, "fakeats", fetch)
+    reg = {"fakeats": {f"t{i}": {"name": f"Co {i}", "fails": 0} for i in range(12)}}
+    unread, metrics = set(), IngestMetrics()
+    run_ingest.scan_boards(reg, workers=1, verbose=False, unread_boards=unread, metrics=metrics)
+    assert calls["t0"] == 2
+    assert unread == {("fakeats", "t0")}
+    counts = metrics.as_dict()["boards"]["fakeats"]
+    assert counts["deferred"] == 1 and "failed" not in counts
+    entry = reg["fakeats"]["t0"]
+    assert entry["fails"] == 0 and "last_try" not in entry and "last_asked" in entry
 
 
 def test_no_retry_after_a_main_pass_that_overran(monkeypatch):
