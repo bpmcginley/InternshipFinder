@@ -26,6 +26,17 @@ class RobotsDisallowed(Exception):
     """
 
 
+class BoardDeferred(Exception):
+    """A board left for a later scan before it was read: its server group had refused too many
+    requests, or there were too few requests or too little time left (see pacing). It says nothing
+    about the board, so it is never counted as a failure.
+
+    started is set when the board's reading had begun and was given up.
+    """
+
+    started = False
+
+
 ROBOTS_TIMEOUT = 8.0
 _ROBOTS: dict[str, list[tuple[str, str]]] = {}
 
@@ -83,6 +94,8 @@ def robots_allows(c, base: str, path: str) -> bool:
             if "<html" in body[:400].lower():
                 body = ""
             _ROBOTS[base] = robots_rules(body)
+        except BoardDeferred:
+            raise  # never asked, so there is no answer to remember
         except Exception as e:
             console_exception("[sources] robots lookup failed", type(e).__name__)
             _ROBOTS[base] = []  # nothing said is nothing forbidden
@@ -243,6 +256,7 @@ STOP_REASONS = frozenset(
         "dry_pages",  # Workday: past CORE_OFFSET, pages in a row held no internship
         "row_limit",  # one request whose row limit was filled, so more may exist
         "quota",  # a paid search quota ran out before the plan was done
+        "detail_throttle",  # Workday: refused or out of time during the job detail pages
     }
 )
 

@@ -65,7 +65,7 @@ def test_systemic_throttle_leaves_retry_budget_for_other_providers(monkeypatch, 
     monkeypatch.setattr(run_ingest, "RETRY_PAUSE", 0)
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
 
-    def fetch(c, jobs, workers):
+    def fetch(c, jobs, workers, **_):
         calls.append([ats for ats, _, _ in jobs])
         return {(ats, token): _status(429) if len(calls) == 1 else [] for ats, token, _ in jobs}
 
@@ -85,7 +85,7 @@ def test_provider_outages_do_not_repeat_or_displace_isolated_retries(monkeypatch
     monkeypatch.setattr(run_ingest, "RETRY_PAUSE", 0)
     monkeypatch.setenv("GITHUB_ACTIONS", "true")
 
-    def fetch(c, jobs, workers):
+    def fetch(c, jobs, workers, **_):
         calls.append([ats for ats, _, _ in jobs])
         results = {}
         for ats, token, _ in jobs:
@@ -186,29 +186,6 @@ def test_cause_names_status_or_error_type():
     assert not run_ingest._transient(_status(404)) and not run_ingest._transient(ValueError())
 
 
-def test_a_throttled_ats_runs_in_its_own_smaller_pool(monkeypatch):
-    import threading, time
-
-    monkeypatch.setattr(run_ingest, "RETRY_PAUSE", 0)
-    monkeypatch.setitem(run_ingest.ATS_WORKERS, "slowats", 2)
-    live, peak, lock = [0], [0], threading.Lock()
-
-    def fetch(c, co):
-        with lock:
-            live[0] += 1
-            peak[0] = max(peak[0], live[0])
-        time.sleep(0.02)
-        with lock:
-            live[0] -= 1
-        return []
-
-    monkeypatch.setitem(run_ingest.BOARD_FETCHERS, "slowats", fetch)
-    reg = _reg("slowats", 10)
-    run_ingest.scan_boards(reg, workers=8, verbose=False)
-    assert peak[0] <= 2
-    assert all(e["fails"] == 0 for e in reg["slowats"].values())
-
-
 def test_success_records_last_ok():
     reg = _reg("greenhouse", 1)
     now = datetime(2026, 12, 26, 1, 35, 2, 987654, tzinfo=timezone.utc)
@@ -228,6 +205,22 @@ def test_scan_order_puts_unread_then_oldest_first():
         ("greenhouse", "e", {"fails": 2, "last_try": "2026-12-25T01:00:00+00:00"}),
     ]
     assert [tok for _, tok, _ in scan_order(todo)] == ["w", "b", "d", "c", "e", "a"]
+
+
+def test_scan_order_puts_a_board_asked_since_behind_the_others():
+    todo = [
+        ("greenhouse", "given-up", {"last_asked": "2026-12-26T00:00:00+00:00"}),
+        (
+            "greenhouse",
+            "both",
+            {"last_try": "2026-12-20T00:00:00+00:00", "last_asked": "2026-12-25T06:00:00+00:00"},
+        ),
+        ("greenhouse", "read", {"last_try": "2026-12-25T00:00:00+00:00"}),
+        ("greenhouse", "old-registry", {}),
+        ("greenhouse", "broken", {"last_asked": 7}),
+    ]
+    order = [tok for _, tok, _ in scan_order(todo)]
+    assert order == ["old-registry", "broken", "read", "both", "given-up"]
 
 
 def test_scan_order_survives_a_last_try_of_the_wrong_shape():
@@ -442,6 +435,36 @@ def test_refusals_do_not_count_as_the_platform_answering(monkeypatch, timeouts, 
     slow = {f"t{i}" for i in range(8, 8 + timeouts)}
     assert stamped == others | (slow if stamped_timeouts else set())
     assert unread == {f"t{i}" for i in range(8)} | slow
+
+
+@pytest.mark.parametrize("ats", ["greenhouse", "icims"])
+def test_a_platform_that_forbids_most_boards_is_refusing_them(monkeypatch, ats):
+    # Seven 403s and a 429 of twelve: a block on the caller, so no board had its turn.
+    def answer(i):
+        return _status(403) if i < 7 else _status(429) if i == 7 else None
+
+    stamped, unread = _scan_answering(monkeypatch, ats, 12, answer)
+    assert unread == {f"t{i}" for i in range(8)}
+    assert stamped == {f"t{i}" for i in range(8, 12)}
+
+
+def test_one_forbidden_board_is_still_a_failed_board(monkeypatch):
+    stamped, unread = _scan_answering(
+        monkeypatch, "greenhouse", 12, lambda i: _status(403) if i == 0 else None
+    )
+    assert stamped == {f"t{i}" for i in range(12)}
+    assert unread == set()
+
+
+def test_the_second_look_still_counts_forbidden_boards(monkeypatch):
+    # Every board handed to it has failed, so their share says nothing about the platform.
+    def fetch(c, co):
+        raise _status(403)
+
+    monkeypatch.setitem(run_ingest.BOARD_FETCHERS, "fakeats", fetch)
+    reg = _reg("fakeats", 12)
+    run_ingest.scan_boards(reg, workers=1, verbose=False, systemic_guard=False)
+    assert all(e["fails"] == 1 for e in reg["fakeats"].values())
 
 
 def test_an_outage_is_not_held_longer_outside_rationed_platforms(monkeypatch):

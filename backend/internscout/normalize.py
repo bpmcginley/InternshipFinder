@@ -6,6 +6,7 @@ import re
 from datetime import datetime, timezone
 from urllib.parse import unquote
 from .classify import classify, stage_of, SECTOR_FIELDS, employer_research_field
+from .config import PROFILE
 from .region import evaluate_locations
 
 # "Spring Boot" and "fall under" are not terms
@@ -40,6 +41,26 @@ def parse_term_from_text(text: str):
     season = _SEASON_NAME.get(m.group(1).lower(), m.group(1).capitalize()) if m else None
     year = int(y.group(1)) if y else None
     return season, year
+
+
+def term_ok(season, year) -> bool:
+    wanted = set(PROFILE.terms)
+    if season and year:
+        return (season, year) in wanted
+    # undetermined term: keep (dashboard can filter) unless a wrong year is known
+    if year and (any(y == year for _, y in wanted) is False):
+        return False
+    return True
+
+
+def title_term_is_over(title: str) -> bool:
+    """Whether the title alone means the pipeline will turn the posting away for its term.
+
+    A year in the title beats every other source of the term in normalize(), so nothing on the
+    posting's own page can bring it back.
+    """
+    season, year = parse_term_from_text((title or "").strip())
+    return year is not None and not term_ok(season, year)
 
 
 # A season and a year written next to each other ("Summer 2027", "2027 Summer"). This is the only

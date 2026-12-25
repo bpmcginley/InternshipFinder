@@ -136,7 +136,6 @@ def test_board_exception_log_is_opt_in_and_only_reports_type(monkeypatch, capsys
 @pytest.mark.parametrize("stream_error", [BrokenPipeError, RuntimeError])
 def test_board_diagnostic_stream_failure_keeps_results_and_shuts_down(monkeypatch, stream_error):
     monkeypatch.setenv("INTERNSCOUT_LOG_FORMAT", "json")
-    monkeypatch.setattr(run_ingest, "ATS_WORKERS", {"separate": 1})
     failure = ValueError("synthetic board failure")
     success = run_ingest.BoardItems([{"title": "Example intern"}], complete=True)
     started, stopped, writes = [], [], []
@@ -156,17 +155,17 @@ def test_board_diagnostic_stream_failure_keeps_results_and_shuts_down(monkeypatc
             raise stream_error("synthetic output failure")
 
     def fetch(c, ats, co):
-        if ats == "separate":
+        if ats == "workday":
             raise failure
         return success
 
     monkeypatch.setattr(run_ingest, "ThreadPoolExecutor", TrackedExecutor)
     monkeypatch.setattr(run_ingest, "_fetch_board", fetch)
-    jobs = [("separate", "failure", {}), ("other", "success", {})]
+    jobs = [("workday", "acme|wd12|Jobs", {}), ("other", "success", {})]
     with redirect_stdout(UnavailableStream()):
         results = run_ingest._fetch_boards(None, jobs, workers=2)
 
-    assert results["separate", "failure"] is failure
+    assert results["workday", "acme|wd12|Jobs"] is failure
     assert results["other", "success"] is success
     assert len(started) == 2
     assert stopped == started

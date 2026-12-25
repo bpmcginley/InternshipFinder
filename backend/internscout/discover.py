@@ -1,10 +1,11 @@
 """ATS auto-discovery: pull job-board tokens out of apply URLs and keep a registry of
 boards to scan whole on every run (backend/data/ats_registry.json, committed by CI).
 
-Registry shape: {ats: {token: {"name", "quant", "sector", "fails", "added", "last_ok", "last_try"}}}
-last_ok is when the board was last read successfully; last_try is when it last gave any answer that
-was not "too busy" (429), a robots.txt refusal or an outage across its platform, and only sets the
-scan order. Both are UTC.
+Registry shape: {ats: {token: {"name", "quant", "sector", "fails", "added", "last_ok", "last_try",
+"last_asked"}}}
+last_ok is when the board was last read successfully; last_try is when it last had its turn (see
+record_try); last_asked is when a reading of it was last begun and given up (see record_asked). The
+last two only set the scan order, and are missing until they first happen. All three are UTC.
 sector is an employer label (health, nonprofit, quant_finance, ...); it never changes the score.
 Workday tokens are "tenant|wdN|site".
 """
@@ -570,7 +571,9 @@ def scan_order(todo: list[tuple[str, str, dict]]) -> list[tuple[str, str, dict]]
 
     Some platforms answer only the first requests of a run and turn the rest away as too busy, so
     in a fixed order the same boards were read every time and the others never. A failed answer
-    counts as a turn too, so a dead board cannot hold a place at the front.
+    counts as a turn too, so a dead board cannot hold a place at the front, and so does being the
+    first board of a Workday server group (record_asked). Any other board that was refused, given
+    up or caught in an outage keeps its place (see record_try).
     """
     platforms: dict[str, int] = {}
     for ats, _, _ in todo:
@@ -579,17 +582,37 @@ def scan_order(todo: list[tuple[str, str, dict]]) -> list[tuple[str, str, dict]]
 
     def key(board):
         ats, _, entry = board
-        return platforms[ats], _read_stamp(entry.get("last_try")) or never
+        stamps = (_read_stamp(entry.get(k)) for k in ("last_try", "last_asked"))
+        return platforms[ats], max(stamp or never for stamp in stamps)
 
     return sorted(todo, key=key)
 
 
 def record_try(reg: dict, ats: str, token: str, now: datetime | None = None) -> None:
     """Note that a board had its turn. Apart from record_result because a failure is not counted
-    while the whole platform is failing, and the board has still been asked."""
+    while the whole platform is failing, and the board has still been asked.
+
+    scan_boards leaves this out when the answer was not about the board: a refusal (429, or 403 from
+    a platform refusing most boards), a robots.txt refusal, a deferred board, or
+    a timeout or 5xx while at least half of its platform (for Workday, its server group) was failing
+    that way. Stamping an outage would send every board it hit to the back of the queue.
+    """
     entry = reg.get(ats, {}).get(token)
     if entry is not None:
         entry["last_try"] = _stamp(now)
+
+
+def record_asked(reg: dict, ats: str, token: str, now: datetime | None = None) -> None:
+    """Note that a board was started and got no answer about itself, so last_try stays as it is, but
+    it has to go to the back of the queue or it could use up every scan.
+
+    In a Workday server group that is only the first board started in a scan, whatever stopped it:
+    a refusal, the group's requests, the time or an outage. It had everything the group could give.
+    A later board may have been stopped by what the ones before it used, so it keeps its place and
+    is nearer the front next time. On other platforms it is any board cut off by the clock."""
+    entry = reg.get(ats, {}).get(token)
+    if entry is not None:
+        entry["last_asked"] = _stamp(now)
 
 
 def record_result(

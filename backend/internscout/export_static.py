@@ -341,9 +341,9 @@ COLLAPSE_RATIO = 0.5
 COLLAPSE_FLOOR = 3
 # How long a listing may be shown after the last run that actually saw it on the board.
 CARRY_DAYS = 2
-# For a board run_ingest.scan_boards reports as unread. On a platform that answers only some boards
-# per run it can be more than a day before a board's turn comes round again.
-UNREAD_CARRY_DAYS = 4
+# For a board run_ingest.scan_boards reports as unread. Workday answers only some boards per run,
+# and it can take about a week for a board's turn to come round again.
+UNREAD_CARRY_DAYS = 10
 
 
 def hold_days(unread: bool) -> int:

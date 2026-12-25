@@ -119,6 +119,7 @@ class IngestMetrics:
         self.export = None
         self.throttle = {}
         self.coverage = {}
+        self.pacing = {}
 
     def count(self, stage: str, count: int = 1, *, source: str | None = None):
         if stage not in STAGES:
@@ -151,12 +152,13 @@ class IngestMetrics:
 
         The board token is hashed so reports cannot accidentally publish a URL or token.
         Pass an HTTP status or exception class as cause, never str(exception).
-        Successful empty boards are distinct from failed or blocked boards.
+        Successful empty boards are distinct from failed or blocked boards. A deferred board was
+        left for a later scan before it was read, so it is counted but is not listed as a failure.
         `scan` is the adapter's page counts (sources.common.ScanCounts.as_dict); keys it leaves
         out were not measured and stay out of the report.
         """
-        if status not in {"success", "failed", "blocked"}:
-            raise ValueError("board status must be success, failed or blocked")
+        if status not in {"success", "failed", "blocked", "deferred"}:
+            raise ValueError("board status must be success, failed, blocked or deferred")
         count = _count(count)
         board_id = sha256(str(board).encode("utf-8")).hexdigest()[:16]
         result = {"status": status, "returned": count, "cause": _label(cause) if cause else None}
@@ -191,13 +193,15 @@ class IngestMetrics:
             result["scan"] = _scan(scan)
         self.sources[_label(source)] = result
 
-    def scan_health(self, throttle: dict, coverage: dict) -> None:
-        """Record the board scan's rate limits (ThrottleLog.as_dict) and discover.coverage.
+    def scan_health(self, throttle: dict, coverage: dict, pacing: dict | None = None) -> None:
+        """Record the board scan's rate limits (ThrottleLog.as_dict), discover.coverage and
+        pacing.Pacer.as_dict.
 
-        Both are keyed only by platform or shared host names, so nothing here names a board.
+        All are keyed only by platform or shared host names, so nothing here names a board.
         """
         self.throttle = dict(throttle)
         self.coverage = dict(coverage)
+        self.pacing = dict(pacing or {})
 
     def export_result(
         self,
@@ -222,6 +226,8 @@ class IngestMetrics:
             bucket["returned"] += result["returned"]
             if result.get("complete"):
                 bucket["complete"] += 1
+            if result["status"] == "deferred":
+                continue
             if result["status"] != "success":
                 failures.append({"source": source, "board_id": board_id, **result})
             elif result["returned"] == 0:
@@ -285,6 +291,7 @@ class IngestMetrics:
             "export": dict(self.export) if self.export is not None else None,
             "throttle": dict(self.throttle),
             "coverage": dict(self.coverage),
+            "pacing": dict(self.pacing),
             "discrepancies": discrepancies,
             "limits": [
                 "board_scans covers successful board scans only. A key missing there was "

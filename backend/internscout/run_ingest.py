@@ -16,7 +16,6 @@ import time
 import httpx
 from collections import Counter
 from datetime import date, datetime, timezone
-from email.utils import parsedate_to_datetime
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from .console_log import console, console_exception
 from .sources import (
@@ -29,7 +28,8 @@ from .sources import (
     BOARD_FETCHERS,
 )
 from .sources.base import client
-from .sources.common import RobotsDisallowed, ScanCounts, failure_cause
+from .sources.common import BoardDeferred, RobotsDisallowed, ScanCounts, failure_cause
+from .sources.workday import host_of
 from .sources.github_lists import parse_fixture
 from .config import (
     GOOGLE_JOBS_QUERIES,
@@ -56,6 +56,7 @@ from .discover import (
     record_closed,
     scan_order,
     record_try,
+    record_asked,
     coverage,
     prune,
     refused_count,
@@ -63,7 +64,9 @@ from .discover import (
 from .probe import probe_boards
 from .geo import save_cache
 from .scan_evidence import employers_covered
-from .throttle_log import ThrottleLog
+from .throttle_log import ThrottleLog, throttle_key
+from . import pacing
+from .pacing import PacedClient, Pacer, retry_after
 from .pipeline import run
 from .ingest_metrics import IngestMetrics
 
@@ -80,11 +83,7 @@ RETRY_MAX = 400  # a retry pass is not allowed to double the length of the run
 # runner's address range, an API change), and the registry must not read that as its boards dying.
 SYSTEMIC_SHARE = 0.5
 SYSTEMIC_MIN_BOARDS = 10
-# Workday throttles by caller, not by tenant: with the retry in place, the run of 2026-09-18 still
-# saw 70 Workday boards answer 429 (of 118 Workday failures, the rest mostly 422 for a dead site
-# name), and more boards failed transiently than the retry cap would take. So Workday boards run in
-# a pool of their own, at most this many at a time, beside the main pool rather than inside it.
-ATS_WORKERS = {"workday": 6}
+SCAN_EVERY = 6 * 3600  # seconds between scheduled scans (.github/workflows/ingest.yml)
 # Platforms that have refused most of their boards in a run, so their boards are read in rotation
 # and rows can be more than a day old before a failure arrives.
 RATIONED = frozenset({"greenhouse", "workday", "workable"})
@@ -116,18 +115,7 @@ def _transient(e: Exception) -> bool:
 def _can_retry_this_run(error: Exception, now: datetime) -> bool:
     if not isinstance(error, httpx.HTTPStatusError):
         return True
-    value = error.response.headers.get("Retry-After", "").strip()
-    if not value:
-        return True
-    if value.isascii() and value.isdecimal():
-        if len(value) > 10:
-            return False
-        return int(value) <= RETRY_PAUSE
-    try:
-        retry_at = parsedate_to_datetime(value)
-    except (ValueError, OverflowError):
-        return False
-    return retry_at.tzinfo is not None and (retry_at - now).total_seconds() <= RETRY_PAUSE
+    return retry_after(error.response, now) <= RETRY_PAUSE
 
 
 class BoardItems(list):
@@ -146,25 +134,73 @@ def _fetch_board(c, ats, co):
     # A fresh set of page counts per attempt, so a retried board reports only the attempt that
     # counted. The worker thread writes it; the coordinator reads it once the future is done.
     counts = co["_counts"] = ScanCounts()
-    items = BOARD_FETCHERS[ats](c, co)
+    try:
+        items = BOARD_FETCHERS[ats](c, co)
+    except BoardDeferred as e:
+        e.started = True
+        raise
+    except Exception:
+        if not getattr(c, "cut", False):
+            raise
+    if getattr(c, "cut", False):
+        # Whatever came back is short of the pages that were not asked for.
+        late = BoardDeferred("time")
+        late.started = True
+        raise late
     return BoardItems(items, complete=co.get("_scan_complete") is True, counts=counts)
 
 
-def _fetch_boards(c, jobs: list, workers: int) -> dict:
-    """(ats, token) -> the board's items, or the exception it raised."""
+def _paced_group(ats: str, token: str) -> str | None:
+    """The Workday server group whose queue a board waits in, or None for the shared pool."""
+    if ats != "workday":
+        return None
+    try:
+        return throttle_key(httpx.URL(host_of(token)[0]).host)
+    except (ValueError, httpx.InvalidURL):
+        return None  # a token that is not a Workday board; its own fetch reports that
+
+
+def _in_turn(todo: list, now: datetime) -> list:
+    """The boards with a different platform first each scan. The shared pool takes them in this
+    order, so when time runs out it is not the same platforms that go without."""
+    platforms = list(dict.fromkeys(ats for ats, _, _ in todo))
+    first = int(now.timestamp() // SCAN_EVERY) % max(1, len(platforms))
+    place = {ats: i for i, ats in enumerate(platforms[first:] + platforms[:first])}
+    return sorted(todo, key=lambda board: place[board[0]])
+
+
+def _fetch_boards(
+    c, jobs: list, workers: int, pacer: Pacer | None = None, retry: bool = False
+) -> dict:
+    """(ats, token) -> the board's items, or the exception it raised.
+
+    Each Workday server group is read by one thread of its own, in the order given, so a group that
+    is waiting or refusing holds up nobody else. Every other board shares one pool.
+    """
+    pacer = pacer or Pacer()
+
+    def fetch(group, ats, co):
+        pacer.check_time(retry)
+        if group is None:
+            return _fetch_board(pacer.timed(c), ats, co)
+        pacer.start_board(group)
+        return _fetch_board(PacedClient(c, pacer, group), ats, co)
+
     groups: dict = {}
-    for j in jobs:
-        groups.setdefault(j[0] if j[0] in ATS_WORKERS else None, []).append(j)
+    for ats, tok, co in jobs:
+        groups.setdefault(_paced_group(ats, tok), []).append((ats, tok, co))
     res, pools, futs = {}, [], {}
     try:
-        for key, js in groups.items():
-            ex = ThreadPoolExecutor(max_workers=min(workers, ATS_WORKERS[key]) if key else workers)
+        for group, js in groups.items():
+            ex = ThreadPoolExecutor(max_workers=1 if group else workers)
             pools.append(ex)
             for ats, tok, co in js:
-                futs[ex.submit(_fetch_board, c, ats, co)] = (ats, tok)
+                futs[ex.submit(fetch, group, ats, co)] = (ats, tok)
         for f in as_completed(futs):
             try:
                 res[futs[f]] = f.result()
+            except BoardDeferred as e:
+                res[futs[f]] = e
             except Exception as e:
                 res[futs[f]] = e
                 console_exception("[boards] board fetch failed", type(e).__name__)
@@ -183,6 +219,7 @@ def scan_boards(
     completed_boards: set | None = None,
     metrics=None,
     unread_boards: set | None = None,
+    started: float | None = None,
 ) -> list[dict]:
     """Fetch every registered board in parallel; records success/failure in the registry.
 
@@ -192,10 +229,15 @@ def scan_boards(
     counts unless it is a transient one (429, 5xx, a timeout), which says nothing about the board.
 
     unread_boards collects the boards whose rows the export should hold for longer: every board
-    whose final answer this run was HTTP 429, and on RATIONED platforms also a 5xx, timeout or
-    dropped connection. Elsewhere an outage usually takes the employer's job pages down with it.
+    whose final answer this run was a refusal, every board deferred before it was read
+    (BoardDeferred), every board cut short in its job details, and on RATIONED platforms also a
+    5xx, timeout or dropped connection. Elsewhere an outage usually takes the employer's job pages
+    down with it.
+
+    started is the pacing.time.monotonic() the scan's time limits count from, by default now.
     """
     todo = scan_order([(ats, tok, e) for ats, tok, e in boards(reg) if ats in BOARD_FETCHERS])
+    todo = _in_turn(todo, datetime.now(timezone.utc))
     jobs = [
         (
             ats,
@@ -216,12 +258,16 @@ def scan_boards(
     size = Counter(ats for ats, _, _ in jobs)
     t0 = time.monotonic()
     throttle_log = ThrottleLog()
+    pacer = Pacer(started=started)
     with client() as c:
         # Some tests stand in a client that has no hooks.
         hooks = getattr(c, "event_hooks", None)
         if hooks is not None:
             c.event_hooks = {**hooks, "response": [*hooks["response"], throttle_log.observe]}
-        res = _fetch_boards(c, jobs, workers)
+        res = _fetch_boards(c, jobs, workers, pacer=pacer)
+        # A deferred board was not asked, so it has no part in how its platform is judged.
+        left = Counter(ats for (ats, _), r in res.items() if isinstance(r, BoardDeferred))
+        asked = {ats: n - left[ats] for ats, n in size.items()}
         transient = [
             j
             for j in jobs
@@ -234,17 +280,33 @@ def scan_boards(
         deferred = {
             ats
             for ats, count in outages.items()
-            if size[ats] >= SYSTEMIC_MIN_BOARDS and count >= SYSTEMIC_SHARE * size[ats]
+            if asked[ats] >= SYSTEMIC_MIN_BOARDS and count >= SYSTEMIC_SHARE * asked[ats]
         }
         now = datetime.now(timezone.utc)
         again = [
             (ats, tok, co)
             for ats, tok, co in transient
-            if ats not in deferred and _can_retry_this_run(res[ats, tok], now)
+            # A paced board was already asked again after each refusal, and gets one turn a scan.
+            if ats not in deferred
+            and not _paced_group(ats, tok)
+            and _can_retry_this_run(res[ats, tok], now)
         ][:RETRY_MAX]
+        try:
+            pacer.check_time(retry=True)
+        except BoardDeferred:
+            again = []
         if again:
             time.sleep(RETRY_PAUSE)
-            res.update(_fetch_boards(c, again, RETRY_WORKERS))
+            retried = _fetch_boards(c, again, RETRY_WORKERS, pacer=pacer, retry=True)
+            # A retry there was no time to start leaves the board with the failure it had.
+            res.update(
+                {
+                    k: r
+                    for k, r in retried.items()
+                    if not isinstance(r, BoardDeferred) or r.started
+                }
+            )
+            left = Counter(ats for (ats, _), r in res.items() if isinstance(r, BoardDeferred))
     if deferred and verbose:
         console(
             f"[boards] deferred same-run retries for widespread transient failures: {', '.join(sorted(deferred))}",
@@ -252,7 +314,7 @@ def scan_boards(
         )
         if os.environ.get("GITHUB_ACTIONS") == "true":
             for ats in sorted(deferred):
-                if throttled[ats] >= SYSTEMIC_SHARE * size[ats]:
+                if throttled[ats] >= SYSTEMIC_SHARE * asked[ats]:
                     title = "Listing provider rate limited"
                     reason = f"{throttled[ats]} of {size[ats]} boards returned HTTP 429"
                 else:
@@ -262,36 +324,79 @@ def scan_boards(
                     f"::warning title={title}::{ats}: {reason}. "
                     "Retries were deferred; coverage is reduced. Check the ingest report before expanding coverage."
                 )
+    # What follows is judged for each host: a Workday server group, or any other platform whole. One
+    # group can refuse or be down while the rest of Workday answers.
+    host = {(ats, tok): _paced_group(ats, tok) or ats for ats, tok in res}
+    asked_of, failed_of, barred, elsewhere = Counter(), Counter(), Counter(), Counter()
     for (ats, tok), r in res.items():
+        if isinstance(r, BoardDeferred):
+            continue
+        h = host[ats, tok]
+        asked_of[h] += 1
         if isinstance(r, RobotsDisallowed):
             closed[ats] += 1
         elif isinstance(r, Exception):
             failed[ats] += 1
+            failed_of[h] += 1
             causes.setdefault(ats, Counter())[_cause(r)] += 1
-    systemic = {
-        a
-        for a, n in failed.items()
-        if size[a] >= SYSTEMIC_MIN_BOARDS and n >= SYSTEMIC_SHARE * size[a]
-    }
-    if not systemic_guard:
-        systemic = set()
-    # A timeout or 5xx is a board's turn only if its platform was otherwise answering. In an outage
+            barred[h] += _cause(r) in ("403", "429")
+            elsewhere[h] += _cause(r) == "403" or _transient(r)
+
+    def widespread(h: str, n: int) -> bool:
+        """Whether n failures at a host are too many to be about its boards."""
+        if not systemic_guard:
+            return False
+        if asked_of[h] >= SYSTEMIC_MIN_BOARDS:
+            return n >= SYSTEMIC_SHARE * asked_of[h]
+        # A Workday group can be small, and any host can have run out of time after a few boards.
+        # Then it takes every board that was asked failing, in the way a refusal or an outage does.
+        few = h not in size or asked_of[h] < size[h]
+        return few and asked_of[h] > 1 and n > 0 and elsewhere[h] == asked_of[h]
+
+    systemic = {h for h, n in failed_of.items() if widespread(h, n)}
+    # A host that answers 403 or 429 to at least half the boards it was asked for is refusing the
+    # caller, so there a 403 says no more about a board than a 429 does. Elsewhere it is an answer.
+    barring = {h for h, n in barred.items() if widespread(h, n)}
+
+    def refused(board, r) -> bool:
+        return isinstance(r, Exception) and (
+            _cause(r) == "429" or (_cause(r) == "403" and host[board] in barring)
+        )
+
+    # A timeout or 5xx is a board's turn only if its host was otherwise answering. In an outage
     # stamping them would send every board it hit to the back of the queue. Refusals say nothing
     # either way, so they are left out of the share.
     answered, unanswered = Counter(), Counter()
-    for (ats, tok), r in res.items():
-        if isinstance(r, RobotsDisallowed) or (isinstance(r, Exception) and _cause(r) == "429"):
+    for board, r in res.items():
+        if isinstance(r, (RobotsDisallowed, BoardDeferred)) or refused(board, r):
             continue
-        answered[ats] += 1
+        answered[host[board]] += 1
         if isinstance(r, Exception) and _transient(r):
-            unanswered[ats] += 1
+            unanswered[host[board]] += 1
     down = {a for a, n in unanswered.items() if n >= SYSTEMIC_SHARE * answered[a]}
+    # The first board of each Workday group's queue. It always goes to the back (see record_asked).
+    first: dict[str, tuple[str, str]] = {}
+    for ats, tok, _ in jobs:
+        if _paced_group(ats, tok):
+            first.setdefault(host[ats, tok], (ats, tok))
     for (ats, tok), r in res.items():
-        # A 429 is the board not getting its turn, so it stays near the front for the next run.
-        throttle = isinstance(r, Exception) and _cause(r) == "429"
+        if isinstance(r, BoardDeferred):
+            if metrics is not None:
+                metrics.board_result(ats, tok, "deferred")
+            if unread_boards is not None:
+                unread_boards.add((ats, tok))
+            if r.started and first.get(host[ats, tok], (ats, tok)) == (ats, tok):
+                record_asked(reg, ats, tok)
+            continue
+        # A refusal is the board not getting its turn, so it stays near the front for the next run,
+        # unless it was the first of its group.
+        throttle = refused((ats, tok), r)
         flaky = not throttle and isinstance(r, Exception) and _transient(r)
-        if not (throttle or isinstance(r, RobotsDisallowed) or (flaky and ats in down)):
+        outage = host[ats, tok] in down
+        if not (throttle or isinstance(r, RobotsDisallowed) or (flaky and outage)):
             record_try(reg, ats, tok)
+        elif first.get(host[ats, tok]) == (ats, tok):
+            record_asked(reg, ats, tok)
         if isinstance(r, RobotsDisallowed):
             if metrics is not None:
                 metrics.board_result(ats, tok, "blocked", cause="robots")
@@ -304,11 +409,15 @@ def scan_boards(
                 metrics.board_result(ats, tok, "failed", cause=_cause(r))
             if unread_boards is not None and (throttle or (flaky and ats in RATIONED)):
                 unread_boards.add((ats, tok))
-            if ats not in systemic and not throttle and (systemic_guard or not _transient(r)):
+            counted = systemic_guard or not _transient(r)
+            if host[ats, tok] not in systemic and not throttle and counted:
                 record_result(reg, ats, tok, False)
         else:
+            counts = getattr(r, "counts", None)
+            if unread_boards is not None and counts and counts.stops["detail_throttle"]:
+                # Some rows may lack the location that only their detail page gives.
+                unread_boards.add((ats, tok))
             if metrics is not None:
-                counts = getattr(r, "counts", None)
                 metrics.board_result(
                     ats,
                     tok,
@@ -324,7 +433,14 @@ def scan_boards(
             per_ats[ats] += len(r)
     health = coverage(reg, datetime.now(timezone.utc))
     if metrics is not None:
-        metrics.scan_health(throttle_log.as_dict(), health)
+        metrics.scan_health(throttle_log.as_dict(), health, pacer.as_dict())
+    shut = {h: g["refused"] for h, g in pacer.as_dict().items() if g["stopped"] == "refused"}
+    if shut and verbose and os.environ.get("GITHUB_ACTIONS") == "true":
+        print(
+            f"::warning title=Listing provider rate limited::workday: {left['workday']} of "
+            f"{size['workday']} boards left for a later scan; {sum(shut.values())} requests "
+            f"refused by {', '.join(shut)}."
+        )
     # verify_registry's second look is quiet and holds only the boards that just failed, so its
     # coverage says nothing about the platforms.
     if verbose and os.environ.get("GITHUB_ACTIONS") == "true":
@@ -346,6 +462,8 @@ def scan_boards(
             for a, k in sorted(causes.items(), key=lambda x: -failed[x[0]])
         }
         console(f"[boards] failure causes {why}")
+        if left:
+            console(f"[boards] deferred to a later scan {dict(left)}; pacing {pacer.as_dict()}")
         if systemic:
             console(
                 f"[boards] not aged this run, failing on half their boards or more: {sorted(systemic)}"
@@ -370,6 +488,7 @@ def main():
     )
     args = ap.parse_args()
 
+    started = pacing.time.monotonic()
     metrics = IngestMetrics()
     raw: list[dict] = []
     completed_boards: set[tuple[str, str]] = set()
@@ -419,6 +538,7 @@ def main():
                 completed_boards=completed_boards,
                 metrics=metrics,
                 unread_boards=unread_boards,
+                started=started,
             )
         if args.public or do_all:  # government feeds: no ATS boards to discover from these
             # was: fetch_usajobs() + fetch_nyc_jobs(). UHN is one employer's own site, read the same way.
