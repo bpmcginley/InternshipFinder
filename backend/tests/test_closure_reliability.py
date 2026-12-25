@@ -190,7 +190,7 @@ def test_cli_partial_modes_pass_only_explicit_board_evidence(monkeypatch, flag):
     monkeypatch.setattr(run_ingest, "fetch_github_lists", lambda **kw: [])
     monkeypatch.setattr(run_ingest, "fetch_google_jobs", lambda *a, **kw: [])
 
-    def scan(reg, workers, *, completed_boards, metrics=None):
+    def scan(reg, workers, *, completed_boards, metrics=None, unread_boards=None):
         completed_boards.add(("greenhouse", "complete"))
         return []
 

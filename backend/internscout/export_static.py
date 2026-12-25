@@ -28,12 +28,12 @@ from .config import PROFILE, REGION, BASELINE_STATES, wanted_states
 from .insights import extract, PATTERNS
 from .classify import STAGES, never_student, non_cyber_security, stage_of, years_of
 from .majors import majors_export
-from .normalize import listing_id
+from .normalize import listing_id, normalize_company
 from .dedupe import _canon_job, posting_key, recognized_icims_hosts, recognized_greenhouse_tenants
 from .pay import only_placeholder_amounts
 from .score import W
 from .region import evaluate_locations, explicitly_foreign
-from .scan_evidence import FULL_LIST, SEARCH_SCOPED, canonical, export_board
+from .scan_evidence import FULL_LIST, SEARCH_SCOPED, canonical, export_board, url_board
 from .sources.houseai import is_houseai_role_url
 
 DESC_CHARS = 1500
@@ -341,6 +341,13 @@ COLLAPSE_RATIO = 0.5
 COLLAPSE_FLOOR = 3
 # How long a listing may be shown after the last run that actually saw it on the board.
 CARRY_DAYS = 2
+# For a board run_ingest.scan_boards reports as unread. On a platform that answers only some boards
+# per run it can be more than a day before a board's turn comes round again.
+UNREAD_CARRY_DAYS = 4
+
+
+def hold_days(unread: bool) -> int:
+    return UNREAD_CARRY_DAYS if unread else CARRY_DAYS
 
 
 def previous_export(out_dir: str) -> list[dict]:
@@ -518,17 +525,28 @@ def _observed_keys(urls) -> set[str]:
     return {key for url in urls or () if (key := _canon_job(url))}
 
 
-def _absent_from_scan(listing: dict, completed: set, observed: set) -> bool:
+def _absent_from_scan(
+    listing: dict, completed: set, observed: set, completed_companies=None
+) -> bool:
     """Completion proves absence only for unobserved records within its scope.
 
     Older exports lack scope provenance; do not guess that a keyword search
     could have returned them. A full-board list does not need that provenance.
+
+    A link on the employer's own site names no board. On a full-list platform it is absent when
+    every board that employer has there was read to the end (completed_companies).
     """
-    if _canon_job(listing.get("apply_url")) in observed:
+    url = listing.get("apply_url")
+    if _canon_job(url) in observed:
         return False
     board = export_board(listing, completed)
     if not board:
-        return False
+        ats = listing.get("ats")
+        return (
+            url_board(url) is None
+            and ats in FULL_LIST
+            and (ats, normalize_company(listing.get("company_name"))) in (completed_companies or ())
+        )
     sources = listing.get("scan_sources")
     return board[0] in FULL_LIST or (isinstance(sources, list) and board[0] in sources)
 
@@ -561,6 +579,9 @@ def carry_open_boards(
     prev=None,
     completed_boards=None,
     observed_urls=None,
+    unread_boards=None,
+    unread_companies=None,
+    completed_companies=None,
 ) -> int:
     """Hold the listings of a board whose fetch collapsed this run, rather than deleting them.
 
@@ -579,7 +600,7 @@ def carry_open_boards(
     closing thirty of forty is not. Measured on that pair, this holds 2,114 of the 2,341.
 
     The hold is not open-ended. A carried listing keeps the last_seen of the run that really did
-    fetch it, so a board that is genuinely gone empties out after CARRY_DAYS and stays empty.
+    fetch it, so a board that is genuinely gone empties out after hold_days and stays empty.
     Carried listings are marked, so the dashboard can say the board did not answer this time.
 
     Complete scans close missing rows only within their scope. Observed posting URLs survive
@@ -588,6 +609,15 @@ def carry_open_boards(
     A board that failed, hit a page cap, or has no way to prove a full read keeps the old rule.
     House AI roles require current verification of country eligibility and deadline. Do not
     carry a role omitted by its parser as if its previous broad remote label were still valid.
+
+    unread_boards are the boards this run could not read (429 anywhere; also an outage on a rationed
+    platform). Each scan starts with the boards read longest ago, so a platform that refuses most
+    requests gets round to any one board only every few runs. Their rows are held however few they
+    are, for UNREAD_CARRY_DAYS, or they would leave the site and come back between reads. The next
+    complete read still closes what has really gone.
+    Some rows link to the employer's own site, which names no board. Those are matched through
+    unread_companies on platform and employer name instead, and completed_companies closes them
+    the same way (both from scan_evidence.employers_covered).
     """
     prev = previous_export(out_dir) if prev is None else prev
     today = today or datetime.now(timezone.utc).date()
@@ -599,6 +629,8 @@ def carry_open_boards(
     have_requisitions = {_requisition_key(x, icims_hosts, gh_tenants) for x in listings} - {None}
     completed = canonical(completed_boards)
     observed = _observed_keys(observed_urls)
+    not_read = canonical(unread_boards)
+    companies = unread_companies or set()
 
     # One stable listing can move between an employer's boards or change its URL.
     # A failed old board must not append a stale copy over the freshly fetched ID.
@@ -637,15 +669,20 @@ def carry_open_boards(
                 or (it.get("id") and it["id"] in have_ids)
             ):
                 continue
-            if not _seen_within(it.get("last_seen") or it.get("first_seen"), today, CARRY_DAYS):
+            unread = export_board(it, not_read) is not None or (
+                url_board(url) is None
+                and (it["ats"], normalize_company(it["company_name"])) in companies
+            )
+            stamp = it.get("last_seen") or it.get("first_seen")
+            if not _seen_within(stamp, today, hold_days(unread)):
                 continue  # the board has been quiet for days; it is not coming back
-            if _absent_from_scan(it, completed, observed):
+            if _absent_from_scan(it, completed, observed, completed_companies):
                 continue
             board = export_board(it, completed)
             seen = _canon_job(url) in observed
             # Positive URL observations and out-of-scope keyword scans do not
             # depend on an employer losing at least half of three postings.
-            if not (collapsed or seen or (board and board[0] in SEARCH_SCOPED)):
+            if not (collapsed or unread or seen or (board and board[0] in SEARCH_SCOPED)):
                 continue
             kept = _carried_listing(it)
             if kept is None:
@@ -668,6 +705,7 @@ def carry_search_finds(
     prev=None,
     completed_boards=None,
     observed_urls=None,
+    completed_companies=None,
 ) -> int:
     """Keep what the Google Jobs searches found until they have had a chance to find it again.
 
@@ -678,8 +716,9 @@ def carry_search_finds(
     blinded focus.py, which reads the last export to see which fields are still thin, to
     everything its own searches turned up.
 
-    So such a listing is carried from the last export for CARRY_DAYS after a search last saw it,
-    the same bound a board that failed to answer gets.
+    So such a listing is carried from the last export for CARRY_DAYS after a search last saw it.
+    carry_open_boards runs first, and may already have held it for longer because its board was
+    not read this run.
 
     Except when the posting's own board proves absence within the row's scope and the posting
     was not observed in raw input. Google-only rows have no keyword-adapter provenance, so a
@@ -707,7 +746,7 @@ def carry_search_finds(
             or (it.get("id") and it["id"] in have_ids)
         ):
             continue
-        if _absent_from_scan(it, completed, observed):
+        if _absent_from_scan(it, completed, observed, completed_companies):
             continue
         if not _seen_within(it.get("last_seen") or it.get("first_seen"), today, CARRY_DAYS):
             continue
@@ -730,7 +769,11 @@ def carry_search_finds(
 
 
 def closed_by_scan(
-    listings: list[dict], prev: list[dict], completed_boards, observed_urls=None
+    listings: list[dict],
+    prev: list[dict],
+    completed_boards,
+    observed_urls=None,
+    completed_companies=None,
 ) -> int:
     """How many of the last export's open rows this run's complete scans closed, for the log."""
     completed = canonical(completed_boards)
@@ -744,7 +787,7 @@ def closed_by_scan(
         if it.get("status") == "open"
         and it.get("apply_url")
         and it["apply_url"] not in have
-        and _absent_from_scan(it, completed, observed)
+        and _absent_from_scan(it, completed, observed, completed_companies)
     )
 
 
@@ -801,7 +844,14 @@ def discard_placeholder_paid_claims(listings: list[dict]) -> None:
             listing["insights"] = {key: value for key, value in ins.items() if key != "pay"}
 
 
-def export(out_dir: str, completed_boards=None, observed_urls=None) -> dict:
+def export(
+    out_dir: str,
+    completed_boards=None,
+    observed_urls=None,
+    unread_boards=None,
+    unread_companies=None,
+    completed_companies=None,
+) -> dict:
     """Write the static site data.
 
     completed_boards is the (ats, token) evidence run_ingest.scan_boards collected this run. CI
@@ -810,6 +860,9 @@ def export(out_dir: str, completed_boards=None, observed_urls=None) -> dict:
     proved closed. Without it (a standalone export) every board keeps the carry rules as before.
     observed_urls holds raw posting URLs seen this run, even when normalization could not place
     them; a complete list is not proof that those postings disappeared.
+    unread_boards is scan_boards' evidence of boards it could not read, and unread_companies the
+    employers that evidence covers entirely (see carry_open_boards). completed_companies are the
+    employers whose every board was read to the end.
     """
     init_db()
     os.makedirs(out_dir, exist_ok=True)
@@ -834,6 +887,9 @@ def export(out_dir: str, completed_boards=None, observed_urls=None) -> dict:
             prev=prev,
             completed_boards=completed_boards,
             observed_urls=observed_urls,
+            unread_boards=unread_boards,
+            unread_companies=unread_companies,
+            completed_companies=completed_companies,
         )
         held += carry_search_finds(
             listings,
@@ -841,8 +897,15 @@ def export(out_dir: str, completed_boards=None, observed_urls=None) -> dict:
             prev=prev,
             completed_boards=completed_boards,
             observed_urls=observed_urls,
+            completed_companies=completed_companies,
         )
-        closed = closed_by_scan(listings, prev, completed_boards, observed_urls=observed_urls)
+        closed = closed_by_scan(
+            listings,
+            prev,
+            completed_boards,
+            observed_urls=observed_urls,
+            completed_companies=completed_companies,
+        )
         correct_non_cyber_security_tags(listings)
         discard_legacy_grad_windows(listings)
         discard_placeholder_paid_claims(listings)
@@ -901,10 +964,7 @@ def export(out_dir: str, completed_boards=None, observed_urls=None) -> dict:
         f"[export] {carried} of {len(listings)} listings kept a first-seen date from the "
         f"last export; {sum(1 for x in listings if x['is_new'])} new in {NEW_DAYS} days"
     )
-    console(
-        f"[export] {held} listings held from the last export because their board came back "
-        f"with half or less of what it had"
-    )
+    console(f"[export] {held} listings held from the last export that this run did not fetch again")
     console(
         f"[export] {closed} listings from the last export left the site because a complete "
         f"scan of their board this run did not find them "

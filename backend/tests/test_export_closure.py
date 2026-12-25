@@ -8,16 +8,17 @@ its missing roles while a failed or capped board keeps them carried, as before.
 
 import json
 import sys
-from datetime import date
+from datetime import date, datetime, timedelta, timezone
 
 import httpx
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from internscout import export_static, pipeline, run_ingest
+from internscout import discover, export_static, pipeline, run_ingest
 from internscout.db import Base
 from internscout.export_static import carry_open_boards, carry_search_finds, previous_export
+from internscout.scan_evidence import employers_covered
 from internscout.sources import common
 
 TOKEN = "acme|wd1|Careers"
@@ -77,6 +78,8 @@ def fake_workday(titles, mode="complete"):
             return httpx.Response(404)  # no robots.txt, no detail pages
         if mode == "failed":
             return httpx.Response(503)
+        if mode == "limited":
+            return httpx.Response(429)
         body = json.loads(request.content)
         rows = list(titles) if body["searchText"] == "intern" else []
         if mode == "capped" and body["searchText"] == "intern":
@@ -104,21 +107,32 @@ def fake_workday(titles, mode="complete"):
     return handle
 
 
-def ingest(monkeypatch, tmp_path, run_no, titles, mode="complete", community=None):
-    """One CI run: a new database, the Workday board answering as told, then the export."""
+def ingest(
+    monkeypatch,
+    tmp_path,
+    run_no,
+    titles,
+    mode="complete",
+    community=None,
+    registry=None,
+    handler=None,
+):
+    """One CI run: a new database, the boards answering as told, then the export.
+
+    The registry is the one Workday board unless a test gives its own, with a handler for it."""
     engine = create_engine(f"sqlite:///{tmp_path / f'run{run_no}.db'}")
     Base.metadata.create_all(engine)
     sessions = sessionmaker(bind=engine, expire_on_commit=False)
     for mod in (pipeline, export_static):
         monkeypatch.setattr(mod, "SessionLocal", sessions)
         monkeypatch.setattr(mod, "init_db", lambda: None)
-    monkeypatch.setattr(
-        run_ingest, "load_registry", lambda: {"workday": {TOKEN: {"name": "Acme", "fails": 0}}}
-    )
+    if registry is None:
+        registry = {"workday": {TOKEN: {"name": "Acme", "fails": 0}}}
+    monkeypatch.setattr(run_ingest, "load_registry", lambda: registry)
     monkeypatch.setattr(
         run_ingest,
         "client",
-        lambda: httpx.Client(transport=httpx.MockTransport(fake_workday(titles, mode))),
+        lambda: httpx.Client(transport=httpx.MockTransport(handler or fake_workday(titles, mode))),
     )
     out = tmp_path / "site"
     if community is not None:
@@ -151,6 +165,16 @@ def test_the_same_board_failing_keeps_its_roles_carried(monkeypatch, tmp_path):
     assert set(published) == set(ROLES)
     assert all(x.get("carried") for x in published.values())
     assert report["export"]["held"] == 4
+
+
+def test_a_role_closed_while_its_board_was_limited_leaves_on_the_next_read(monkeypatch, tmp_path):
+    ingest(monkeypatch, tmp_path, 1, ROLES[:2])
+    # Two roles is below the collapse floor, so only the refusal itself can hold them.
+    published, report = ingest(monkeypatch, tmp_path, 2, [], mode="limited")
+    assert set(published) == set(ROLES[:2])
+    assert report["export"]["held"] == 2
+    published, _ = ingest(monkeypatch, tmp_path, 3, ROLES[:1])
+    assert set(published) == {ROLES[0]}
 
 
 def test_a_capped_scan_is_not_evidence_and_keeps_the_carry(monkeypatch, tmp_path):
@@ -349,3 +373,267 @@ def test_held_roles_recheck_foreign_locations_and_keep_valid_alternatives(carry)
     assert listings[0]["state"] == "MA"
     assert listings[1]["regions"] == prev[1]["regions"]
     assert prev[0]["regions"] == [foreign, domestic]
+
+
+def _greenhouse_row(last_seen):
+    return _row(
+        1,
+        "https://boards.greenhouse.io/acme/jobs/1",
+        ats="greenhouse",
+        scan_sources=["greenhouse"],
+        last_seen=last_seen,
+    )
+
+
+def _carried(row, limited):
+    listings = []
+    carry_open_boards(
+        listings, "unused", today=date(2026, 10, 18), prev=[row], unread_boards=limited
+    )
+    return [x["apply_url"] for x in listings]
+
+
+def test_a_small_board_that_was_rate_limited_keeps_its_roles():
+    row = _greenhouse_row("2026-10-17T00:00:00+00:00")
+    assert _carried(row, {("greenhouse", "Acme")}) == [row["apply_url"]]
+    assert _carried(row, set()) == []
+    assert _carried(row, {("greenhouse", "other")}) == []
+
+
+@pytest.mark.parametrize(
+    "last_seen,limited,kept",
+    [
+        ("2026-10-15", True, True),
+        ("2026-10-15", False, False),
+        ("2026-10-14", True, False),
+        ("2026-10-14", False, False),
+    ],
+)
+def test_rate_limited_rows_are_held_four_days(last_seen, limited, kept):
+    # Five roles, so the collapse rule would hold the board either way and only age decides.
+    prev = _workday_prev()
+    for row in prev:
+        row["last_seen"] = f"{last_seen}T00:00:00+00:00"
+    listings = []
+    carry_open_boards(
+        listings,
+        "unused",
+        today=date(2026, 10, 18),
+        prev=prev,
+        unread_boards={("workday", TOKEN)} if limited else set(),
+    )
+    assert len(listings) == (len(prev) if kept else 0)
+
+
+UNTIED = "https://careers.acme.test/jobs?gh_jid=1"
+
+
+def _acme_boards(*tokens, ats="greenhouse"):
+    return {ats: {t: {"name": "Acme, Inc."} for t in tokens}}
+
+
+def _refused_3_days_ago(limited, reg, url=UNTIED, **over):
+    row = _row(1, url, ats="greenhouse", last_seen="2026-10-15T00:00:00+00:00", **over)
+    listings = []
+    carry_open_boards(
+        listings,
+        "unused",
+        today=date(2026, 10, 18),
+        prev=[row],
+        unread_boards=limited,
+        unread_companies=employers_covered(reg, limited),
+    )
+    return [x["apply_url"] for x in listings]
+
+
+def test_employers_covered_needs_every_board_of_the_employer_refused():
+    reg = {
+        "greenhouse": {"Acme": {"name": "Acme, Inc."}, "acme2": {"name": "ACME"}},
+        "lever": {"acme": {"name": "Acme"}, "nameless": {"name": ""}, "bare": {}},
+    }
+    every = {(ats, token) for ats, entries in reg.items() for token in entries}
+    assert employers_covered(reg, every) == {("greenhouse", "acme"), ("lever", "acme")}
+    assert employers_covered(reg, every - {("greenhouse", "acme2")}) == {("lever", "acme")}
+    assert employers_covered(reg, set()) == set()
+
+
+def test_a_row_that_names_no_board_is_held_when_its_employer_was_refused():
+    assert _refused_3_days_ago({("greenhouse", "acme")}, _acme_boards("acme")) == [UNTIED]
+
+
+def test_a_row_that_names_no_board_is_not_held_when_another_board_was_read():
+    reg = _acme_boards("acme", "acmecampus")
+    assert _refused_3_days_ago({("greenhouse", "acme")}, reg) == []
+
+
+def test_a_row_that_names_no_board_is_not_held_for_a_refusal_on_another_platform():
+    reg = _acme_boards("acme", ats="lever")
+    assert _refused_3_days_ago({("lever", "acme")}, reg) == []
+
+
+def test_a_row_that_names_a_board_never_matches_by_employer():
+    url = "https://boards.greenhouse.io/acmecampus/jobs/1"
+    limited = {("greenhouse", "acme")}
+    assert _refused_3_days_ago(limited, _acme_boards("acme"), url=url) == []
+
+
+@pytest.mark.parametrize(
+    "over",
+    [
+        {"regions": [{"loc": "Amsterdam, Netherlands", "kind": "canada", "state": "NL"}]},
+        {"title": "Senior Software Engineer", "stage": []},
+    ],
+)
+@pytest.mark.parametrize("url", [UNTIED, "https://boards.greenhouse.io/acme/jobs/1"])
+def test_a_refused_row_still_has_to_qualify(url, over):
+    limited = {("greenhouse", "acme")}
+    assert _refused_3_days_ago(limited, _acme_boards("acme"), url=url) == [url]
+    assert _refused_3_days_ago(limited, _acme_boards("acme"), url=url, **over) == []
+
+
+def fake_greenhouse(refused, titles=ROLES[:2], down=False):
+    def handle(request):
+        path = request.url.path
+        if path == "/v1/boards/acmeold/jobs":
+            return httpx.Response(404)
+        if path != "/v1/boards/acme/jobs":
+            return httpx.Response(404)  # no robots.txt, no detail pages
+        if refused:
+            return httpx.Response(429)
+        if down:
+            raise httpx.ReadTimeout("slow", request=request)
+        jobs = [
+            {
+                "id": i,
+                "title": title,
+                "absolute_url": f"https://careers.acme.test/jobs?gh_jid={i}",
+                "location": {"name": "Boston, MA"},
+            }
+            for i, title in enumerate(titles, 1)
+        ]
+        return httpx.Response(200, json={"jobs": jobs})
+
+    return handle
+
+
+def test_the_run_matches_employers_before_dead_boards_are_pruned(monkeypatch, tmp_path):
+    # acmeold fails for the last time in run 2. Pruned first, it would make Acme look
+    # wholly refused.
+    monkeypatch.setattr(run_ingest, "prune", discover.prune)
+    monkeypatch.setattr(discover, "_DROPPED", {})
+    refused_only = _acme_boards("acme")["greenhouse"]
+    with_dead = {**refused_only, "acmeold": {"name": "Acme", "fails": discover.MAX_FAILS - 1}}
+    for folder, others, expected in (("all", refused_only, ROLES[:2]), ("one", with_dead, [])):
+        out = tmp_path / folder
+        out.mkdir()
+        ingest(
+            monkeypatch,
+            out,
+            1,
+            [],
+            registry={"greenhouse": dict(refused_only)},
+            handler=fake_greenhouse(refused=False),
+        )
+        published, _ = ingest(
+            monkeypatch,
+            out,
+            2,
+            [],
+            registry={"greenhouse": {k: dict(v) for k, v in others.items()}},
+            handler=fake_greenhouse(refused=True),
+        )
+        assert set(published) == set(expected)
+
+
+def _greenhouse_run(monkeypatch, out, run_no, registry, **board):
+    published, _ = ingest(
+        monkeypatch,
+        out,
+        run_no,
+        [],
+        registry={"greenhouse": {k: dict(v) for k, v in registry.items()}},
+        handler=fake_greenhouse(**board),
+    )
+    return set(published)
+
+
+def test_employer_site_roles_leave_when_their_board_is_read_without_them(monkeypatch, tmp_path):
+    reg = _acme_boards("acme")["greenhouse"]
+    run = _greenhouse_run
+    assert run(monkeypatch, tmp_path, 1, reg, refused=False, titles=ROLES[:3]) == set(ROLES[:3])
+    assert run(monkeypatch, tmp_path, 2, reg, refused=False, titles=[]) == set()
+    assert run(monkeypatch, tmp_path, 3, reg, refused=True) == set()
+
+
+def test_employer_site_roles_stay_while_a_second_board_was_not_read(monkeypatch, tmp_path):
+    # acmeold fails for the last time in run 2. Pruned first, it would make Acme look wholly read.
+    monkeypatch.setattr(run_ingest, "prune", discover.prune)
+    monkeypatch.setattr(discover, "_DROPPED", {})
+    reg = _acme_boards("acme")["greenhouse"]
+    both = {**reg, "acmeold": {"name": "Acme", "fails": discover.MAX_FAILS - 1}}
+    run = _greenhouse_run
+    run(monkeypatch, tmp_path, 1, reg, refused=False, titles=ROLES[:3])
+    assert run(monkeypatch, tmp_path, 2, both, refused=False, titles=[]) == set(ROLES[:3])
+
+
+def _after_a_complete_read(row, observed=(), carry=carry_open_boards):
+    prev = [{**row, "id": str(i), "title": f"Intern {i}"} for i in range(3)]
+    for i, x in enumerate(prev):
+        x["apply_url"] = x["apply_url"].replace("JOB", str(i))
+    listings = []
+    carry(
+        listings,
+        "unused",
+        today=date(2026, 10, 18),
+        prev=prev,
+        completed_boards={("greenhouse", "acme")},
+        completed_companies={("greenhouse", "acme")},
+        observed_urls=observed,
+    )
+    return [x["apply_url"] for x in listings]
+
+
+def _site_row(**over):
+    url = "https://careers.acme.test/jobs?gh_jid=JOB"
+    return _row(1, url, **{"ats": "greenhouse", "scan_sources": [], **over})
+
+
+def test_an_observed_employer_site_role_is_still_kept():
+    seen = "https://careers.acme.test/jobs?gh_jid=1"
+    assert _after_a_complete_read(_site_row(), observed={seen}) == [seen]
+
+
+def test_only_full_list_platforms_close_a_role_by_employer():
+    assert len(_after_a_complete_read(_site_row(ats="successfactors"))) == 3
+
+
+def test_a_search_find_closed_by_employer_is_not_put_back():
+    row = _site_row(via_search=True)
+    assert _after_a_complete_read(row, carry=carry_search_finds) == []
+
+
+def test_roles_closed_by_employer_are_counted():
+    prev = [_row(1, "https://careers.acme.test/jobs?gh_jid=1", ats="greenhouse")]
+    evidence = {("greenhouse", "acme")}
+    closed = export_static.closed_by_scan(
+        [], prev, evidence, completed_companies={("greenhouse", "acme")}
+    )
+    assert closed == 1
+
+
+def _last_seen_days_ago(tmp_path, days):
+    stamp = (datetime.now(timezone.utc) - timedelta(days=days)).isoformat()
+    for path in (tmp_path / "site" / "listings").glob("*.json"):
+        if path.name == "index.json" or path.name.endswith(".desc.json"):
+            continue
+        rows = json.loads(path.read_text(encoding="utf-8"))
+        path.write_text(json.dumps([{**x, "last_seen": stamp} for x in rows]), encoding="utf-8")
+
+
+def test_a_rotated_greenhouse_row_survives_a_timeout(monkeypatch, tmp_path):
+    reg = _acme_boards("acme")["greenhouse"]
+    _greenhouse_run(monkeypatch, tmp_path, 1, reg, refused=False)
+    _last_seen_days_ago(tmp_path, 2)
+    assert _greenhouse_run(monkeypatch, tmp_path, 2, reg, refused=False, down=True) == set(
+        ROLES[:2]
+    )

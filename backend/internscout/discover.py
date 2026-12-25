@@ -1,7 +1,10 @@
 """ATS auto-discovery: pull job-board tokens out of apply URLs and keep a registry of
 boards to scan whole on every run (backend/data/ats_registry.json, committed by CI).
 
-Registry shape: {ats: {token: {"name", "quant", "sector", "fails", "added"}}}
+Registry shape: {ats: {token: {"name", "quant", "sector", "fails", "added", "last_ok", "last_try"}}}
+last_ok is when the board was last read successfully; last_try is when it last gave any answer that
+was not "too busy" (429), a robots.txt refusal or an outage across its platform, and only sets the
+scan order. Both are UTC.
 sector is an employer label (health, nonprofit, quant_finance, ...); it never changes the score.
 Workday tokens are "tenant|wdN|site".
 """
@@ -10,11 +13,16 @@ from __future__ import annotations
 import json
 import os
 import re
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from .config import DATA_DIR
 
 REGISTRY_PATH = os.path.join(DATA_DIR, "ats_registry.json")
 MAX_FAILS = 4  # consecutive failed runs before a board is dropped
+
+# A board counts as fresh when it was read this recently. A platform with fewer than half of its
+# boards fresh is degraded; platforms with only a few boards swing too much to judge that way.
+FRESH_FOR = timedelta(hours=48)
+DEGRADED_MIN_BOARDS = 50
 
 # Boards dropped from the registry, and when: {ats: {token lowercased: {"on": "YYYY-MM-DD", "why"}}}.
 # A dropped board used to come straight back. The GitHub lists and Google Jobs keep old apply links
@@ -523,8 +531,76 @@ def boards(reg: dict):
                 yield ats, token, entry
 
 
-def record_result(reg: dict, ats: str, token: str, ok: bool, today: date | None = None) -> None:
-    """Count a failed fetch against a board, at most once per calendar day.
+def _stamp(now: datetime | None = None) -> str:
+    """A time as the registry writes it: UTC, to the second."""
+    return (
+        (now or datetime.now(timezone.utc)).astimezone(timezone.utc).isoformat(timespec="seconds")
+    )
+
+
+def _read_stamp(value) -> datetime | None:
+    """A time from the registry, or None when it is missing or cannot be read."""
+    try:
+        when = datetime.fromisoformat(value)
+    except (TypeError, ValueError):
+        return None
+    # A time with no zone cannot be compared with one that has a zone, and every time here is UTC.
+    return when if when.tzinfo else when.replace(tzinfo=timezone.utc)
+
+
+def coverage(reg: dict, now: datetime) -> dict:
+    """Per platform, how many of its boards were read recently enough to be trusted."""
+    total, fresh = {}, {}
+    for ats, _, entry in boards(reg):
+        total[ats] = total.get(ats, 0) + 1
+        read = _read_stamp(entry.get("last_ok"))
+        fresh[ats] = fresh.get(ats, 0) + (read is not None and now - read <= FRESH_FOR)
+    return {
+        ats: {
+            "boards": n,
+            "fresh_48h": fresh[ats],
+            "degraded": n >= DEGRADED_MIN_BOARDS and fresh[ats] < n / 2,
+        }
+        for ats, n in total.items()
+    }
+
+
+def scan_order(todo: list[tuple[str, str, dict]]) -> list[tuple[str, str, dict]]:
+    """Put each platform's longest-untried boards first; platforms keep the order they came in.
+
+    Some platforms answer only the first requests of a run and turn the rest away as too busy, so
+    in a fixed order the same boards were read every time and the others never. A failed answer
+    counts as a turn too, so a dead board cannot hold a place at the front.
+    """
+    platforms: dict[str, int] = {}
+    for ats, _, _ in todo:
+        platforms.setdefault(ats, len(platforms))
+    never = datetime.min.replace(tzinfo=timezone.utc)
+
+    def key(board):
+        ats, _, entry = board
+        return platforms[ats], _read_stamp(entry.get("last_try")) or never
+
+    return sorted(todo, key=key)
+
+
+def record_try(reg: dict, ats: str, token: str, now: datetime | None = None) -> None:
+    """Note that a board had its turn. Apart from record_result because a failure is not counted
+    while the whole platform is failing, and the board has still been asked."""
+    entry = reg.get(ats, {}).get(token)
+    if entry is not None:
+        entry["last_try"] = _stamp(now)
+
+
+def record_result(
+    reg: dict,
+    ats: str,
+    token: str,
+    ok: bool,
+    today: date | None = None,
+    now: datetime | None = None,
+) -> None:
+    """Note when a board was last read, or count a failed fetch against it, at most once per day.
 
     MAX_FAILS was written as "4 failed runs", and the ingest runs four times a day, so one bad day
     at an ATS - an outage, a rate limit, a DNS blip on the runner - was enough to delete a board
@@ -535,6 +611,7 @@ def record_result(reg: dict, ats: str, token: str, ok: bool, today: date | None 
     if entry is None:
         return
     if ok:
+        entry["last_ok"] = _stamp(now)
         entry["fails"] = 0
         entry.pop("last_fail", None)
         return
