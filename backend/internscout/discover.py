@@ -524,22 +524,23 @@ def boards(reg: dict):
                 yield ats, token, entry
 
 
-def _last_ok(entry: dict) -> datetime | None:
-    """When the board last answered, or None when the registry does not say in a way we can read."""
+def _stamp(value) -> datetime | None:
+    """A registry time or date as a UTC time, or None when it is missing or cannot be read."""
     try:
-        when = datetime.fromisoformat(entry.get("last_ok"))
+        when = datetime.fromisoformat(value)
     except (TypeError, ValueError):
         return None
-    # A time with no zone cannot be compared with one that has a zone, and every time here is UTC.
+    # last_fail is a date and has no zone, and a time without one cannot be compared with one that
+    # has. Every time here is UTC.
     return when if when.tzinfo else when.replace(tzinfo=timezone.utc)
 
 
 def scan_order(todo: list[tuple[str, str, dict]]) -> list[tuple[str, str, dict]]:
-    """Put each platform's longest-unread boards first; platforms keep the order they came in.
+    """Put each platform's longest-unanswered boards first; platforms keep the order they came in.
 
     Some platforms answer only the first requests of a run and turn the rest away as too busy, so
-    in a fixed order the same boards were read every time and the others never. Boards whose last
-    result was a counted failure go to the back, so a dead one cannot hold a place at the front.
+    in a fixed order the same boards were read every time and the others never. A counted failure
+    is an answer too, so a dead board takes its turn like any other.
     """
     platforms: dict[str, int] = {}
     for ats, _, _ in todo:
@@ -548,8 +549,8 @@ def scan_order(todo: list[tuple[str, str, dict]]) -> list[tuple[str, str, dict]]
 
     def key(board):
         ats, _, entry = board
-        when = _last_ok(entry)
-        return platforms[ats], entry.get("fails", 0) > 0, when is not None, when or never
+        answers = (_stamp(entry.get(k)) for k in ("last_ok", "last_fail"))
+        return platforms[ats], max((when for when in answers if when), default=never)
 
     return sorted(todo, key=key)
 

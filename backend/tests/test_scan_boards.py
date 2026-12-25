@@ -1,7 +1,7 @@
 """scan_boards: which failures age a board toward MAX_FAILS, and which get a second try."""
 
 import httpx
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from internscout import discover, run_ingest
 from internscout.discover import MAX_FAILS, record_result, scan_order
 from internscout.sources.common import RobotsDisallowed
@@ -216,13 +216,25 @@ def test_success_records_last_ok():
 def test_scan_order_puts_unread_then_oldest_first():
     todo = [
         ("workday", "w", {"last_ok": "2026-12-25T00:00:00+00:00"}),
-        ("greenhouse", "a", {"last_ok": "2026-12-25T00:00:00+00:00"}),
+        ("greenhouse", "a", {"last_ok": "2026-12-25T13:00:00+00:00"}),
         ("greenhouse", "b", {}),
-        ("greenhouse", "c", {"last_ok": "2026-12-24T00:00:00+00:00"}),
+        ("greenhouse", "c", {"last_ok": "2026-12-24T13:00:00+00:00"}),
         ("greenhouse", "d", {"last_ok": "garbage"}),
-        ("greenhouse", "e", {"fails": 2}),
+        ("greenhouse", "e", {"fails": 2, "last_fail": "2026-12-25"}),
     ]
-    assert [tok for _, tok, _ in scan_order(todo)] == ["w", "b", "d", "c", "a", "e"]
+    assert [tok for _, tok, _ in scan_order(todo)] == ["w", "b", "d", "c", "e", "a"]
+
+
+def test_scan_order_uses_the_later_of_the_two_answers():
+    todo = [
+        (
+            "greenhouse",
+            "failed_since",
+            {"last_ok": "2026-12-20T00:00:00+00:00", "last_fail": "2026-12-26"},
+        ),
+        ("greenhouse", "read", {"last_ok": "2026-12-25T13:00:00+00:00"}),
+    ]
+    assert [tok for _, tok, _ in scan_order(todo)] == ["read", "failed_since"]
 
 
 def test_scan_order_survives_a_last_ok_of_the_wrong_shape():
@@ -230,7 +242,7 @@ def test_scan_order_survives_a_last_ok_of_the_wrong_shape():
     todo = [
         ("greenhouse", "zoned", {"last_ok": "2026-12-25T00:00:00+00:00"}),
         ("greenhouse", "bare", {"last_ok": "2026-12-24T00:00:00"}),
-        ("greenhouse", "number", {"last_ok": 20261223}),
+        ("greenhouse", "number", {"last_ok": 20261223, "last_fail": "yesterday"}),
     ]
     assert [tok for _, tok, _ in scan_order(todo)] == ["number", "bare", "zoned"]
 
@@ -259,3 +271,40 @@ def test_every_board_is_read_within_a_few_limited_runs(monkeypatch):
         run_ingest.scan_boards(reg, workers=1, verbose=False)
     assert all(e.get("last_ok") for e in reg["fakeats"].values())
     assert all(e["fails"] == 0 for e in reg["fakeats"].values())
+
+
+def test_a_failed_board_is_tried_again_in_turn(monkeypatch):
+    monkeypatch.setattr(run_ingest, "RETRY_PAUSE", 0)
+    # Seven refusals in ten would mark the whole ATS as failing and leave the 404 uncounted.
+    monkeypatch.setattr(run_ingest, "SYSTEMIC_MIN_BOARDS", 100)
+    run, calls, dead_answers = [0], [0], [0]
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 1 + run[0], 12, tzinfo=tz)
+
+    class Calendar(date):
+        @classmethod
+        def today(cls):
+            return date(2026, 12, 1 + run[0])
+
+    monkeypatch.setattr(discover, "datetime", Clock)
+    monkeypatch.setattr(discover, "date", Calendar)
+
+    def fetch(c, co):
+        calls[0] += 1
+        if calls[0] > 3:
+            raise _status(429)
+        if co["ats_token"] == "t0":
+            dead_answers[0] += 1
+            raise _status(404)
+        return []
+
+    monkeypatch.setitem(run_ingest.BOARD_FETCHERS, "fakeats", fetch)
+    reg = _reg("fakeats", 10)
+    for run[0] in range(8):
+        calls[0] = 0
+        run_ingest.scan_boards(reg, workers=1, verbose=False)
+    assert dead_answers[0] >= 2
+    assert all(e.get("last_ok") for t, e in reg["fakeats"].items() if t != "t0")
