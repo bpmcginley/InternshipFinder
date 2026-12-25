@@ -25,6 +25,8 @@ result total to check against, and never signal completion.
 from __future__ import annotations
 from urllib.parse import urlsplit
 
+from .normalize import normalize_company
+
 FULL_LIST = frozenset(
     {"greenhouse", "lever", "ashby", "recruitee", "workable", "bamboohr", "rippling", "adp"}
 )
@@ -54,6 +56,23 @@ def evidence_key(ats: str, token: str) -> tuple[str, str]:
 
 def canonical(completed) -> set[tuple[str, str]]:
     return {evidence_key(ats, token) for ats, token in (completed or ())}
+
+
+def limited_companies(reg: dict, limited_boards) -> set[tuple[str, str]]:
+    """(ats, company) for each employer whose boards on that platform were all refused this run.
+
+    For exported rows whose link does not say which board they came from (a Greenhouse posting on
+    the employer's own site). One board with any other result leaves the employer out, so a job
+    that closed there is not held on a guess.
+    """
+    limited = canonical(limited_boards)
+    refused, other = set(), set()
+    for ats, entries in reg.items():
+        for token, entry in entries.items():
+            company = normalize_company(entry.get("name"))
+            if company:
+                (refused if evidence_key(ats, token) in limited else other).add((ats, company))
+    return refused - other
 
 
 def url_board(url: str | None, source: str | None = None) -> tuple[str, str] | None:

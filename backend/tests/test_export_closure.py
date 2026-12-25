@@ -15,9 +15,10 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
 
-from internscout import export_static, pipeline, run_ingest
+from internscout import discover, export_static, pipeline, run_ingest
 from internscout.db import Base
 from internscout.export_static import carry_open_boards, carry_search_finds, previous_export
+from internscout.scan_evidence import limited_companies
 from internscout.sources import common
 
 TOKEN = "acme|wd1|Careers"
@@ -106,21 +107,34 @@ def fake_workday(titles, mode="complete"):
     return handle
 
 
-def ingest(monkeypatch, tmp_path, run_no, titles, mode="complete", community=None):
-    """One CI run: a new database, the Workday board answering as told, then the export."""
+def ingest(
+    monkeypatch,
+    tmp_path,
+    run_no,
+    titles,
+    mode="complete",
+    community=None,
+    registry=None,
+    handler=None,
+):
+    """One CI run: a new database, the boards answering as told, then the export.
+
+    The registry is the one Workday board unless a test gives its own, with a handler for it."""
     engine = create_engine(f"sqlite:///{tmp_path / f'run{run_no}.db'}")
     Base.metadata.create_all(engine)
     sessions = sessionmaker(bind=engine, expire_on_commit=False)
     for mod in (pipeline, export_static):
         monkeypatch.setattr(mod, "SessionLocal", sessions)
         monkeypatch.setattr(mod, "init_db", lambda: None)
-    monkeypatch.setattr(
-        run_ingest, "load_registry", lambda: {"workday": {TOKEN: {"name": "Acme", "fails": 0}}}
-    )
+    if registry is None:
+        registry = {"workday": {TOKEN: {"name": "Acme", "fails": 0}}}
+    monkeypatch.setattr(run_ingest, "load_registry", lambda: registry)
     monkeypatch.setattr(
         run_ingest,
         "client",
-        lambda: httpx.Client(transport=httpx.MockTransport(fake_workday(titles, mode))),
+        lambda: httpx.Client(
+            transport=httpx.MockTransport(handler or fake_workday(titles, mode))
+        ),
     )
     out = tmp_path / "site"
     if community is not None:
@@ -411,3 +425,120 @@ def test_rate_limited_rows_are_held_four_days(last_seen, limited, kept):
         limited_boards={("workday", TOKEN)} if limited else set(),
     )
     assert len(listings) == (len(prev) if kept else 0)
+
+
+UNTIED = "https://careers.acme.test/jobs?gh_jid=1"
+
+
+def _acme_boards(*tokens, ats="greenhouse"):
+    return {ats: {t: {"name": "Acme, Inc."} for t in tokens}}
+
+
+def _refused_3_days_ago(limited, reg, url=UNTIED, **over):
+    row = _row(1, url, ats="greenhouse", last_seen="2026-10-15T00:00:00+00:00", **over)
+    listings = []
+    carry_open_boards(
+        listings,
+        "unused",
+        today=date(2026, 10, 18),
+        prev=[row],
+        limited_boards=limited,
+        limited_companies=limited_companies(reg, limited),
+    )
+    return [x["apply_url"] for x in listings]
+
+
+def test_limited_companies_needs_every_board_of_the_employer_refused():
+    reg = {
+        "greenhouse": {"Acme": {"name": "Acme, Inc."}, "acme2": {"name": "ACME"}},
+        "lever": {"acme": {"name": "Acme"}, "nameless": {"name": ""}, "bare": {}},
+    }
+    every = {(ats, token) for ats, entries in reg.items() for token in entries}
+    assert limited_companies(reg, every) == {("greenhouse", "acme"), ("lever", "acme")}
+    assert limited_companies(reg, every - {("greenhouse", "acme2")}) == {("lever", "acme")}
+    assert limited_companies(reg, set()) == set()
+
+
+def test_a_row_that_names_no_board_is_held_when_its_employer_was_refused():
+    assert _refused_3_days_ago({("greenhouse", "acme")}, _acme_boards("acme")) == [UNTIED]
+
+
+def test_a_row_that_names_no_board_is_not_held_when_another_board_was_read():
+    reg = _acme_boards("acme", "acmecampus")
+    assert _refused_3_days_ago({("greenhouse", "acme")}, reg) == []
+
+
+def test_a_row_that_names_no_board_is_not_held_for_a_refusal_on_another_platform():
+    reg = _acme_boards("acme", ats="lever")
+    assert _refused_3_days_ago({("lever", "acme")}, reg) == []
+
+
+def test_a_row_that_names_a_board_never_matches_by_employer():
+    url = "https://boards.greenhouse.io/acmecampus/jobs/1"
+    limited = {("greenhouse", "acme")}
+    assert _refused_3_days_ago(limited, _acme_boards("acme"), url=url) == []
+
+
+@pytest.mark.parametrize(
+    "over",
+    [
+        {"regions": [{"loc": "Amsterdam, Netherlands", "kind": "canada", "state": "NL"}]},
+        {"title": "Senior Software Engineer", "stage": []},
+    ],
+)
+@pytest.mark.parametrize("url", [UNTIED, "https://boards.greenhouse.io/acme/jobs/1"])
+def test_a_refused_row_still_has_to_qualify(url, over):
+    limited = {("greenhouse", "acme")}
+    assert _refused_3_days_ago(limited, _acme_boards("acme"), url=url) == [url]
+    assert _refused_3_days_ago(limited, _acme_boards("acme"), url=url, **over) == []
+
+
+def fake_greenhouse(refused):
+    def handle(request):
+        path = request.url.path
+        if path == "/v1/boards/acmeold/jobs":
+            return httpx.Response(404)
+        if path != "/v1/boards/acme/jobs":
+            return httpx.Response(404)  # no robots.txt, no detail pages
+        if refused:
+            return httpx.Response(429)
+        jobs = [
+            {
+                "id": i,
+                "title": title,
+                "absolute_url": f"https://careers.acme.test/jobs?gh_jid={i}",
+                "location": {"name": "Boston, MA"},
+            }
+            for i, title in enumerate(ROLES[:2], 1)
+        ]
+        return httpx.Response(200, json={"jobs": jobs})
+
+    return handle
+
+
+def test_the_run_matches_employers_before_dead_boards_are_pruned(monkeypatch, tmp_path):
+    # acmeold fails for the last time in run 2. Pruned first, it would make Acme look wholly refused.
+    monkeypatch.setattr(run_ingest, "prune", discover.prune)
+    monkeypatch.setattr(discover, "_DROPPED", {})
+    refused_only = _acme_boards("acme")["greenhouse"]
+    with_dead = {**refused_only, "acmeold": {"name": "Acme", "fails": discover.MAX_FAILS - 1}}
+    for folder, others, expected in (("all", refused_only, ROLES[:2]), ("one", with_dead, [])):
+        out = tmp_path / folder
+        out.mkdir()
+        ingest(
+            monkeypatch,
+            out,
+            1,
+            [],
+            registry={"greenhouse": dict(refused_only)},
+            handler=fake_greenhouse(refused=False),
+        )
+        published, _ = ingest(
+            monkeypatch,
+            out,
+            2,
+            [],
+            registry={"greenhouse": {k: dict(v) for k, v in others.items()}},
+            handler=fake_greenhouse(refused=True),
+        )
+        assert set(published) == set(expected)

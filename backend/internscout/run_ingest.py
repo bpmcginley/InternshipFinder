@@ -61,6 +61,7 @@ from .discover import (
 )
 from .probe import probe_boards
 from .geo import save_cache
+from .scan_evidence import limited_companies
 from .pipeline import run
 from .ingest_metrics import IngestMetrics
 
@@ -338,6 +339,7 @@ def main():
     raw: list[dict] = []
     completed_boards: set[tuple[str, str]] = set()
     limited_boards: set[tuple[str, str]] = set()
+    refused_companies: set[tuple[str, str]] = set()
     if args.fixture:
         raw += parse_fixture(args.fixture, source=args.source)
     else:
@@ -395,6 +397,8 @@ def main():
         named = label_boards(reg)
         # Last, so it sees every item from every source in this run.
         labelled = label_sectors(reg, raw)
+        # Before prune: a second board that dies this run still counts against "all refused".
+        refused_companies = limited_companies(reg, limited_boards)
         dropped = prune(reg)
         save_registry(reg)
         console(
@@ -426,6 +430,7 @@ def main():
             completed_boards=completed_boards,
             observed_urls=observed_urls,
             limited_boards=limited_boards,
+            limited_companies=refused_companies,
         )
         metrics.export_result(exported["total"], open_count=exported["open"], held=exported["held"])
     metrics_path = args.metrics or (
