@@ -6,7 +6,7 @@ Updated: 2026-12-25. Owner: product lead. Instructions: [HANDOFF.md](HANDOFF.md)
 
 ### Workday scan pacing on December 25
 
-Branch `claude/workday-pacing`, PR number to be added. In the last scan before this work, six Workday
+Branch `claude/workday-pacing`, [#715](https://github.com/bpmcginley/InternshipFinder/pull/715). In the last scan before this work, six Workday
 server groups refused 2,276 of 2,552 requests, and 50 of their 1,253 boards were read.
 
 What changed:
@@ -31,8 +31,10 @@ After merge: read `pacing`, `throttle` and `coverage` in at least four scan repo
 any number in `pacing.py`, then change one group at a time. The current numbers come from one scan,
 and the real Workday limits are still unknown.
 
-Still open: CI has not run on this branch, and the whole backend suite and golden build were not run
-locally. A job that closes on an unread board can stay listed for up to 10 days. If a whole platform
+A further local run of 686 backend tests passed, and a full site build matched the golden pages, so no
+page changes.
+
+Still open: a job that closes on an unread board can stay listed for up to 10 days. If a whole platform
 stays unread for 10 days, its jobs leave together. The About page, employer pages and `llms.txt` say
 closed jobs are dropped each run or boards are checked daily, which is not true of every Workday
 board.
