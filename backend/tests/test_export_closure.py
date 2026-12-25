@@ -177,6 +177,40 @@ def test_a_role_closed_while_its_board_was_limited_leaves_on_the_next_read(monke
     assert set(published) == {ROLES[0]}
 
 
+def test_a_role_stays_while_its_board_is_deferred_and_leaves_when_it_is_read(monkeypatch, tmp_path):
+    # Beta has one role, so nothing but the deferral can hold it. In run 2 the group stops
+    # answering during Acme's turn, and Beta is never asked.
+    beta = "beta|wd1|Jobs"
+    asked = []
+
+    def run(run_no, beta_roles, refuse=False):
+        def handle(request):
+            asked.append((run_no, request.url.host.split(".")[0]))
+            if refuse:
+                return httpx.Response(429, headers={"Retry-After": "86400"})
+            roles = beta_roles if request.url.host.startswith("beta.") else ROLES[:2]
+            return fake_workday(roles)(request)
+
+        registry = {
+            "workday": {
+                TOKEN: {"name": "Acme", "fails": 0},
+                beta: {"name": "Beta", "fails": 0},
+            }
+        }
+        return ingest(monkeypatch, tmp_path, run_no, [], registry=registry, handler=handle)
+
+    published, _ = run(1, [ROLES[2]])
+    assert set(published) == set(ROLES[:3])
+    common._ROBOTS.clear()
+    published, report = run(2, [], refuse=True)
+    assert [host for n, host in asked if n == 2] == ["acme"]
+    assert set(published) == set(ROLES[:3])
+    assert report["boards"]["workday"] == {"deferred": 2, "returned": 0}
+    assert report["export"]["held"] == 3
+    published, _ = run(3, [])
+    assert set(published) == set(ROLES[:2])
+
+
 def test_a_capped_scan_is_not_evidence_and_keeps_the_carry(monkeypatch, tmp_path):
     ingest(monkeypatch, tmp_path, 1, ROLES)
     published, report = ingest(monkeypatch, tmp_path, 2, ROLES[:1], mode="capped")

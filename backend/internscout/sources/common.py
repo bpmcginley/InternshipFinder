@@ -26,6 +26,13 @@ class RobotsDisallowed(Exception):
     """
 
 
+class BoardDeferred(Exception):
+    """A board left for a later scan before it was read: its server group had refused too many
+    requests, or there were too few requests or too little time left (see pacing). It says nothing
+    about the board, so it is never counted as a failure.
+    """
+
+
 ROBOTS_TIMEOUT = 8.0
 _ROBOTS: dict[str, list[tuple[str, str]]] = {}
 
@@ -83,6 +90,8 @@ def robots_allows(c, base: str, path: str) -> bool:
             if "<html" in body[:400].lower():
                 body = ""
             _ROBOTS[base] = robots_rules(body)
+        except BoardDeferred:
+            raise  # never asked, so there is no answer to remember
         except Exception as e:
             console_exception("[sources] robots lookup failed", type(e).__name__)
             _ROBOTS[base] = []  # nothing said is nothing forbidden

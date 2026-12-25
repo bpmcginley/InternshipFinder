@@ -44,6 +44,7 @@ def test_board_retries_replace_failure_and_empty_success_is_explicit(tmp_path):
     m.board_result("workday", "empty", "success")
     m.board_result("workday", "other", "failed", cause="ReadTimeout")
     m.board_result("workday", "restricted", "blocked", cause="RobotsDisallowed")
+    m.board_result("workday", "not-reached", "deferred")
     path = tmp_path / "nested" / "metrics.json"
     m.write(path)
     report = json.loads(path.read_text())
@@ -53,6 +54,7 @@ def test_board_retries_replace_failure_and_empty_success_is_explicit(tmp_path):
         "empty_success": 1,
         "failed": 1,
         "blocked": 1,
+        "deferred": 1,
     }
     assert len(report["board_failures"]) == 2
     assert {r["cause"] for r in report["board_failures"]} == {"ReadTimeout", "RobotsDisallowed"}
@@ -93,7 +95,10 @@ def test_scan_health_is_reported_and_stays_empty_until_measured():
     assert m.as_dict()["schema_version"] == 2
     throttle = {"apply.workable.com": {"requests": 5, "limited": 1}}
     coverage = {"workable": {"boards": 61, "fresh_48h": 4, "degraded": True}}
-    m.scan_health(throttle, coverage)
+    pacing = {"wd5.myworkdayjobs.com": {"gap": 2.0, "requests": 5, "started": 2, "stopped": None}}
+    assert m.as_dict()["pacing"] == {}
+    m.scan_health(throttle, coverage, pacing)
+    assert m.as_dict()["pacing"] == pacing
     assert m.as_dict()["throttle"] == throttle
     assert m.as_dict()["coverage"] == coverage
 

@@ -11,6 +11,7 @@ import re
 from datetime import datetime, timedelta, timezone
 from ..console_log import console_exception
 from .common import (
+    BoardDeferred,
     RobotsDisallowed,
     ScanCounts,
     board_item,
@@ -174,6 +175,12 @@ def search_terms(sector: str | None = None) -> tuple[str, ...]:
     return tuple(terms)
 
 
+def most_requests(co: dict) -> int:
+    """The most requests fetch_workday_board can make for one board: robots.txt, every page of
+    every search, and both detail reserves."""
+    return 1 + len(search_terms(co.get("sector"))) * (MAX_OFFSET // PAGE) + 2 * MAX_DETAIL
+
+
 def _search(c, api: str, text: str, counts: ScanCounts | None = None) -> tuple[list[dict], bool]:
     """(internship postings, whether every result of this search was read).
 
@@ -269,6 +276,11 @@ def fetch_workday_board(c, co: dict) -> list[dict]:
                 elif d.status_code == 200:
                     dl, desc = parse_workday_detail(d.json())
                     locs = board_locations(tenant, dl) or locs
+            except BoardDeferred:
+                # The searches are already read, so keep their rows and go without the details.
+                details_throttled = True
+                complete = False
+                counts.stop("detail_throttle")
             except Exception as e:
                 console_exception("[workday] job detail failed", type(e).__name__)
         out.append(
