@@ -8,7 +8,7 @@ pause, so a board that was half read is not thrown away. REFUSALS_TO_STOP refusa
 the group for the run: its other boards are deferred (BoardDeferred), which is not a failure.
 
 How to choose real numbers for PACES. The ones here come from a single scan, the last before pacing
-(December 25, 2026), so they are still guesses. It sent about ten requests a second in all and no
+(December 25, 2026), so they are still guesses. It did not space its requests at all, and no
 group sent a Retry-After. The three largest groups refused within 0 to 7 requests and one second,
 then let 27 to 93 more through over the rest of the scan. wd503 refused after 10 requests in 25
 seconds, so 2.5 seconds apart was already too fast for it. The scan does not show what a group
