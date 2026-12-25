@@ -2,8 +2,8 @@
 
 import httpx
 from datetime import datetime, timezone
-from internscout import run_ingest
-from internscout.discover import MAX_FAILS
+from internscout import discover, run_ingest
+from internscout.discover import MAX_FAILS, record_result, scan_order
 from internscout.sources.common import RobotsDisallowed
 
 
@@ -202,3 +202,60 @@ def test_a_throttled_ats_runs_in_its_own_smaller_pool(monkeypatch):
     run_ingest.scan_boards(reg, workers=8, verbose=False)
     assert peak[0] <= 2
     assert all(e["fails"] == 0 for e in reg["slowats"].values())
+
+
+def test_success_records_last_ok():
+    reg = _reg("greenhouse", 1)
+    now = datetime(2026, 12, 26, 1, 35, 2, 987654, tzinfo=timezone.utc)
+    record_result(reg, "greenhouse", "t0", True, now=now)
+    assert reg["greenhouse"]["t0"]["last_ok"] == "2026-12-26T01:35:02+00:00"
+    record_result(reg, "greenhouse", "t0", False)
+    assert reg["greenhouse"]["t0"]["last_ok"] == "2026-12-26T01:35:02+00:00"
+
+
+def test_scan_order_puts_unread_then_oldest_first():
+    todo = [
+        ("workday", "w", {"last_ok": "2026-12-25T00:00:00+00:00"}),
+        ("greenhouse", "a", {"last_ok": "2026-12-25T00:00:00+00:00"}),
+        ("greenhouse", "b", {}),
+        ("greenhouse", "c", {"last_ok": "2026-12-24T00:00:00+00:00"}),
+        ("greenhouse", "d", {"last_ok": "garbage"}),
+        ("greenhouse", "e", {"fails": 2}),
+    ]
+    assert [tok for _, tok, _ in scan_order(todo)] == ["w", "b", "d", "c", "a", "e"]
+
+
+def test_scan_order_survives_a_last_ok_of_the_wrong_shape():
+    # A hand edit or a bad merge can leave a number, or a time with no zone on it.
+    todo = [
+        ("greenhouse", "zoned", {"last_ok": "2026-12-25T00:00:00+00:00"}),
+        ("greenhouse", "bare", {"last_ok": "2026-12-24T00:00:00"}),
+        ("greenhouse", "number", {"last_ok": 20261223}),
+    ]
+    assert [tok for _, tok, _ in scan_order(todo)] == ["number", "bare", "zoned"]
+
+
+def test_every_board_is_read_within_a_few_limited_runs(monkeypatch):
+    monkeypatch.setattr(run_ingest, "RETRY_PAUSE", 0)
+    run, calls = [0], [0]
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return datetime(2026, 12, 26, run[0], tzinfo=tz)
+
+    monkeypatch.setattr(discover, "datetime", Clock)
+
+    def fetch(c, co):
+        calls[0] += 1
+        if calls[0] > 3:
+            raise _status(429)
+        return []
+
+    monkeypatch.setitem(run_ingest.BOARD_FETCHERS, "fakeats", fetch)
+    reg = _reg("fakeats", 10)
+    for run[0] in range(4):
+        calls[0] = 0
+        run_ingest.scan_boards(reg, workers=1, verbose=False)
+    assert all(e.get("last_ok") for e in reg["fakeats"].values())
+    assert all(e["fails"] == 0 for e in reg["fakeats"].values())

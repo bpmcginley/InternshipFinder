@@ -54,6 +54,7 @@ from .discover import (
     label_sectors,
     record_result,
     record_closed,
+    scan_order,
     prune,
     refused_count,
 )
@@ -182,7 +183,7 @@ def scan_boards(
     so with the guard on, ten dead boards of one ATS could never be dropped. With it off a failure
     counts unless it is a transient one (429, 5xx, a timeout), which says nothing about the board.
     """
-    todo = [(ats, tok, e) for ats, tok, e in boards(reg) if ats in BOARD_FETCHERS]
+    todo = scan_order([(ats, tok, e) for ats, tok, e in boards(reg) if ats in BOARD_FETCHERS])
     jobs = [
         (
             ats,

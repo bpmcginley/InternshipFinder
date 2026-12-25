@@ -1,7 +1,8 @@
 """ATS auto-discovery: pull job-board tokens out of apply URLs and keep a registry of
 boards to scan whole on every run (backend/data/ats_registry.json, committed by CI).
 
-Registry shape: {ats: {token: {"name", "quant", "sector", "fails", "added"}}}
+Registry shape: {ats: {token: {"name", "quant", "sector", "fails", "added", "last_ok"}}}
+last_ok is when the board last answered, in UTC; a board that never has lacks it.
 sector is an employer label (health, nonprofit, quant_finance, ...); it never changes the score.
 Workday tokens are "tenant|wdN|site".
 """
@@ -10,7 +11,7 @@ from __future__ import annotations
 import json
 import os
 import re
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone
 from .config import DATA_DIR
 
 REGISTRY_PATH = os.path.join(DATA_DIR, "ats_registry.json")
@@ -523,8 +524,45 @@ def boards(reg: dict):
                 yield ats, token, entry
 
 
-def record_result(reg: dict, ats: str, token: str, ok: bool, today: date | None = None) -> None:
-    """Count a failed fetch against a board, at most once per calendar day.
+def _last_ok(entry: dict) -> datetime | None:
+    """When the board last answered, or None when the registry does not say in a way we can read."""
+    try:
+        when = datetime.fromisoformat(entry.get("last_ok"))
+    except (TypeError, ValueError):
+        return None
+    # A time with no zone cannot be compared with one that has a zone, and every time here is UTC.
+    return when if when.tzinfo else when.replace(tzinfo=timezone.utc)
+
+
+def scan_order(todo: list[tuple[str, str, dict]]) -> list[tuple[str, str, dict]]:
+    """Put each platform's longest-unread boards first; platforms keep the order they came in.
+
+    Some platforms answer only the first requests of a run and turn the rest away as too busy, so
+    in a fixed order the same boards were read every time and the others never. Boards whose last
+    result was a counted failure go to the back, so a dead one cannot hold a place at the front.
+    """
+    platforms: dict[str, int] = {}
+    for ats, _, _ in todo:
+        platforms.setdefault(ats, len(platforms))
+    never = datetime.min.replace(tzinfo=timezone.utc)
+
+    def key(board):
+        ats, _, entry = board
+        when = _last_ok(entry)
+        return platforms[ats], entry.get("fails", 0) > 0, when is not None, when or never
+
+    return sorted(todo, key=key)
+
+
+def record_result(
+    reg: dict,
+    ats: str,
+    token: str,
+    ok: bool,
+    today: date | None = None,
+    now: datetime | None = None,
+) -> None:
+    """Note when a board last answered, or count a failed fetch against it, at most once per day.
 
     MAX_FAILS was written as "4 failed runs", and the ingest runs four times a day, so one bad day
     at an ATS - an outage, a rate limit, a DNS blip on the runner - was enough to delete a board
@@ -535,6 +573,8 @@ def record_result(reg: dict, ats: str, token: str, ok: bool, today: date | None 
     if entry is None:
         return
     if ok:
+        when = now or datetime.now(timezone.utc)
+        entry["last_ok"] = when.astimezone(timezone.utc).isoformat(timespec="seconds")
         entry["fails"] = 0
         entry.pop("last_fail", None)
         return

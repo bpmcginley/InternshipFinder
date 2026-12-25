@@ -130,6 +130,7 @@ def test_a_bad_day_counts_once_and_a_good_run_clears_it():
         record_result(reg, "greenhouse", "acme", False, today=date(2026, 9, d))
     assert reg["greenhouse"]["acme"]["fails"] == MAX_FAILS
     record_result(reg, "greenhouse", "acme", True)
+    assert reg["greenhouse"]["acme"].pop("last_ok")  # the good run is noted
     assert reg["greenhouse"]["acme"] == {"name": "Acme", "fails": 0}
     assert prune(reg) == 0
 
