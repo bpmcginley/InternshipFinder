@@ -18,7 +18,7 @@ from sqlalchemy.orm import sessionmaker
 from internscout import discover, export_static, pipeline, run_ingest
 from internscout.db import Base
 from internscout.export_static import carry_open_boards, carry_search_finds, previous_export
-from internscout.scan_evidence import limited_companies
+from internscout.scan_evidence import employers_covered
 from internscout.sources import common
 
 TOKEN = "acme|wd1|Careers"
@@ -443,20 +443,20 @@ def _refused_3_days_ago(limited, reg, url=UNTIED, **over):
         today=date(2026, 10, 18),
         prev=[row],
         limited_boards=limited,
-        limited_companies=limited_companies(reg, limited),
+        limited_companies=employers_covered(reg, limited),
     )
     return [x["apply_url"] for x in listings]
 
 
-def test_limited_companies_needs_every_board_of_the_employer_refused():
+def test_employers_covered_needs_every_board_of_the_employer_refused():
     reg = {
         "greenhouse": {"Acme": {"name": "Acme, Inc."}, "acme2": {"name": "ACME"}},
         "lever": {"acme": {"name": "Acme"}, "nameless": {"name": ""}, "bare": {}},
     }
     every = {(ats, token) for ats, entries in reg.items() for token in entries}
-    assert limited_companies(reg, every) == {("greenhouse", "acme"), ("lever", "acme")}
-    assert limited_companies(reg, every - {("greenhouse", "acme2")}) == {("lever", "acme")}
-    assert limited_companies(reg, set()) == set()
+    assert employers_covered(reg, every) == {("greenhouse", "acme"), ("lever", "acme")}
+    assert employers_covered(reg, every - {("greenhouse", "acme2")}) == {("lever", "acme")}
+    assert employers_covered(reg, set()) == set()
 
 
 def test_a_row_that_names_no_board_is_held_when_its_employer_was_refused():
@@ -493,7 +493,7 @@ def test_a_refused_row_still_has_to_qualify(url, over):
     assert _refused_3_days_ago(limited, _acme_boards("acme"), url=url, **over) == []
 
 
-def fake_greenhouse(refused):
+def fake_greenhouse(refused, titles=ROLES[:2]):
     def handle(request):
         path = request.url.path
         if path == "/v1/boards/acmeold/jobs":
@@ -509,7 +509,7 @@ def fake_greenhouse(refused):
                 "absolute_url": f"https://careers.acme.test/jobs?gh_jid={i}",
                 "location": {"name": "Boston, MA"},
             }
-            for i, title in enumerate(ROLES[:2], 1)
+            for i, title in enumerate(titles, 1)
         ]
         return httpx.Response(200, json={"jobs": jobs})
 
@@ -542,3 +542,79 @@ def test_the_run_matches_employers_before_dead_boards_are_pruned(monkeypatch, tm
             handler=fake_greenhouse(refused=True),
         )
         assert set(published) == set(expected)
+
+
+def _greenhouse_run(monkeypatch, out, run_no, registry, **board):
+    published, _ = ingest(
+        monkeypatch,
+        out,
+        run_no,
+        [],
+        registry={"greenhouse": {k: dict(v) for k, v in registry.items()}},
+        handler=fake_greenhouse(**board),
+    )
+    return set(published)
+
+
+def test_employer_site_roles_leave_when_their_board_is_read_without_them(monkeypatch, tmp_path):
+    reg = _acme_boards("acme")["greenhouse"]
+    run = _greenhouse_run
+    assert run(monkeypatch, tmp_path, 1, reg, refused=False, titles=ROLES[:3]) == set(ROLES[:3])
+    assert run(monkeypatch, tmp_path, 2, reg, refused=False, titles=[]) == set()
+    assert run(monkeypatch, tmp_path, 3, reg, refused=True) == set()
+
+
+def test_employer_site_roles_stay_while_a_second_board_was_not_read(monkeypatch, tmp_path):
+    # acmeold fails for the last time in run 2. Pruned first, it would make Acme look wholly read.
+    monkeypatch.setattr(run_ingest, "prune", discover.prune)
+    monkeypatch.setattr(discover, "_DROPPED", {})
+    reg = _acme_boards("acme")["greenhouse"]
+    both = {**reg, "acmeold": {"name": "Acme", "fails": discover.MAX_FAILS - 1}}
+    run = _greenhouse_run
+    run(monkeypatch, tmp_path, 1, reg, refused=False, titles=ROLES[:3])
+    assert run(monkeypatch, tmp_path, 2, both, refused=False, titles=[]) == set(ROLES[:3])
+
+
+def _after_a_complete_read(row, observed=(), carry=carry_open_boards):
+    prev = [{**row, "id": str(i), "title": f"Intern {i}"} for i in range(3)]
+    for i, x in enumerate(prev):
+        x["apply_url"] = x["apply_url"].replace("JOB", str(i))
+    listings = []
+    carry(
+        listings,
+        "unused",
+        today=date(2026, 10, 18),
+        prev=prev,
+        completed_boards={("greenhouse", "acme")},
+        completed_companies={("greenhouse", "acme")},
+        observed_urls=observed,
+    )
+    return [x["apply_url"] for x in listings]
+
+
+def _site_row(**over):
+    url = "https://careers.acme.test/jobs?gh_jid=JOB"
+    return _row(1, url, **{"ats": "greenhouse", "scan_sources": [], **over})
+
+
+def test_an_observed_employer_site_role_is_still_kept():
+    seen = "https://careers.acme.test/jobs?gh_jid=1"
+    assert _after_a_complete_read(_site_row(), observed={seen}) == [seen]
+
+
+def test_only_full_list_platforms_close_a_role_by_employer():
+    assert len(_after_a_complete_read(_site_row(ats="successfactors"))) == 3
+
+
+def test_a_search_find_closed_by_employer_is_not_put_back():
+    row = _site_row(via_search=True)
+    assert _after_a_complete_read(row, carry=carry_search_finds) == []
+
+
+def test_roles_closed_by_employer_are_counted():
+    prev = [_row(1, "https://careers.acme.test/jobs?gh_jid=1", ats="greenhouse")]
+    evidence = {("greenhouse", "acme")}
+    closed = export_static.closed_by_scan(
+        [], prev, evidence, completed_companies={("greenhouse", "acme")}
+    )
+    assert closed == 1

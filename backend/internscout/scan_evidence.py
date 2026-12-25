@@ -58,21 +58,21 @@ def canonical(completed) -> set[tuple[str, str]]:
     return {evidence_key(ats, token) for ats, token in (completed or ())}
 
 
-def limited_companies(reg: dict, limited_boards) -> set[tuple[str, str]]:
-    """(ats, company) for each employer whose boards on that platform were all refused this run.
+def employers_covered(reg: dict, boards) -> set[tuple[str, str]]:
+    """(ats, company) for each employer whose boards on that platform are all in boards.
 
     For exported rows whose link does not say which board they came from (a Greenhouse posting on
-    the employer's own site). One board with any other result leaves the employer out, so a job
-    that closed there is not held on a guess.
+    the employer's own site). One board outside the set leaves the employer out, so nothing is
+    held or closed on a guess about which board the job was on.
     """
-    limited = canonical(limited_boards)
-    refused, other = set(), set()
+    covered = canonical(boards)
+    inside, other = set(), set()
     for ats, entries in reg.items():
         for token, entry in entries.items():
             company = normalize_company(entry.get("name"))
             if company:
-                (refused if evidence_key(ats, token) in limited else other).add((ats, company))
-    return refused - other
+                (inside if evidence_key(ats, token) in covered else other).add((ats, company))
+    return inside - other
 
 
 def url_board(url: str | None, source: str | None = None) -> tuple[str, str] | None:
