@@ -296,18 +296,19 @@ def scan_boards(
     }
     if not systemic_guard:
         systemic = set()
-    # A timeout or 5xx is a board's turn only if its platform was otherwise answering. In an outage
-    # stamping them would send every board it hit to the back of the queue. Refusals say nothing
-    # either way, so they are left out of the share.
+    # A timeout or 5xx is a board's turn only if its platform was otherwise answering, or for Workday
+    # its server group. In an outage stamping them would send every board it hit to the back of the
+    # queue. Refusals say nothing either way, so they are left out of the share.
     answered, unanswered = Counter(), Counter()
     for (ats, tok), r in res.items():
         if isinstance(r, (RobotsDisallowed, BoardDeferred)) or (
             isinstance(r, Exception) and _cause(r) == "429"
         ):
             continue
-        answered[ats] += 1
+        host = _paced_group(ats, tok) or ats
+        answered[host] += 1
         if isinstance(r, Exception) and _transient(r):
-            unanswered[ats] += 1
+            unanswered[host] += 1
     down = {a for a, n in unanswered.items() if n >= SYSTEMIC_SHARE * answered[a]}
     for (ats, tok), r in res.items():
         if isinstance(r, BoardDeferred):
@@ -319,7 +320,8 @@ def scan_boards(
         # A 429 is the board not getting its turn, so it stays near the front for the next run.
         throttle = isinstance(r, Exception) and _cause(r) == "429"
         flaky = not throttle and isinstance(r, Exception) and _transient(r)
-        if not (throttle or isinstance(r, RobotsDisallowed) or (flaky and ats in down)):
+        outage = (_paced_group(ats, tok) or ats) in down
+        if not (throttle or isinstance(r, RobotsDisallowed) or (flaky and outage)):
             record_try(reg, ats, tok)
         if isinstance(r, RobotsDisallowed):
             if metrics is not None:

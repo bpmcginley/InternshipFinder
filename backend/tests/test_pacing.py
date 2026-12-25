@@ -374,6 +374,22 @@ def test_a_scan_of_dead_connections_ends_in_time(monkeypatch, virtual_time):
     assert all(e["fails"] == 0 for e in reg["workday"].values())
 
 
+def test_an_outage_of_one_group_takes_no_board_its_turn(monkeypatch, virtual_time):
+    fake = FakeWorkday(virtual_time)
+    answer = fake.handle
+
+    def handle(request):
+        if ".wd5." in request.url.host:
+            raise httpx.ConnectError("down")
+        return answer(request)
+
+    fake.handle = handle
+    reg = _registry(wd5=4, wd12=20)
+    _, _, unread = _scan(monkeypatch, fake, reg)
+    assert unread == {t for t in reg["workday"] if "|wd5|" in t}
+    assert all(("last_try" in e) == ("|wd12|" in t) for t, e in reg["workday"].items())
+
+
 def test_a_board_with_no_time_left_is_deferred_on_any_platform(monkeypatch, virtual_time):
     asked = []
 
