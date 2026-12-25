@@ -207,6 +207,22 @@ def test_scan_order_puts_unread_then_oldest_first():
     assert [tok for _, tok, _ in scan_order(todo)] == ["w", "b", "d", "c", "e", "a"]
 
 
+def test_scan_order_puts_a_board_asked_since_behind_the_others():
+    todo = [
+        ("greenhouse", "given-up", {"last_asked": "2026-12-26T00:00:00+00:00"}),
+        (
+            "greenhouse",
+            "both",
+            {"last_try": "2026-12-20T00:00:00+00:00", "last_asked": "2026-12-25T06:00:00+00:00"},
+        ),
+        ("greenhouse", "read", {"last_try": "2026-12-25T00:00:00+00:00"}),
+        ("greenhouse", "old-registry", {}),
+        ("greenhouse", "broken", {"last_asked": 7}),
+    ]
+    order = [tok for _, tok, _ in scan_order(todo)]
+    assert order == ["old-registry", "broken", "read", "both", "given-up"]
+
+
 def test_scan_order_survives_a_last_try_of_the_wrong_shape():
     # A hand edit or a bad merge can leave a number, or a time with no zone on it.
     todo = [

@@ -5,12 +5,14 @@ Everything here runs on the virtual clock in conftest.py and on fake transports.
 
 import json
 import threading
+import time
 from collections import Counter, defaultdict
+from datetime import date, datetime, timedelta, timezone
 
 import httpx
 import pytest
 
-from internscout import pacing, run_ingest
+from internscout import discover, pacing, run_ingest
 from internscout.config import PROFILE
 from internscout.ingest_metrics import IngestMetrics
 from internscout.normalize import normalize, term_ok
@@ -49,7 +51,7 @@ class _Client:
         return answer
 
 
-def _paced(clock, answers, takes=0.0, seconds=10_000, pace=Pace(2.0)):
+def _paced(clock, answers, takes=0.0, seconds=10_000, pace=Pace(2.0, requests=1000)):
     pacer = Pacer(seconds, paces={GROUP: pace})
     raw = _Client(clock, answers, takes)
     return pacer, raw, PacedClient(raw, pacer, GROUP)
@@ -74,13 +76,47 @@ def test_a_refused_request_is_asked_again_after_a_growing_pause(virtual_time):
     assert c.get("/").status_code == 200
     assert raw.at == [0, 15, 45]
     c.get("/")
-    assert raw.at[-1] == 47, "an answer ends the pauses"
+    assert raw.at[-1] == 45 + 2 * 1.5 * 1.5, "an answer ends the pauses, not the longer gap"
 
 
 def test_retry_after_is_honoured_when_it_is_longer_than_our_own_pause(virtual_time):
     _, raw, c = _paced(virtual_time, [_answer(429, "90"), _answer(429, "1"), _answer(200)])
     c.get("/")
     assert raw.at == [0, 90, 120]
+
+
+def test_each_refusal_lengthens_the_gap_for_the_rest_of_the_scan(virtual_time):
+    pacer, raw, c = _paced(virtual_time, [_answer(429), _answer(200)] * 8, pace=Pace(3.0, 1000))
+    c.get("/")
+    c.get("/")
+    c.get("/")
+    assert pacer.as_dict()[GROUP]["final_gap"] == pytest.approx(3.0 * 1.5**3, abs=0.01)
+    for _ in range(6):
+        c.get("/")
+    before = raw.at[-1]
+    c.get("/")
+    assert raw.at[-1] - before == pacing.LONGEST_GAP == 30
+    assert pacer.as_dict()[GROUP] == {
+        "gap": 3.0,
+        "final_gap": 30.0,
+        "requests": 18,
+        "refused": 8,
+        "started": 0,
+        "stopped": None,
+    }
+
+
+def test_a_busy_server_is_left_alone_for_as_long_as_it_asks(virtual_time):
+    _, raw, c = _paced(virtual_time, [_answer(503, "100"), _answer(503)])
+    assert c.get("/").status_code == 503, "a 503 is not asked again for the same board"
+    for _ in range(2):
+        c.get("/")
+    assert raw.at == [0, 100, 102]
+    pacer, raw, c = _paced(virtual_time, [_answer(503, "99999")])
+    assert c.get("/").status_code == 503
+    with pytest.raises(BoardDeferred):
+        c.get("/")
+    assert len(raw.at) == 1 and pacer.as_dict()[GROUP]["stopped"] == "refused"
 
 
 @pytest.mark.parametrize("value", ["5000", "99999999999", "soon", "Sun, 22 Nov 2099 16:02:00 GMT"])
@@ -133,12 +169,10 @@ def test_a_board_is_not_started_without_room_for_a_usual_one(virtual_time):
     for _ in range(5):
         c.get("/")
     for _ in range(2):
-        with pytest.raises(BoardDeferred) as e:
+        with pytest.raises(BoardDeferred):
             pacer.start_board(GROUP)
-        assert not e.value.had_turn
-    assert pacer.as_dict() == {
-        GROUP: {"gap": 1.0, "requests": 5, "started": 1, "stopped": "requests"}
-    }
+    group = pacer.as_dict()[GROUP]
+    assert (group["requests"], group["started"], group["stopped"]) == (5, 1, "requests")
 
 
 def test_a_board_found_to_be_too_long_is_given_up_at_once(virtual_time):
@@ -146,10 +180,8 @@ def test_a_board_found_to_be_too_long_is_given_up_at_once(virtual_time):
     pacer.start_board(GROUP)
     c.get("/")
     c.expect(29)
-    with pytest.raises(BoardDeferred) as e:
+    with pytest.raises(BoardDeferred):
         c.expect(30)
-    # It had the whole allowance and did not fit, so it must not hold the front of the queue.
-    assert e.value.had_turn
     with pytest.raises(BoardDeferred):
         c.get("/")
     assert len(raw.at) == 1
@@ -256,6 +288,11 @@ def test_a_blocked_group_is_deferred_and_the_others_finish(monkeypatch, virtual_
     assert report["boards"]["workday"]["success"] == 30
     assert "failed" not in report["boards"]["workday"]
     assert report["board_failures"] == []
+    # The boards that were started go behind the ones that never were.
+    assert [t.split("|")[0] for t in sorted(blocked) if "last_asked" in reg["workday"][t]] == [
+        "t0",
+        "t1",
+    ]
     assert report["pacing"]["wd5.myworkdayjobs.com"]["stopped"] == "refused"
     assert report["pacing"]["wd12.myworkdayjobs.com"]["stopped"] is None
     assert fake.times["wd12.myworkdayjobs.com"][-1] < 121, "nobody waited for wd5"
@@ -288,23 +325,176 @@ def test_a_group_has_one_request_in_flight(monkeypatch, virtual_time):
     assert peak == {"wd12": 1, "wd108": 1}
 
 
-def test_a_group_is_read_over_a_few_scans_without_starving_a_board(monkeypatch, virtual_time):
-    # One board always refuses. It must not keep the rest of its group from being read.
+def _days(monkeypatch, fake, reg, scans, virtual_time):
+    """Scans six hours apart, with the registry's stamps and dates to match."""
+    now = [datetime(2026, 12, 26, tzinfo=timezone.utc)]
+
+    class Today(date):
+        @classmethod
+        def today(cls):
+            return now[0].date()
+
+    monkeypatch.setattr(discover, "date", Today)
+    monkeypatch.setattr(discover, "_stamp", lambda when=None: now[0].isoformat(timespec="seconds"))
+    unread = []
+    for _ in range(scans):
+        virtual_time.now = 0.0
+        common._ROBOTS.clear()
+        fake.times.clear()
+        unread.append(_scan(monkeypatch, fake, reg)[2])
+        now[0] += timedelta(hours=6)
+    return unread
+
+
+def _never_read(reg):
+    return [t.split("|")[0] for t, e in reg["workday"].items() if "last_ok" not in e]
+
+
+@pytest.mark.parametrize("refusers", [1, 2, 3])
+def test_boards_that_always_refuse_do_not_block_their_group(monkeypatch, virtual_time, refusers):
+    names = [f"t{i}" for i in range(refusers)]
     fake = FakeWorkday(virtual_time)
     answer = fake.handle
 
     def handle(request):
         response = answer(request)
-        return httpx.Response(429) if request.url.host.startswith("t0.") else response
+        return httpx.Response(429) if request.url.host.split(".")[0] in names else response
 
     fake.handle = handle
-    reg = _registry(wd103=25)
-    for _ in range(6):
-        virtual_time.now = 0.0
-        common._ROBOTS.clear()
-        _scan(monkeypatch, fake, reg)
-    unread = [t for t, e in reg["workday"].items() if "last_ok" not in e]
-    assert unread == ["t0|wd103|wd103-0"]
+    reg = _registry(wd103=17)
+    _days(monkeypatch, fake, reg, 12, virtual_time)
+    assert _never_read(reg) == names
+    assert not any("last_try" in reg["workday"][f"{n}|wd103|wd103-{n[1:]}"] for n in names)
+
+
+def test_a_front_board_longer_than_the_burst_does_not_block_its_group(monkeypatch, virtual_time):
+    # Eight requests a scan are answered, and the front board needs more than that.
+    fake = FakeWorkday(virtual_time, refuse=lambda group, now, earlier: len(earlier) >= 8)
+    answer = fake.handle
+
+    def handle(request):
+        fake.rows = 200 if request.url.host.startswith("t0.") else 2
+        return answer(request)
+
+    fake.handle = handle
+    reg = _registry(wd103=9)
+    _days(monkeypatch, fake, reg, 8, virtual_time)
+    assert _never_read(reg) == ["t0"]
+
+
+@pytest.mark.parametrize("status", [403, 503])
+def test_one_group_failing_for_days_loses_no_board(monkeypatch, virtual_time, status):
+    fake = FakeWorkday(virtual_time)
+    answer = fake.handle
+
+    def handle(request):
+        return httpx.Response(status) if ".wd3." in request.url.host else answer(request)
+
+    fake.handle = handle
+    # wd115 is too small for the ten-board minimum, but all of it fails.
+    reg = _registry(wd3=12, wd115=4, wd12=20)
+    failing = {t for t in reg["workday"] if "|wd12|" not in t}
+
+    def both(request):
+        host = request.url.host
+        return httpx.Response(status) if ".wd115." in host else handle(request)
+
+    fake.handle = both
+    unread = _days(monkeypatch, fake, reg, 17, virtual_time)
+    assert all(rows == failing for rows in unread)
+    for token in failing:
+        entry = reg["workday"][token]
+        assert entry["fails"] == 0 and "last_fail" not in entry and "last_try" not in entry
+
+
+def test_a_dead_board_in_a_working_group_still_ages(monkeypatch, virtual_time):
+    fake = FakeWorkday(virtual_time)
+    answer = fake.handle
+
+    def handle(request):
+        dead = request.url.host.startswith("t0.") and request.method == "POST"
+        return httpx.Response(404) if dead else answer(request)
+
+    fake.handle = handle
+    reg = _registry(wd12=12, wd115=4)
+    _scan(monkeypatch, fake, reg)
+    assert [t for t, e in reg["workday"].items() if e["fails"]] == ["t0|wd12|wd12-0", "t0|wd115|wd115-0"]
+
+
+@pytest.mark.parametrize("statuses, fails", [((404, 200), 1), ((503, 503), 0), ((403, 403), 0)])
+def test_a_platform_is_judged_by_the_boards_it_was_asked_for(
+    monkeypatch, virtual_time, statuses, fails
+):
+    # Twelve boards, and time for two of them.
+    left = list(statuses)
+
+    def fetch(c, co):
+        virtual_time.now += pacing.SCAN_SECONDS / 2
+        status = left.pop(0)
+        if status != 200:
+            raise httpx.HTTPStatusError("", request=None, response=httpx.Response(status))
+        return []
+
+    monkeypatch.setitem(run_ingest.BOARD_FETCHERS, "fakeats", fetch)
+    monkeypatch.setattr(run_ingest, "RETRY_MAX", 0)
+    reg = {"fakeats": {f"t{i}": {"name": f"Co {i}", "fails": 0} for i in range(12)}}
+    run_ingest.scan_boards(reg, workers=1, verbose=False)
+    assert not left
+    assert reg["fakeats"]["t0"]["fails"] == fails
+
+
+def _sent_before_pacing(reg, answer):
+    """Requests the same boards took when a refusal just ended the board, as answered by answer."""
+    sent = Counter()
+
+    def handle(request):
+        sent["n"] += 1
+        return answer(sent["n"], request)
+
+    common._ROBOTS.clear()
+    with httpx.Client(transport=httpx.MockTransport(handle)) as c:
+        for token, entry in reg["workday"].items():
+            try:
+                workday.fetch_workday_board(c, {"name": entry["name"], "ats_token": token})
+            except httpx.HTTPStatusError:
+                pass
+    return sent["n"]
+
+
+@pytest.mark.parametrize("group", ["wd12", "wd115"])
+@pytest.mark.parametrize(
+    "refuse",
+    [
+        lambda n: False,
+        lambda n: n % 2 == 0,
+        lambda n: n % 3 == 0,
+        lambda n: n % 3 != 0,
+        lambda n: n > 2,
+        lambda n: n == 7,
+        lambda n: n % 11 == 0,
+    ],
+    ids=["none", "2nd", "3rd", "2-of-3", "after-2", "one", "11th"],
+)
+def test_a_group_with_no_ceiling_of_its_own_is_not_sent_more_than_before(
+    monkeypatch, virtual_time, group, refuse
+):
+    page = FakeWorkday(virtual_time, rows=2)
+
+    def answer(n, request):
+        return httpx.Response(429) if refuse(n) else page.handle(request)
+
+    reg = _registry(**{group: 6})
+    before = _sent_before_pacing(reg, answer)
+    common._ROBOTS.clear()
+    fake, sent = FakeWorkday(virtual_time), Counter()
+
+    def handle(request):
+        sent["n"] += 1
+        return answer(sent["n"], request)
+
+    fake.handle = handle
+    _scan(monkeypatch, fake, reg)
+    assert sent["n"] <= before
 
 
 # Boards in each group, and the requests it was sent by the last scan before pacing, December 25,
@@ -319,10 +509,14 @@ MEASURED = {
 }
 
 
+# What the same scan would have sent if every request had been refused: the least it could send.
+LEAST = {"wd1": 1094, "wd5": 843, "wd3": 397, "wd501": 51, "wd503": 45, "wd103": 33}
+
+
 def test_no_group_may_be_sent_more_than_before_pacing():
     for group, (_, sent) in MEASURED.items():
         pace = pacing.PACES[f"{group}.myworkdayjobs.com"]
-        assert pace.requests < sent
+        assert pace.requests <= LEAST[group] < sent
         assert pace.requests * pace.gap <= pacing.SCAN_SECONDS
 
 
@@ -381,11 +575,8 @@ def test_boards_longer_than_the_allowance_do_not_hold_up_their_group(monkeypatch
 
     fake.handle = handle
     reg = _registry(wd103=3)
-    for _ in range(3):
-        virtual_time.now = 0.0
-        common._ROBOTS.clear()
-        _, _, unread = _scan(monkeypatch, fake, reg)
-    assert [t for t, e in reg["workday"].items() if "last_ok" not in e] == ["t0|wd103|wd103-0"]
+    _days(monkeypatch, fake, reg, 3, virtual_time)
+    assert _never_read(reg) == ["t0"]
 
 
 def test_a_scan_of_dead_connections_ends_in_time(monkeypatch, virtual_time):
@@ -438,7 +629,22 @@ def test_a_board_with_no_time_left_is_deferred_on_any_platform(monkeypatch, virt
     assert "last_try" not in reg["fakeats"]["t2"]
 
 
-def test_a_retry_with_no_time_left_keeps_the_first_failure(monkeypatch, virtual_time):
+class SharedTime:
+    """One clock for every thread, for scans of the shared pool with one worker."""
+
+    now = 0.0
+
+    def monotonic(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.now += seconds
+
+
+def _flaky_scan(monkeypatch, first_pass, retry):
+    """Twelve boards, of which t0 and t1 time out. The passes take the seconds given per failure."""
+    clock = SharedTime()
+    monkeypatch.setattr(pacing, "time", clock)
     monkeypatch.setattr(run_ingest, "RETRY_PAUSE", 0)
     monkeypatch.setattr(run_ingest, "RETRY_WORKERS", 1)
     calls = Counter()
@@ -447,22 +653,165 @@ def test_a_retry_with_no_time_left_keeps_the_first_failure(monkeypatch, virtual_
         token = co["ats_token"]
         calls[token] += 1
         if token in ("t0", "t1"):
-            if calls[token] == 2:
-                virtual_time.now += pacing.RETRY_SECONDS
+            clock.now += retry if calls[token] == 2 else first_pass
             raise httpx.ReadTimeout("slow")
         return []
 
     monkeypatch.setitem(run_ingest.BOARD_FETCHERS, "fakeats", fetch)
-    reg = {"fakeats": {f"t{i}": {"name": f"Co {i}", "fails": 0} for i in range(12)}}
+    # Last, so the time they take cannot leave the others without theirs.
+    reg = {"fakeats": {f"t{i}": {"name": f"Co {i}", "fails": 0} for i in reversed(range(12))}}
     metrics = IngestMetrics()
     run_ingest.scan_boards(reg, workers=1, verbose=False, metrics=metrics)
-    assert calls["t0"] == 2 and calls["t1"] == 1
-    assert metrics.as_dict()["boards"]["fakeats"] == {
-        "failed": 2,
-        "success": 10,
-        "returned": 0,
-        "empty_success": 10,
-    }
+    return calls, metrics.as_dict()["boards"]["fakeats"]
+
+
+def test_a_retry_with_no_time_left_keeps_the_first_failure(monkeypatch):
+    calls, counts = _flaky_scan(monkeypatch, first_pass=1, retry=pacing.CUTOFF_SECONDS)
+    assert calls["t1"] == 2 and calls["t0"] == 1
+    assert counts["failed"] == 2 and counts["success"] == 10 and "deferred" not in counts
+
+
+def test_no_retry_after_a_main_pass_that_overran(monkeypatch):
+    calls, counts = _flaky_scan(
+        monkeypatch, first_pass=pacing.CUTOFF_SECONDS - pacing.SCAN_SECONDS / 2, retry=1
+    )
+    assert calls["t1"] == 1 and calls["t0"] == 1
+    assert counts["failed"] == 2
+
+
+@pytest.mark.parametrize("workers", [1, 4])
+def test_a_slow_board_on_any_platform_is_cut_off_and_not_called_complete(
+    monkeypatch, virtual_time, workers
+):
+    # Every list is read whole, and then each job page hangs until it times out. The adapter
+    # swallows those, and would have returned a complete board without its details.
+    sent, lock = [], threading.Lock()
+
+    def handle(request):
+        with lock:
+            sent.append(virtual_time.now)
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        if "Details" in request.url.path:
+            virtual_time.now += 100
+            raise httpx.ReadTimeout("slow")
+        rows = [
+            {
+                "Id": str(i),
+                "Title": "Software Intern",
+                "PrimaryLocation": "Boston, MA, United States",
+                "PrimaryLocationCountry": "US",
+            }
+            for i in range(40)
+        ]
+        return httpx.Response(
+            200, json={"items": [{"TotalJobsCount": 40, "requisitionList": rows}]}
+        )
+
+    monkeypatch.setattr(
+        run_ingest, "client", lambda: httpx.Client(transport=httpx.MockTransport(handle))
+    )
+    reg = {"oracle": {f"h{i}.test|CX": {"name": f"Co {i}", "fails": 0} for i in range(4)}}
+    unread, completed, metrics = set(), set(), IngestMetrics()
+    items = run_ingest.scan_boards(
+        reg,
+        workers=workers,
+        verbose=False,
+        unread_boards=unread,
+        completed_boards=completed,
+        metrics=metrics,
+    )
+    assert max(sent) < pacing.CUTOFF_SECONDS
+    assert items == [] and completed == set()
+    assert unread == {("oracle", token) for token in reg["oracle"]}
+    assert metrics.as_dict()["boards"]["oracle"]["deferred"] == 4
+    assert all(e["fails"] == 0 and "last_try" not in e for e in reg["oracle"].values())
+    asked = [t for t, e in reg["oracle"].items() if "last_asked" in e]
+    # One thread's clock is not another's here, so how many boards were started can differ.
+    assert 1 <= len(asked) <= workers, "only the boards that were started go to the back"
+
+
+def test_the_time_before_the_scan_counts(monkeypatch, virtual_time):
+    asked = []
+    monkeypatch.setitem(run_ingest.BOARD_FETCHERS, "fakeats", lambda c, co: asked.append(co) or [])
+    reg = {"fakeats": {"t0": {"name": "Co", "fails": 0}}}
+    run_ingest.scan_boards(reg, verbose=False, started=-pacing.SCAN_SECONDS)
+    assert asked == []
+    run_ingest.scan_boards(reg, verbose=False, started=1 - pacing.SCAN_SECONDS)
+    assert len(asked) == 1
+
+
+def test_a_real_clock_and_many_groups_end_on_time(monkeypatch):
+    monkeypatch.setattr(pacing, "time", time)
+    monkeypatch.setattr(pacing, "SCAN_SECONDS", 1.0)
+    monkeypatch.setattr(pacing, "DEFAULT_PACE", Pace(0.01))
+    monkeypatch.setattr(pacing, "BOARD_REQUESTS", 2)
+    live, peak, lock = Counter(), Counter(), threading.Lock()
+
+    def handle(request):
+        group = run_ingest.throttle_key(request.url.host)
+        with lock:
+            for key in (group, "all"):
+                live[key] += 1
+                peak[key] = max(peak[key], live[key])
+        time.sleep(0.05)
+        with lock:
+            live[group] -= 1
+            live["all"] -= 1
+        if request.url.path == "/robots.txt":
+            return httpx.Response(404)
+        return httpx.Response(200, json={"total": 0, "jobPostings": []})
+
+    monkeypatch.setattr(
+        run_ingest, "client", lambda: httpx.Client(transport=httpx.MockTransport(handle))
+    )
+    reg = _registry(**{f"wd{g}": 30 for g in range(200, 212)})
+    unread = set()
+    began = time.monotonic()
+    run_ingest.scan_boards(reg, verbose=False, unread_boards=unread)
+    assert time.monotonic() - began < 4
+    assert peak.pop("all") <= pacing.MOST_AT_ONCE
+    assert len(peak) == 12 and set(peak.values()) == {1}
+    read = {t for t, e in reg["workday"].items() if "last_ok" in e}
+    assert read and unread and len(read) + len(unread) == 360
+
+
+def test_the_shared_pool_starts_with_a_different_platform_each_scan(monkeypatch):
+    order = []
+    now = [datetime(2026, 12, 26, tzinfo=timezone.utc)]
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now[0]
+
+    monkeypatch.setattr(run_ingest, "datetime", Clock)
+    reg = {}
+    for ats in ("a-ats", "b-ats", "c-ats"):
+        monkeypatch.setitem(
+            run_ingest.BOARD_FETCHERS, ats, lambda c, co, ats=ats: order.append(ats) or []
+        )
+        reg[ats] = {f"t{i}": {"name": f"Co {i}", "fails": 0} for i in range(2)}
+    firsts = []
+    for _ in range(3):
+        order.clear()
+        run_ingest.scan_boards(reg, workers=1, verbose=False)
+        assert len(order) == 6 and [order[i] == order[i + 1] for i in (0, 2, 4)] == [True] * 3
+        firsts.append(order[0])
+        now[0] += timedelta(hours=6)
+    assert set(firsts) == {"a-ats", "b-ats", "c-ats"}
+
+
+def test_a_refused_workday_still_warns(monkeypatch, virtual_time, capsys):
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
+    fake = FakeWorkday(virtual_time, refuse=lambda group, now, earlier: group.startswith("wd5."))
+    monkeypatch.setattr(run_ingest, "client", fake.client)
+    run_ingest.scan_boards(_registry(wd5=40, wd12=30))
+    warnings = [x for x in capsys.readouterr().out.splitlines() if "rate limited" in x]
+    assert warnings == [
+        "::warning title=Listing provider rate limited::workday: 40 of 70 boards left for a later "
+        "scan; 5 requests refused by wd5.myworkdayjobs.com."
+    ]
 
 
 def test_a_workday_board_is_asked_once_a_scan(monkeypatch, virtual_time):
