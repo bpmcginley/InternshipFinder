@@ -1324,6 +1324,10 @@
 39.6367,
 -74.8028
 ],
+"hampton|NJ":[
+40.707,
+-74.956
+],
 "hanover|NJ":[
 40.8174,
 -74.3954
@@ -2074,6 +2078,7 @@
 "new york-office(27th st|NY":null,
 "new york/cincinnati/san francisco|NY":null,
 "new york/los angeles united states|NY":null,
+"new york/san francisco/remote|NY":null,
 "newark nj|NJ":null,
 "newark riverfront nj|NJ":null,
 "newark-wayne community hospital|NY":null,
@@ -3603,6 +3608,10 @@
 "williamsburg|NY":[
 40.7146,
 -73.9535
+],
+"williamson|NY":[
+43.2238,
+-77.1864
 ],
 "williamsport|PA":[
 41.2412,
