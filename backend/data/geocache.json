@@ -357,6 +357,10 @@
 42.932,
 -76.5672
 ],
+"audubon|NJ":[
+39.8909,
+-75.073
+],
 "audubon|PA":[
 40.1279,
 -75.4319
@@ -3372,20 +3376,25 @@
 "usa pa pittsburgh|PA":null,
 "usa pa pittston|PA":null,
 "usa) 121 hoboken nj hoboken home office|NJ":null,
+"usa) nj audubon 05047 wal-mart|NJ":null,
 "usa) nj east windsor 03266 wm supercenter|NJ":null,
 "usa) nj freehold 03236 wm supercenter|NJ":null,
 "usa) nj north brunswick 02003 wm supercenter|NJ":null,
 "usa) nj phillipsburg 02497 wm supercenter|NJ":null,
 "usa) ny albion 03607 wm supercenter|NY":null,
+"usa) ny amherst 02210 wm supercenter|NY":null,
 "usa) ny brockport 01993 wm supercenter|NY":null,
 "usa) ny clifton park 02844 wm supercenter|NY":null,
 "usa) ny east greenbush 01940 wm supercenter|NY":null,
 "usa) ny greece 01610 wal-mart|NY":null,
 "usa) ny greece 05282 wm supercenter|NY":null,
+"usa) ny hudson 02097 wm supercenter|NY":null,
 "usa) ny lockport 02107 wm supercenter|NY":null,
+"usa) ny niagara falls 01909 wm supercenter|NY":null,
 "usa) ny painted post 02992 wm supercenter|NY":null,
 "usa) ny saratoga springs 02056 wm supercenter|NY":null,
 "usa) ny schenectady 02264 wal-mart|NY":null,
+"usa) ny valley stream 05293 wm supercenter|NY":null,
 "usa) ny watkins glen 03221 wm supercenter|NY":null,
 "usa) ny williamsville 02355 wm supercenter|NY":null,
 "usa) pa corry 02909 wm supercenter|PA":null,
@@ -3428,6 +3437,10 @@
 "valatie|NY":[
 42.4134,
 -73.6732
+],
+"valley stream|NY":[
+40.6631,
+-73.7057
 ],
 "various ny/nj pa locations|NY":null,
 "vestal|NY":[
