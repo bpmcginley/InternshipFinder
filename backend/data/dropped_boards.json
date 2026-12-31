@@ -105,6 +105,12 @@
    "why": "dead"
   }
  },
+ "bamboohr": {
+  "calpionplutus": {
+   "on": "2026-12-31",
+   "why": "dead"
+  }
+ },
  "greenhouse": {
   "amca": {
    "on": "2026-12-14",
@@ -796,10 +802,6 @@
  "lever": {
   "calstart": {
    "on": "2026-11-18",
-   "why": "dead"
-  },
-  "metlife": {
-   "on": "2026-11-16",
    "why": "dead"
   },
   "saronic": {
@@ -1733,10 +1735,6 @@
   "maersk|wd3|maersk_manual": {
    "on": "2026-12-11",
    "why": "robots"
-  },
-  "magellanhealth|wd5|magellan_health_careers": {
-   "on": "2026-11-16",
-   "why": "dead"
   },
   "marvell|wd1|marvellcareers2": {
    "on": "2026-09-30",
