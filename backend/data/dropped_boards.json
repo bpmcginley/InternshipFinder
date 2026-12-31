@@ -799,6 +799,12 @@
    "why": "robots"
   }
  },
+ "icims_site": {
+  "jobs.zs.com": {
+   "on": "2026-12-31",
+   "why": "robots"
+  }
+ },
  "lever": {
   "calstart": {
    "on": "2026-11-18",
